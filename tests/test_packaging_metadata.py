@@ -5,8 +5,12 @@ consistent with the source tree. They do not test runtime behaviour.
 """
 
 import re
-import tomllib
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 
 import secure_rag
 
@@ -28,16 +32,32 @@ def test_version_matches_readme():
     assert match.group(1) == project["version"]
 
 
+def test_dev_dependencies_backport_tomllib_for_python_310():
+    dev = _pyproject()["project"]["optional-dependencies"]["dev"]
+    assert any(
+        dependency.startswith("tomli")
+        and "python_version <" in dependency
+        and "3.11" in dependency
+        for dependency in dev
+    ), "Python 3.10 needs a tomli backport for the packaging tests"
+
+
 def test_requires_python_matches_syntax_floor():
     project = _pyproject()["project"]
     spec = project["requires-python"]
-    match = re.fullmatch(r">=(\d+)\.(\d+)", spec)
-    assert match is not None, f"unexpected requires-python: {spec}"
-    assert (int(match.group(1)), int(match.group(2))) >= (3, 10)
+    assert spec == ">=3.10"
 
     classifiers = project["classifiers"]
+    for version in ("3.10", "3.11", "3.12"):
+        assert f"Programming Language :: Python :: {version}" in classifiers
     assert "Programming Language :: Python :: 3.9" not in classifiers
-    assert not any("3.9" in classifier for classifier in classifiers)
+
+
+def test_ci_matrix_matches_declared_python_versions():
+    workflow = (ROOT / ".github" / "workflows" / "python-ci.yml").read_text(
+        encoding="utf-8"
+    )
+    assert '["3.10", "3.11", "3.12"]' in workflow
 
 
 def test_wheel_discovery_is_restricted():

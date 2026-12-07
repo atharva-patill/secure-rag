@@ -156,6 +156,7 @@ git commit -m "ci: fail closed on mounts and assert clean distributions"
   - Known Limitations: residual names `MED046`, `MED052`, `MED096`, `MED110`, `MED120`; identity-query utility gap; detector/LM dependency.
   - Usage: exact signatures and CLI options.
   - Evaluation: three harness configurations (not runtime modes), metric names, PHI-in-answers requires key, caveat pointer.
+  - Also correct the unconditional "vector store never contains raw sensitive information" description string in `benchmarks/_common.py`; it is a claim string, not a metric or threshold.
 - [ ] **Step 2: AGENTS.md**
   - Correct `build_rag`/`rag_answer` signatures.
   - Replace "Privacy Modes" runtime claims with "Benchmark Evaluation Configurations" implemented in `benchmarks/_common.py`/`privacy_eval.py`.
@@ -170,7 +171,7 @@ git commit -m "ci: fail closed on mounts and assert clean distributions"
 - [ ] **Step 5: Grep guard**
 
 Run: `grep -rn "use_masking\|mask_mode" README.md AGENTS.md benchmarks/README.md SECURITY.md`
-Expected: no matches.
+Expected: only the two explicit negative statements in `AGENTS.md` ("no `use_masking` parameter", "no `mask_mode` parameter"); no positive advertising.
 
 - [ ] **Step 6: Commit**
 

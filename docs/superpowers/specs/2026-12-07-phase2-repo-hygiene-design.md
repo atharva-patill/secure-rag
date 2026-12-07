@@ -70,6 +70,8 @@ masking, retrieval, generation, benchmark metrics, or ground-truth semantics.
   not runtime flags.
 - Tracker: Phase 1 marked complete; P2-01–P2-06, P2-08, P2-09 marked done;
   P2-07/P2-10/P2-11/P2-12 marked deferred with reasons.
+- One claim string in `benchmarks/_common.py` is corrected (the `secure_rag`
+  config description); no metric, threshold, or ground-truth value changes.
 
 ## Constraints from the spec
 

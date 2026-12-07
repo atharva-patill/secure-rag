@@ -45,10 +45,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "faker>=19,<40",
+    "faker>=19,<41",
     "pytest>=7,<10",
     "build>=1.0,<2",
     "twine>=4,<7",
+    "tomli>=2,<3; python_version < '3.11'",
 ]
 
 [project.urls]

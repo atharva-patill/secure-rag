@@ -1,6 +1,6 @@
 # Reproducible runtime environment for Secure RAG.
-# Mirrors the direct runtime dependencies declared in pyproject.toml.
-# Docker installs the CPU-only torch wheel separately before `pip install .`.
+# Mirrors the direct runtime dependencies declared in pyproject.toml, plus
+# torch, which Docker installs from the CPU-only wheel index separately.
 
 # Core ML / embeddings
 sentence-transformers>=2.2.2,<6

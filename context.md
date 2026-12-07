@@ -1,5 +1,11 @@
 # Secure RAG — Engineering Context
 
+> **Document status (Phase 2, 2026-12-08).** This is a historical engineering
+> narrative, not the current API reference. Where it describes masking as
+> unconditional protection, read the scoped wording in `README.md`: protection
+> is document-side and pre-embedding, residual leakage is measured, and query
+> text is not masked. The signatures below were refreshed for the current API.
+
 ## Repository Philosophy
 
 Secure RAG is a privacy-aware retrieval-augmented generation framework designed for research experimentation, not production deployment. The repository is organized around three distinct systems:
@@ -21,8 +27,8 @@ The central research goal is to study the privacy-utility tradeoff introduced by
 The runtime is a Python package that implements the canonical Secure RAG pipeline. It is distributed via TestPyPI and Docker. The runtime has no knowledge of benchmark configurations or research baselines.
 
 **Public API:**
-- `build_rag(file_path)` — Build a masked vector index from a document
-- `rag_answer(query, vector_store, chunks)` — Generate grounded answers using the index
+- `build_rag(file_path, policy=None, detector_profile="medical")` — Build a masked vector index from a document
+- `rag_answer(query, vector_store, chunks, routed=False, k=None)` — Generate grounded answers using the index
 
 **Key Modules:**
 - `rag_pipeline.py` — Core pipeline orchestration
@@ -104,7 +110,7 @@ The runtime exposes exactly one retrieval pipeline. There are no optional branch
 
 ### Mandatory Pre-Embedding Masking
 
-Masking before embedding is the defining architectural choice. Records are always masked before chunking, embedding, and indexing. This guarantees that raw sensitive values never enter the vector store.
+Masking before embedding is the defining architectural choice. Records are always masked before chunking, embedding, and indexing. This reduces the presence of detected sensitive values in the vector store; it does not guarantee their absence (see the residual-leakage cases in `README.md`).
 
 **Tradeoff:** Retrieval for entity-specific queries degrades because the query remains raw while indexed entities are masked. This is treated as a core research result, not an accidental regression.
 
@@ -115,8 +121,8 @@ The runtime has no concept of "privacy modes." The benchmark framework compares 
 ### Simplified Public API
 
 The public API is minimal:
-- `build_rag(file_path)` — Single parameter, always masks
-- `rag_answer(query, vector_store, chunks)` — No mode parameters
+- `build_rag(file_path, policy=None, detector_profile="medical")` — File path required; masking is always applied
+- `rag_answer(query, vector_store, chunks, routed=False, k=None)` — No mode parameters; query is never masked
 
 This surface area prevents benchmark concepts from leaking into the runtime.
 
@@ -146,9 +152,9 @@ Documents are indexed without masking. Retrieved context is masked immediately b
 
 ### Secure RAG — Pre-Embedding Privacy Enforcement
 
-Sensitive entities are masked before chunking and embedding. The vector store never contains raw sensitive information. No answer-time masking is performed. This represents the canonical Secure RAG pipeline.
+Sensitive entities are masked before chunking and embedding. The index is built from masked chunks; residual leakage is measured and reported. No answer-time masking is performed. This represents the canonical Secure RAG pipeline.
 
-**Implementation:** Uses canonical runtime: `build_rag(file_path)` → `rag_answer(query, vector_store, chunks)`
+**Implementation:** Uses canonical runtime: `build_rag(file_path, policy=None, detector_profile="medical")` → `rag_answer(query, vector_store, chunks, routed=False, k=None)`
 
 ### Runtime Boundary
 
@@ -216,7 +222,7 @@ This separation ensures that package and container failures are isolated and ind
 
 **Reasoning:** Optional masking and mode selection are benchmark concerns, not runtime concerns. The runtime should expose only the canonical Secure RAG pipeline.
 
-**Impact:** `build_rag(file_path)` now always masks. `rag_answer(query, vector_store, chunks)` never masks at answer time.
+**Impact:** `build_rag(file_path)` now always masks. `rag_answer(query, vector_store, chunks)` never masks at answer time. Optional `policy`, `detector_profile`, `routed`, and `k` arguments control masking configuration and retrieval depth, not privacy modes.
 
 ### Benchmark Consumes Runtime
 
@@ -436,7 +442,7 @@ The repository evolved from a monolithic codebase with benchmark concepts leakin
 **Runtime:**
 - Removed `use_masking` — masking is now mandatory
 - Removed `mask_mode` — no answer-time masking in runtime
-- Simplified API to `build_rag(file_path)` and `rag_answer(query, vector_store, chunks)`
+- Simplified API to `build_rag(file_path, policy=None, detector_profile="medical")` and `rag_answer(query, vector_store, chunks, routed=False, k=None)`
 - No benchmark terminology remains in runtime code
 - Runtime is now a black box with single canonical pipeline
 

@@ -121,7 +121,7 @@ Secure RAG requires **Python 3.10+**.
 ### From TestPyPI
 
 ```bash
-pip install -i https://test.pypi.org/simple/ secure-rag==0.2.0a3
+pip install -i https://test.pypi.org/simple/ secure-rag
 ```
 
 ### Local development
@@ -278,7 +278,7 @@ real records. Read the caveats before citing them:
 
 - **Lexical saturation at `@1`.** Anchored MED utility queries are close to the
   source record, so every configuration scores `0.900` at `@1`; the masking gap
-  is only visible at `@3`–`@5` (nDCG@5 `0.9595 → 0.9553` for the 20-record test
+  is only visible at `@3`–`@5` (nDCG@3 `0.9595 → 0.9553` for the 20-record test
   split). Do not report `@1` as evidence that masking is free.
 - **Approximate per-label attribution.** Canonical labels collapse detector
   labels, and a value detected under another label counts as a false negative

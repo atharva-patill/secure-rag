@@ -31,12 +31,12 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | Actual git remote | `https://github.com/AtharvaPatil2005/RAG.git` *(drift — see H-08)* |
 | Branch | `phase2/repo-hygiene-and-claims` (from `phase1/eval-harness-repair`) |
 | HEAD at audit | `902f06b6f5ab40d28f5f01b66c6bcc01f986a8e4` (2026-09-26) |
-| Current HEAD | `54d4f5f` (2026-12-07) — Phase 2 docs/claims; packaging in `7b2069e`, CI in `0f1cc8b` |
+| Current HEAD | `54d4f5f` (2026-12-07) — Phase 2 docs/claims; packaging in `7b2069e`, CI in `0f1cc8b`; tracker update follows in its own commit |
 | Active package version | `0.2.0a3` (`pyproject.toml:7`) — README now matches `0.2.0a3`, guarded by `tests/test_packaging_metadata.py` |
 | Last audit date | **2026-12-07** (Phase 2 pre-flight, read-only) |
 | Audit report | Authored at `/Users/atharvapatil/.opencode/plan/SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` — **not yet in repo root** |
 | Tracked files | 133 |
-| Test baseline | 285 collected; local **283 passed / 1 skipped / 1 xfailed** on Python 3.14; CI matrix 3.10 / 3.11 / 3.12 (fresh CI run pending) |
+| Test baseline | 287 collected; local **285 passed / 1 skipped / 1 xfailed** on Python 3.14; CI matrix 3.10 / 3.11 / 3.12 (fresh CI run pending; 3.11/3.12 imports verified locally) |
 
 ### 1.2 Research focus
 
@@ -140,9 +140,9 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 |---|---|---|---|---|---|
 | P2-01 | Single source of version | `pyproject.toml:7`, `README.md:6` | Pick one version (bump to `0.2.0a4` after refactor); README references it or drops the number. | `python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"` matches README | `[x]` |
 | P2-02 | Fix repository identity | `pyproject.toml:55`, `README.md` | Homepage → canonical repo URL; consistent casing; document rename/migration. | `grep -n "Atharvapatil2005" -r . --exclude-dir=venv --exclude-dir=.git` returns nothing | `[x]` |
-| P2-03 | Python requirement + matrix | `pyproject.toml:10,24-27`; `python-ci.yml:15` | Either raise to `>=3.10` or add `from __future__ import annotations`; align classifiers and CI matrix. | Clean install + import on each declared version; CI matrix matches metadata | `[x]` |
+| P2-03 | Python requirement + matrix | `pyproject.toml:10,24-27`; `python-ci.yml:15` | Either raise to `>=3.10` or add `from __future__ import annotations`; align classifiers and CI matrix. | Clean install + import on each declared version; CI matrix matches metadata | `[~]` |
 | P2-04 | Wheel/package exclusions | `pyproject.toml:60-61` | Exclude `tests*`, `benchmarks*`; verify with `find_packages`. | `python -m build` then `unzip -l dist/*.whl` shows no `tests/` or `benchmarks/` | `[x]` |
-| P2-05 | Dependency pinning + lockfile | `pyproject.toml:33-44` | Pin direct deps or add a lockfile with hashes; declare `transformers`. | `pip install -r lock` in clean venv; `pip check` clean | `[x]` |
+| P2-05 | Dependency pinning + lockfile | `pyproject.toml:33-44` | Pin direct deps or add a lockfile with hashes; declare `transformers`. | `pip install -r lock` in clean venv; `pip check` clean | `[~]` |
 | P2-06 | Make Docker mount check able to fail | `.github/workflows/docker-ci.yml:43` | Replace the non-failing `echo` fallback with an assertion; also run `--help` and one read. | Temporarily remove `data/` → CI job fails | `[x]` |
 | P2-07 | Remove duplicate Dockerfile | `Dockerfile` | Keep `Dockerfile.runtime` only; update docs. | `grep -rn "Dockerfile" --exclude-dir=venv` shows one build file | `[~]` |
 | P2-08 | Manifest/requirements cleanup | `MANIFEST.in`, `requirement.txt` | Fix `tests`/`test` mismatch or delete; remove unused `fastapi`/`uvicorn`. | `python -m build` sdist contents inspected | `[x]` |
@@ -151,10 +151,11 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | P2-11 | Add quality/security CI | `.github/workflows/python-ci.yml` | `ruff`, `mypy`, `pip-audit`, secret scan, coverage upload. | Each job fails on a seeded violation | `[~]` |
 | P2-12 | Track reproducibility inputs | `.gitignore`, `benchmarks/` | Track dataset, queries, split, ground truth, `SHA256SUMS` (or LFS). **Partial 2026-12-07 (`af6fd7c`):** the four inputs are tracked in place; `SHA256SUMS` and the `benchmarks/datasets/` layout are still pending. | `git ls-files benchmarks/datasets` non-empty; fresh clone passes pytest | `[~]` |
 
-**Phase 2 status note (2026-12-07).** Verified on `phase2/repo-hygiene-and-claims` (`7b2069e`…`54d4f5f`):
+**Phase 2 status note (2026-12-08).** Verified on `phase2/repo-hygiene-and-claims` (`7b2069e` onward):
 
-- P2-01–P2-06, P2-08, P2-09 are `[x]`: version `0.2.0a3` matches README and `secure_rag.__version__` (drift test added); Python floor and CI matrix are 3.10–3.12; canonical URLs point at `atharva-patill/secure-rag`; built wheel and sdist contain no `tests/` or `benchmarks/`; Docker mount check is fail-closed; dependency ranges are bounded and `transformers` is declared; `pip check` runs in CI.
-- P2-05 uses bounded ranges, not an exact lockfile with hashes. Reproducibility is improved but not bit-for-bit pinned.
+- P2-01, P2-02, P2-04, P2-06, P2-08, P2-09 are `[x]`: version `0.2.0a3` matches README and `secure_rag.__version__` (drift test added); canonical URLs point at `atharva-patill/secure-rag`; built wheel and sdist contain no `tests/` or `benchmarks/` while all runtime YAMLs remain; the Docker mount command is `test -f` with no fallback (local positive mount exit 0, empty mount exit 1); dependency ranges are bounded and `transformers` is declared; docs (including `context.md`) no longer make unconditional zero-leakage or phantom-flag claims.
+- P2-03 is `[~]`: floor and classifiers are 3.10–3.12, CI matrix matches, and a `tomli` backport with an import fallback was added for Python 3.10. A 3.10 interpreter was not available locally; 3.11/3.12 imports pass. The CI 3.10 leg closes this.
+- P2-05 is `[~]`: bounded ranges are declared and `pip check` passes, but there is no hash-lock install in a clean venv. Reproducibility is improved, not bit-for-bit pinned.
 - P2-07 (`Dockerfile` duplicate), P2-10 (dead `header.py`), and P2-11 (`ruff`/`mypy`/audit/secret-scan CI) are deferred to Phase 3 to keep this phase behaviour-preserving; current code would not pass the new gates without source changes.
 - P2-12 remains partial: fixture inputs are tracked, `SHA256SUMS` is still pending.
 - Phase 2 therefore stays `[~]`; it does not block Phase 3 because no runtime code changed.
@@ -246,4 +247,6 @@ Record scope cuts, task-definition choices, and gate waivers here with date and 
 | 2026-12-07 | P2-07 (duplicate `Dockerfile`), P2-10 (dead `header.py`), P2-11 (lint/type/audit CI) deferred to Phase 3 | Removing modules or adding gates would exceed the behaviour-preserving Phase 2 scope and current code would fail the gates | Phase 2 stays `[~]`; Phase 3 inherits these hygiene tasks |
 | 2026-12-07 | Corrected the `secure_rag` benchmark config description string in `benchmarks/_common.py` | It repeated the unconditional "vector store never contains raw sensitive information" claim this phase removes | Printed label only; no metric, threshold, or ground-truth change |
 | 2026-12-07 | Residual NER leakage handoff: `MED046`, `MED052`, `MED096`, `MED110`, `MED120` | `en_core_web_sm` does not tag these names as `PERSON`; `SpaCyDetector.detect` currently swallows exceptions | Phase 3 must fail closed and add name-aware fallback; docs now state the 5/120 residual |
+| 2026-12-08 | Review fix: added `tomli` backport for Python 3.10 and a `tomllib` fallback in `tests/test_packaging_metadata.py` | `tomllib` is stdlib only from 3.11 while CI declares a 3.10 leg; the unconditional import would break collection | P2-03 stays `[~]` until the CI 3.10 leg runs |
+| 2026-12-08 | Review fix: corrected `context.md` zero-leakage/API claims; fixed the test-split query count to 100; relabelled the `@3` nDCG gap; marked v3 as canonical retrieval ground truth | The review found a live overclaim and three accuracy errors in tracked docs | Docs now match Phase 1 artifacts and code; no metrics changed |
 | | *(next)* | | |
