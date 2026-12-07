@@ -60,6 +60,15 @@ def test_ci_matrix_matches_declared_python_versions():
     assert '["3.10", "3.11", "3.12"]' in workflow
 
 
+def test_workflows_run_for_stacked_pull_requests():
+    for name in ("python-ci.yml", "docker-ci.yml"):
+        workflow = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        assert "pull_request:" in workflow
+        assert "pull_request:\n    branches:" not in workflow, (
+            f"{name} filters PRs by base branch, so stacked phase PRs get no CI"
+        )
+
+
 def test_wheel_discovery_is_restricted():
     find = _pyproject()["tool"]["setuptools"]["packages"]["find"]
     assert find["include"] == ["secure_rag*"]

@@ -9,8 +9,8 @@ name: Docker CI
 on:
   push:
     branches: [master, main]
+  # No base-branch filter: stacked phase branches must be verified too.
   pull_request:
-    branches: [master, main]
 
 jobs:
   docker-validate:
