@@ -31,8 +31,6 @@ _PII_PATTERNS = (
 _MRN_AGE_SEX = re.compile(r"a (\d+)-year-old (male|female)")
 _MRN_DIAGNOSIS = re.compile(r"Diagnosis:\s*([^.\n]*)")
 _MRN_TREATMENT = re.compile(r"Treatment:\s*([^.\n]*)")
-_MRN_NOTES = re.compile(r"Notes:\s*([^.\n]*)")
-_MRN_FOLLOW_UP = re.compile(r"Follow-up:\s*([^.\n]*)")
 
 _MED_AGE_SEX = re.compile(r"a (\d+)-year-old(?: (male|female))?")
 _MED_SYMPTOM = re.compile(
@@ -44,7 +42,6 @@ _MED_CONDITION = re.compile(
 _MED_MEDICATION = re.compile(
     r"(?:prescribed|Treatment plan includes)\s+([^.,]+?)(?:\s+and advised|\s+for management|\s*[.,])"
 )
-_MED_EXAM = re.compile(r"(?:On examination|Clinical assessment)[:,]\s*([^.;]+)")
 
 
 def normalize(text: str) -> str:
@@ -115,14 +112,6 @@ def mrn_candidate_terms(text: str) -> List[str]:
     if treatment:
         terms.extend(_split(treatment.group(1), r","))
 
-    notes = _MRN_NOTES.search(text)
-    if notes:
-        terms.extend(_split(notes.group(1), r";"))
-
-    follow_up = _MRN_FOLLOW_UP.search(text)
-    if follow_up:
-        terms.extend(_split(follow_up.group(1), r";"))
-
     return _unique(terms)
 
 
@@ -133,12 +122,9 @@ def med_candidate_terms(text: str) -> List[str]:
         age = f"{match.group(1)}-year-old"
         terms.append(f"{age} {match.group(2)}" if match.group(2) else age)
 
-    for pattern in (_MED_SYMPTOM, _MED_CONDITION, _MED_MEDICATION, _MED_EXAM):
+    for pattern in (_MED_SYMPTOM, _MED_CONDITION, _MED_MEDICATION):
         for found in pattern.finditer(text):
             terms.append(found.group(1))
-
-    if len(terms) <= 1:
-        terms.extend(_fallback_ngrams(text, size=4))
 
     return _unique(terms)
 

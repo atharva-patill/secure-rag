@@ -86,12 +86,26 @@ def test_mrn_candidate_terms_extracts_clinical_attributes():
     assert "Amlodipine 5mg" in terms
 
 
+def test_mrn_candidate_terms_excludes_verbatim_note_fragments():
+    terms = mrn_candidate_terms(MRN_TEXT)
+    joined = " ".join(terms).lower()
+    assert "peak expiratory flow" not in joined
+    assert "repeat spirometry" not in joined
+    assert "blood pressure was 146" not in joined
+
+
 def test_med_candidate_terms_extracts_vocabulary_attributes():
     terms = med_candidate_terms(MED_TEXT)
     joined = " ".join(terms).lower()
     assert "persistent fever" in joined
     assert "hypertension" in joined
     assert "metformin 500mg" in joined
+
+
+def test_med_candidate_terms_excludes_exam_measurements():
+    terms = med_candidate_terms(MED_TEXT)
+    joined = " ".join(terms).lower()
+    assert "pulse rate" not in joined
 
 
 def test_dataset_sha256_matches_hashlib(tmp_path: Path):
