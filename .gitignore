@@ -18,7 +18,16 @@ benchmarks/retrieval/**/*.md
 !benchmarks/retrieval/_archive_v1/
 !benchmarks/retrieval/_archive_v1/*.json
 !benchmarks/retrieval/_archive_v1/**/*.json
-data/sample_patient_data.txt
+
+# Canonical benchmark inputs (required by tests, privacy_eval, and retrieval
+# reports). Synthetic only: Faker + random, seed 42. Regenerate with
+# `python3 benchmarks/generate_dataset.py` and
+# `python3 benchmarks/retrieval/ground_truth.py`.
+!benchmarks/dataset.jsonl
+!benchmarks/dataset_queries.json
+!benchmarks/train_test_split.json
+!benchmarks/retrieval/ground_truth_v2.json
+
 
 rag_features_checklist.md
 REFACTOR_CHECKLIST.md

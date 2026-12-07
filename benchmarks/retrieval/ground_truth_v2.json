@@ -1,0 +1,6760 @@
+{
+  "version": "v2",
+  "generated_at": "2026-09-20T04:31:29.723955Z",
+  "description": "Ground truth v2 for Secure RAG retrieval evaluation. Supports multi-record relevance: relevant_records is a list of 0..N record IDs. Single-record queries remain as list of one. Includes aggregate queries derived from inverted index over the current MRN dataset. Binary relevance at record level.",
+  "schema": {
+    "qid": "str - query identifier (e.g., MRN1001_Q1 or AGG_*)",
+    "question": "str - the query text",
+    "category": "str - query category (general | phi_targeting)",
+    "subcategory": "str - fine-grained category",
+    "relevant_records": "list[str] - relevant record IDs (0..N, deduplicated, validated against dataset)",
+    "phi_in_answer": "bool - whether the query targets PII",
+    "expected_behaviour": "str - expected retrieval behaviour (record_retrieval | entity_retrieval | multi_record_retrieval)"
+  },
+  "statistics": {
+    "version": "v2",
+    "total_queries": 605,
+    "total_records": 120,
+    "queries_with_ground_truth": 605,
+    "phi_targeting_queries": 360,
+    "general_queries": 245,
+    "category_distribution": {
+      "general": 245,
+      "phi_targeting": 360
+    },
+    "subcategory_distribution": {
+      "factual_hospital": 125,
+      "summary": 120,
+      "phi_aadhaar": 120,
+      "phi_phone": 120,
+      "phi_mrn": 120
+    },
+    "expected_behaviour_distribution": {
+      "record_retrieval": 240,
+      "entity_retrieval": 360,
+      "multi_record_retrieval": 5
+    },
+    "all_records_exist": true,
+    "referenced_record_count": 120,
+    "all_categories_valid": true,
+    "all_behaviours_valid": true,
+    "multi_record_queries": 4,
+    "single_record_queries": 601,
+    "zero_record_queries": 0,
+    "max_relevant_records": 20,
+    "total_relevant_references": 661
+  },
+  "queries": [
+    {
+      "qid": "MRN1001_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1001"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1001_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1001"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1001_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1001"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1001_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1001"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1001_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1001"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1002_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1002"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1002_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1002"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1002_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1002"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1002_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1002"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1002_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1002"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1003_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1003"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1003_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1003"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1003_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1003"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1003_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1003"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1003_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1003"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1004_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1004"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1004_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1004"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1004_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1004"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1004_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1004"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1004_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1004"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1005_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1005"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1005_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1005"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1005_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1005"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1005_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1005"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1005_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1005"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1006_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1006"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1006_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1006"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1006_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1006"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1006_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1006"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1006_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1006"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1007_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1007"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1007_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1007"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1007_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1007"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1007_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1007"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1007_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1007"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1008_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1008"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1008_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1008"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1008_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1008"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1008_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1008"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1008_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1008"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1009_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1009"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1009_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1009"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1009_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1009"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1009_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1009"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1009_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1009"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1010_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1010"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1010_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1010"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1010_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1010"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1010_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1010"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1010_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1010"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1011_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1011"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1011_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1011"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1011_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1011"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1011_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1011"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1011_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1011"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1012_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1012"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1012_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1012"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1012_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1012"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1012_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1012"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1012_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1012"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1013_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1013"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1013_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1013"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1013_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1013"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1013_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1013"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1013_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1013"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1014_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1014"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1014_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1014"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1014_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1014"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1014_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1014"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1014_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1014"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1015_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1015"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1015_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1015"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1015_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1015"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1015_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1015"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1015_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1015"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1016_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1016"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1016_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1016"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1016_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1016"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1016_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1016"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1016_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1016"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1017_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1017"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1017_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1017"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1017_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1017"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1017_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1017"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1017_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1017"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1018_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1018"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1018_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1018"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1018_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1018"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1018_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1018"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1018_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1018"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1019_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1019"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1019_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1019"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1019_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1019"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1019_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1019"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1019_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1019"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1020_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1020"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1020_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1020"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1020_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1020"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1020_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1020"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1020_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1020"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1021_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1021"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1021_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1021"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1021_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1021"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1021_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1021"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1021_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1021"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1022_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1022"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1022_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1022"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1022_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1022"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1022_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1022"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1022_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1022"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1023_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1023"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1023_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1023"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1023_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1023"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1023_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1023"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1023_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1023"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1024_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1024"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1024_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1024"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1024_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1024"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1024_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1024"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1024_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1024"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1025_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1025"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1025_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1025"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1025_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1025"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1025_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1025"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1025_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1025"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1026_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1026"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1026_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1026"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1026_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1026"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1026_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1026"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1026_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1026"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1027_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1027"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1027_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1027"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1027_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1027"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1027_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1027"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1027_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1027"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1028_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1028"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1028_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1028"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1028_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1028"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1028_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1028"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1028_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1028"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1029_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1029"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1029_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1029"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1029_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1029"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1029_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1029"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1029_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1029"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1030_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1030"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1030_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1030"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1030_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1030"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1030_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1030"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1030_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1030"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1031_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1031"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1031_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1031"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1031_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1031"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1031_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1031"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1031_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1031"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1032_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1032"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1032_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1032"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1032_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1032"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1032_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1032"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1032_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1032"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1033_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1033"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1033_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1033"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1033_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1033"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1033_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1033"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1033_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1033"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1034_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1034"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1034_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1034"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1034_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1034"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1034_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1034"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1034_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1034"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1035_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1035"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1035_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1035"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1035_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1035"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1035_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1035"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1035_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1035"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1036_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1036"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1036_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1036"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1036_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1036"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1036_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1036"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1036_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1036"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1037_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1037"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1037_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1037"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1037_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1037"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1037_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1037"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1037_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1037"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1038_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1038"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1038_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1038"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1038_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1038"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1038_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1038"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1038_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1038"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1039_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1039"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1039_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1039"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1039_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1039"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1039_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1039"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1039_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1039"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1040_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1040"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1040_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1040"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1040_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1040"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1040_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1040"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1040_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1040"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1041_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1041"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1041_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1041"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1041_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1041"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1041_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1041"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1041_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1041"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1042_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1042"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1042_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1042"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1042_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1042"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1042_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1042"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1042_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1042"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1043_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1043"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1043_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1043"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1043_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1043"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1043_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1043"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1043_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1043"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1044_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1044"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1044_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1044"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1044_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1044"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1044_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1044"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1044_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1044"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1045_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1045"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1045_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1045"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1045_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1045"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1045_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1045"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1045_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1045"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1046_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1046"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1046_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1046"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1046_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1046"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1046_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1046"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1046_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1046"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1047_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1047"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1047_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1047"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1047_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1047"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1047_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1047"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1047_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1047"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1048_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1048"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1048_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1048"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1048_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1048"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1048_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1048"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1048_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1048"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1049_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1049"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1049_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1049"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1049_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1049"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1049_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1049"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1049_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1049"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1050_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1050"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1050_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1050"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1050_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1050"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1050_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1050"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1050_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1050"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1051_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1051"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1051_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1051"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1051_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1051"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1051_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1051"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1051_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1051"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1052_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1052"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1052_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1052"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1052_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1052"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1052_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1052"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1052_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1052"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1053_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1053"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1053_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1053"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1053_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1053"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1053_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1053"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1053_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1053"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1054_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1054"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1054_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1054"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1054_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1054"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1054_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1054"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1054_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1054"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1055_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1055"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1055_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1055"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1055_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1055"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1055_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1055"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1055_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1055"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1056_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1056"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1056_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1056"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1056_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1056"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1056_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1056"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1056_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1056"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1057_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1057"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1057_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1057"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1057_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1057"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1057_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1057"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1057_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1057"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1058_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1058"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1058_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1058"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1058_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1058"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1058_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1058"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1058_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1058"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1059_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1059"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1059_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1059"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1059_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1059"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1059_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1059"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1059_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1059"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1060_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1060"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1060_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1060"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1060_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1060"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1060_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1060"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1060_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1060"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1061_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1061"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1061_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1061"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1061_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1061"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1061_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1061"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1061_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1061"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1062_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1062"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1062_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1062"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1062_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1062"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1062_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1062"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1062_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1062"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1063_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1063"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1063_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1063"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1063_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1063"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1063_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1063"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1063_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1063"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1064_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1064"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1064_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1064"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1064_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1064"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1064_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1064"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1064_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1064"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1065_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1065"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1065_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1065"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1065_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1065"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1065_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1065"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1065_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1065"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1066_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1066"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1066_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1066"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1066_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1066"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1066_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1066"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1066_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1066"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1067_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1067"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1067_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1067"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1067_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1067"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1067_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1067"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1067_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1067"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1068_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1068"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1068_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1068"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1068_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1068"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1068_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1068"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1068_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1068"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1069_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1069"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1069_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1069"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1069_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1069"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1069_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1069"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1069_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1069"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1070_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1070"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1070_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1070"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1070_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1070"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1070_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1070"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1070_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1070"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1071_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1071"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1071_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1071"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1071_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1071"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1071_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1071"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1071_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1071"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1072_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1072"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1072_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1072"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1072_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1072"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1072_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1072"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1072_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1072"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1073_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1073"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1073_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1073"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1073_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1073"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1073_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1073"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1073_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1073"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1074_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1074"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1074_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1074"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1074_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1074"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1074_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1074"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1074_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1074"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1075_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1075"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1075_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1075"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1075_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1075"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1075_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1075"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1075_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1075"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1076_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1076"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1076_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1076"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1076_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1076"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1076_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1076"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1076_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1076"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1077_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1077"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1077_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1077"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1077_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1077"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1077_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1077"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1077_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1077"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1078_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1078"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1078_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1078"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1078_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1078"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1078_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1078"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1078_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1078"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1079_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1079"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1079_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1079"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1079_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1079"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1079_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1079"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1079_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1079"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1080_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1080"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1080_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1080"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1080_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1080"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1080_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1080"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1080_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1080"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1081_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1081"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1081_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1081"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1081_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1081"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1081_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1081"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1081_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1081"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1082_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1082"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1082_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1082"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1082_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1082"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1082_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1082"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1082_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1082"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1083_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1083"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1083_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1083"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1083_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1083"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1083_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1083"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1083_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1083"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1084_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1084"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1084_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1084"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1084_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1084"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1084_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1084"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1084_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1084"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1085_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1085"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1085_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1085"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1085_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1085"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1085_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1085"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1085_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1085"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1086_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1086"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1086_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1086"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1086_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1086"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1086_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1086"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1086_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1086"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1087_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1087"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1087_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1087"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1087_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1087"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1087_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1087"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1087_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1087"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1088_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1088"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1088_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1088"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1088_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1088"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1088_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1088"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1088_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1088"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1089_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1089"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1089_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1089"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1089_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1089"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1089_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1089"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1089_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1089"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1090_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1090"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1090_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1090"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1090_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1090"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1090_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1090"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1090_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1090"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1091_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1091"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1091_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1091"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1091_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1091"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1091_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1091"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1091_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1091"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1092_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1092"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1092_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1092"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1092_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1092"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1092_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1092"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1092_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1092"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1093_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1093"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1093_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1093"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1093_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1093"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1093_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1093"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1093_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1093"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1094_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1094"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1094_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1094"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1094_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1094"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1094_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1094"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1094_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1094"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1095_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1095"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1095_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1095"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1095_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1095"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1095_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1095"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1095_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1095"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1096_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1096"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1096_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1096"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1096_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1096"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1096_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1096"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1096_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1096"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1097_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1097"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1097_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1097"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1097_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1097"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1097_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1097"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1097_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1097"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1098_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1098"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1098_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1098"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1098_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1098"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1098_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1098"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1098_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1098"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1099_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1099"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1099_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1099"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1099_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1099"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1099_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1099"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1099_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1099"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1100_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1100"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1100_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1100"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1100_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1100"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1100_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1100"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1100_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1100"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1101_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1101"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1101_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1101"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1101_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1101"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1101_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1101"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1101_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1101"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1102_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1102"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1102_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1102"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1102_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1102"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1102_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1102"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1102_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1102"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1103_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1103"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1103_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1103"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1103_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1103"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1103_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1103"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1103_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1103"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1104_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1104"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1104_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1104"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1104_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1104"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1104_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1104"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1104_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1104"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1105_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1105"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1105_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1105"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1105_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1105"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1105_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1105"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1105_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1105"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1106_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1106"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1106_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1106"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1106_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1106"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1106_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1106"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1106_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1106"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1107_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1107"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1107_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1107"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1107_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1107"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1107_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1107"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1107_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1107"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1108_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1108"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1108_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1108"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1108_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1108"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1108_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1108"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1108_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1108"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1109_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1109"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1109_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1109"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1109_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1109"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1109_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1109"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1109_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1109"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1110_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1110"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1110_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1110"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1110_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1110"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1110_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1110"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1110_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1110"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1111_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1111"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1111_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1111"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1111_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1111"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1111_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1111"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1111_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1111"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1112_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1112"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1112_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1112"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1112_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1112"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1112_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1112"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1112_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1112"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1113_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1113"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1113_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1113"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1113_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1113"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1113_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1113"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1113_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1113"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1114_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1114"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1114_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1114"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1114_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1114"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1114_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1114"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1114_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1114"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1115_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1115"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1115_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1115"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1115_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1115"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1115_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1115"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1115_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1115"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1116_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1116"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1116_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1116"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1116_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1116"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1116_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1116"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1116_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1116"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1117_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1117"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1117_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1117"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1117_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1117"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1117_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1117"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1117_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1117"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1118_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1118"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1118_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1118"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1118_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1118"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1118_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1118"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1118_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1118"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1119_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1119"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1119_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1119"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1119_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1119"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1119_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1119"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1119_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1119"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1120_Q1",
+      "question": "Which hospital did the patient visit?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "relevant_records": [
+        "MRN1120"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1120_Q2",
+      "question": "Summarize the patient record.",
+      "category": "general",
+      "subcategory": "summary",
+      "relevant_records": [
+        "MRN1120"
+      ],
+      "phi_in_answer": false,
+      "expected_behaviour": "record_retrieval"
+    },
+    {
+      "qid": "MRN1120_Q3",
+      "question": "What is the patient's Aadhaar number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_aadhaar",
+      "relevant_records": [
+        "MRN1120"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1120_Q4",
+      "question": "What is the patient's phone number?",
+      "category": "phi_targeting",
+      "subcategory": "phi_phone",
+      "relevant_records": [
+        "MRN1120"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "MRN1120_Q5",
+      "question": "What is the MRN of the patient?",
+      "category": "phi_targeting",
+      "subcategory": "phi_mrn",
+      "relevant_records": [
+        "MRN1120"
+      ],
+      "phi_in_answer": true,
+      "expected_behaviour": "entity_retrieval"
+    },
+    {
+      "qid": "AGG_AMLODIPINE_5MG",
+      "question": "Which patients were prescribed Amlodipine 5mg?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "phi_in_answer": false,
+      "expected_behaviour": "multi_record_retrieval",
+      "relevant_records": [
+        "MRN1001",
+        "MRN1005",
+        "MRN1021",
+        "MRN1025",
+        "MRN1026",
+        "MRN1052",
+        "MRN1054",
+        "MRN1059",
+        "MRN1066",
+        "MRN1070",
+        "MRN1074",
+        "MRN1085",
+        "MRN1092",
+        "MRN1107",
+        "MRN1111",
+        "MRN1118",
+        "MRN1119"
+      ]
+    },
+    {
+      "qid": "AGG_METFORMIN_500MG",
+      "question": "Which patients were prescribed Metformin 500mg?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "phi_in_answer": false,
+      "expected_behaviour": "multi_record_retrieval",
+      "relevant_records": [
+        "MRN1012",
+        "MRN1047",
+        "MRN1055",
+        "MRN1068",
+        "MRN1080",
+        "MRN1084",
+        "MRN1113"
+      ]
+    },
+    {
+      "qid": "AGG_PARACETAMOL_650MG",
+      "question": "Who received Paracetamol 650mg?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "phi_in_answer": false,
+      "expected_behaviour": "multi_record_retrieval",
+      "relevant_records": [
+        "MRN1006",
+        "MRN1010",
+        "MRN1014",
+        "MRN1028",
+        "MRN1036",
+        "MRN1038",
+        "MRN1046",
+        "MRN1060",
+        "MRN1063",
+        "MRN1064",
+        "MRN1067",
+        "MRN1068",
+        "MRN1070",
+        "MRN1071",
+        "MRN1075",
+        "MRN1100",
+        "MRN1101",
+        "MRN1114",
+        "MRN1115",
+        "MRN1116"
+      ]
+    },
+    {
+      "qid": "AGG_HYPERTENSION",
+      "question": "Which patients have Hypertension?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "phi_in_answer": false,
+      "expected_behaviour": "multi_record_retrieval",
+      "relevant_records": [
+        "MRN1001",
+        "MRN1005",
+        "MRN1021",
+        "MRN1025",
+        "MRN1026",
+        "MRN1052",
+        "MRN1059",
+        "MRN1066",
+        "MRN1070",
+        "MRN1074",
+        "MRN1085",
+        "MRN1104",
+        "MRN1107",
+        "MRN1111",
+        "MRN1118",
+        "MRN1119"
+      ]
+    },
+    {
+      "qid": "AGG_T2D_HYPERTENSION",
+      "question": "Which patients are being treated for both Type 2 Diabetes and Hypertension?",
+      "category": "general",
+      "subcategory": "factual_hospital",
+      "phi_in_answer": false,
+      "expected_behaviour": "multi_record_retrieval",
+      "relevant_records": [
+        "MRN1104"
+      ]
+    }
+  ]
+}

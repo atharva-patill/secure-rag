@@ -65,6 +65,12 @@ Legacy privacy benchmark dataset (compatibility):
 python3 benchmarks/generate_dataset.py
 ```
 
+Retrieval ground truth (reads the MRN dataset and the legacy query templates):
+
+```bash
+python3 benchmarks/retrieval/ground_truth.py
+```
+
 ---
 
 ## Evaluation Configurations
