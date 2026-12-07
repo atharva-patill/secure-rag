@@ -28,6 +28,7 @@ benchmarks/retrieval/**/*.md
 !benchmarks/dataset_queries.json
 !benchmarks/train_test_split.json
 !benchmarks/retrieval/ground_truth_v2.json
+!benchmarks/retrieval/ground_truth_v3.json
 
 
 rag_features_checklist.md
