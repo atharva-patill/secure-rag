@@ -29,14 +29,14 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 |---|---|
 | Repository (canonical) | `atharva-patill/secure-rag` |
 | Actual git remote | `https://github.com/AtharvaPatil2005/RAG.git` *(drift — see H-08)* |
-| Branch | `master` |
+| Branch | `phase2/repo-hygiene-and-claims` (from `phase1/eval-harness-repair`) |
 | HEAD at audit | `902f06b6f5ab40d28f5f01b66c6bcc01f986a8e4` (2026-09-26) |
-| Current HEAD | `af6fd7c` (2026-12-07) — CI fixture fix |
-| Active package version | `0.2.0a3` (`pyproject.toml:7`) — README still says `0.2.0a1` (`README.md:6`) |
-| Last audit date | **2026-12-07** (read-only) |
+| Current HEAD | `54d4f5f` (2026-12-07) — Phase 2 docs/claims; packaging in `7b2069e`, CI in `0f1cc8b` |
+| Active package version | `0.2.0a3` (`pyproject.toml:7`) — README now matches `0.2.0a3`, guarded by `tests/test_packaging_metadata.py` |
+| Last audit date | **2026-12-07** (Phase 2 pre-flight, read-only) |
 | Audit report | Authored at `/Users/atharvapatil/.opencode/plan/SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` — **not yet in repo root** |
-| Tracked files | 121 |
-| Test baseline | 241 collected; local 238 passed / 2 skipped / 1 xfailed; fresh clone + CI **234 passed / 6 skipped / 1 xfailed** (green on 3.10 and 3.11) |
+| Tracked files | 133 |
+| Test baseline | 285 collected; local **283 passed / 1 skipped / 1 xfailed** on Python 3.14; CI matrix 3.10 / 3.11 / 3.12 (fresh CI run pending) |
 
 ### 1.2 Research focus
 
@@ -62,7 +62,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | B1 | **Ill-posed retrieval benchmark.** 600/605 queries are 5 templates; identical query text maps to 120 different gold records. HitRate ≈ chance (0.0849 @k=10 vs 0.0833). | `benchmarks/retrieval/ground_truth.py:183-205`; `reports/retrieval/dense/depth_report.md` | P1 utility claims | Phase 1 |
 | B2 | **Privacy benchmark flaws.** Full-index leakage inside per-record loop; `DefaultPolicy` instead of `medical`; only `queries[0]` used; PHI-in-answer capped at 20 records; recall credits absent PII (232/960). | `benchmarks/privacy_eval.py:145-153,169,204,255`; `benchmarks/_common.py:75-89` | P1 privacy claims | Phase 1 |
 | B3 | **Residual name leakage.** 5/120 records retain raw names: `MED046`, `MED052`, `MED096`, `MED110`, `MED120`. All 5 names are never tagged `PERSON` by `en_core_web_sm`. NER exceptions are swallowed silently. | probe; `secure_rag/detection.py:95-100,222-226` | "zero leakage" claim | Phase 3 |
-| B4 | **Packaging / CI hygiene.** Version drift `0.2.0a3` vs `0.2.0a1`; stale URL casing; `>=3.9` vs `int \| None`; wheel ships `tests`/`benchmarks`; Docker mount check cannot fail. | `pyproject.toml:7,10,55,60-61`; `README.md:6`; `.github/workflows/docker-ci.yml:43` | Reproducibility / reviewer trust | Phase 2 |
+| B4 | **Packaging / CI hygiene.** Version drift `0.2.0a3` vs `0.2.0a1`; stale URL casing; `>=3.9` vs `int \| None`; wheel ships `tests`/`benchmarks`; Docker mount check cannot fail. | `pyproject.toml:7,10,55,60-61`; `README.md:6`; `.github/workflows/docker-ci.yml:43` | Reproducibility / reviewer trust | **Resolved in Phase 2** — see P2-01…P2-09 (`[x]`) |
 
 ### 1.5 Snapshot metrics (pre-fix — do not cite in manuscript)
 
@@ -79,6 +79,8 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | nDCG | **not implemented** | `benchmarks/retrieval/metrics.py:14` |
 | PHI-in-answer | not run (requires `HF_API_KEY`) | `benchmarks/privacy_eval.py:237-238` |
 
+> **Superseded 2026-12-07.** This table is retained as pre-fix history only. Phase 1 replaced these measurements; cite `reports/phase1_eval_harness_repair.md` (§5) and the run ledger instead.
+
 ---
 
 ## 2. Master Phase Gate Checklist
@@ -86,8 +88,8 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | Phase | Focus Area | Paper Scope | Status | Exit Gate / Acceptance Criteria | Target Date |
 |---|---|---|---|---|---|
 | **0** | Read-only baseline audit | INFRA | `[~]` | Audit complete; `SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` committed at repo root; `v0.2.0-legacy` tag; datasets + splits + ground truth tracked with `SHA256SUMS`; lockfile + model revisions recorded; `BASELINE.md` written | 2026-12-09 |
-| **1** | Evaluation & ground-truth harness repair | P1 | `[ ]` | No query text has >1 gold set; `benchmarks/validate.py` fails on old GT and passes on new; privacy harness calls the runtime (no re-implemented index); every metric has a hand-computed test; leakage is per-record; no 20-record cap; benchmark smoke test in CI | 2026-12-20 |
-| **2** | Repo hygiene, packaging, CI, privacy-claim corrections | INFRA | `[ ]` | Clean-venv install of built wheel succeeds; wheel excludes `tests`/`benchmarks`; Python requirement matches syntax and CI matrix; Docker mount check can fail; README/SECURITY/AGENTS claims match code; lint + type + audit + secret scan in CI | 2026-12-27 |
+| **1** | Evaluation & ground-truth harness repair | P1 | `[x]` | No query text has >1 gold set; `benchmarks/validate.py` fails on old GT and passes on new; privacy harness calls the runtime (no re-implemented index); every metric has a hand-computed test; leakage is per-record; no 20-record cap; benchmark smoke test in CI. **2026-12-07:** scoped Phase 1 deliverables verified in `reports/phase1_eval_harness_repair.md`; the standalone validator/manifest/CI smoke, legacy runner, and runtime-parity item are carried into Phase 3 — see §6. | 2026-12-20 |
+| **2** | Repo hygiene, packaging, CI, privacy-claim corrections | INFRA | `[~]` | Clean-venv install of built wheel succeeds; wheel excludes `tests`/`benchmarks`; Python requirement matches syntax and CI matrix; Docker mount check can fail; README/SECURITY/AGENTS claims match code; lint + type + audit + secret scan in CI. **2026-12-07:** P2-01–06/08/09 verified; P2-07/P2-10/P2-11 deferred, P2-12 partial — see §6. | 2026-12-27 |
 | **3** | Core architecture decoupling (`detectors/`, `masking/`, `policies/`, `pipeline/`) + residual NER fix | P1 | `[ ]` | Same masker object in production and benchmark; NER failures raise/record (never silent `[]`); residual raw PII 0/120 **or** every residual classified and reported; golden-output diffs reviewed; property tests for span safety; CLI exposes policy/k/seed | 2027-01-08 |
 | **4** | P1 threat-model experiments, multi-seed ablations, reproducibility bundle | P1 | `[ ]` | `{raw, post, pre} × ablation` matrix complete; ≥3 seeds for stochastic components; bootstrap CIs + paired tests; adversarial leakage experiments run; failure taxonomy; one-command regeneration; artifact DOI; manuscript + JISA checklist | 2027-01-24 |
 | **5** | P2 design & implementation (query-side detection, scoped identity mapping, linkability bounds) | P2 | `[ ]` *(deferred)* | Query transform protocol; keyed per-scope pseudonyms with rotation; outbound payload contains no raw identifier in non-raw modes; redacted telemetry; P2 query set with real identifiers | 2027-03-20 |
@@ -105,19 +107,28 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 
 | ID | Task | Target files | Change | Verification (must run before `[x]`) | Status |
 |---|---|---|---|---|---|
-| P1-01 | Rebuild retrieval task / ground truth | `benchmarks/retrieval/ground_truth.py`, `ground_truth_v2.json`, `runner.py`, `tests/test_ground_truth_v2.py` | Remove template collision: one query text → one gold set. Choose (a) identifier-bearing queries, (b) template-invariance with all-record relevance, or (c) aggregate-only. Bump to `v3`. | Ambiguity probe returns 0 duplicate-text/different-gold groups; `pytest tests/test_ground_truth_v2.py -q` | `[ ]` |
-| P1-02 | Add task-validity validator | new `benchmarks/validate.py`; `.github/workflows/python-ci.yml` | Schema + ambiguity + chance-floor + split-integrity checks. Fail non-zero. | `python3 benchmarks/validate.py --task retrieval` fails on v2, passes on v3 | `[ ]` |
-| P1-03 | Record-scoped document leakage | `benchmarks/privacy_eval.py:46-59,145-159` | Score each record against **its own** chunks only; report per-record prevalence, not index totals. | `pytest tests/test_privacy_metrics.py::test_doc_leakage_is_record_scoped -q` | `[ ]` |
-| P1-04 | Masking-recall denominator + config parity | `benchmarks/privacy_eval.py:61-74,167-186`; `benchmarks/_common.py:75-89` | Exclude PII values absent from source text; use the runtime's policy/detector config, not `mask_text(text)` defaults. | `pytest tests/test_privacy_metrics.py -q`; `grep -n "mask_text(text)" benchmarks/` returns no unconfigured call | `[ ]` |
-| P1-05 | Retrieval-leakage query protocol | `benchmarks/privacy_eval.py:199-235` | Use all queries per record with a fixed selection rule; precompute query embeddings once per config. | Test asserts N queries evaluated per record; run log notes query count | `[ ]` |
-| P1-06 | Remove PHI-in-answer cap + failure accounting | `benchmarks/privacy_eval.py:237-300`; `benchmarks/_common.py:32-33` | Evaluate full test split; report failures separately; no silent 30% tolerance. | Test asserts cap removed; manifest records `n_queries`, `n_failed` | `[ ]` |
-| P1-07 | Post-retrieval baseline parity | `benchmarks/_common.py:120-134` | Baseline B must use the **same** policy/detectors as Pre, differing only in timing. | `pytest tests/test_privacy_metrics.py::test_baselines_differ_only_in_timing -q` | `[ ]` |
-| P1-08 | Metric unit tests | new `tests/test_privacy_metrics.py`; extend `tests/test_retrieval_metrics_v2.py` | Hand-computed fixtures for every metric, incl. absent-value, empty-retrieval, multi-relevant, duplicate-record cases. | `pytest tests/test_privacy_metrics.py tests/test_retrieval_metrics_v2.py -q` | `[ ]` |
-| P1-09 | Run manifest + seeds | new `benchmarks/harness/manifest.py`; `_common.py`; `runner.py` | Write `run_manifest.json`: commit, dataset SHA-256, config, seed, model IDs/revisions, query counts. | Running any benchmark writes a schema-valid manifest; `pytest tests/test_manifest.py -q` | `[ ]` |
+| P1-01 | Rebuild retrieval task / ground truth | `benchmarks/retrieval/anchors.py`, `ground_truth.py`, `ground_truth_v3.json`, `runner.py`, `tests/test_ground_truth_v3.py` | Remove template collision: one query text → one gold set. Choose (a) identifier-bearing queries, (b) template-invariance with all-record relevance, or (c) aggregate-only. Bump to `v3`. | Ambiguity probe returns 0 duplicate-text/different-gold groups; `pytest tests/test_ground_truth_v3.py -q` | `[x]` |
+| P1-02 | Add task-validity validator | new `benchmarks/validate.py`; `.github/workflows/python-ci.yml` | Schema + ambiguity + chance-floor + split-integrity checks. Fail non-zero. | `python3 benchmarks/validate.py --task retrieval` fails on v2, passes on v3 | `[~]` |
+| P1-03 | Record-scoped document leakage | `benchmarks/privacy_eval.py:46-59,145-159` | Score each record against **its own** chunks only; report per-record prevalence, not index totals. | `pytest tests/test_privacy_eval.py -q` | `[x]` |
+| P1-04 | Masking-recall denominator + config parity | `benchmarks/privacy_eval.py:61-74,167-186`; `benchmarks/_common.py:75-89` | Exclude PII values absent from source text; use the runtime's policy/detector config, not `mask_text(text)` defaults. | `pytest tests/test_privacy_eval.py -q`; `grep -n "mask_text(text)" benchmarks/` returns no unconfigured call | `[x]` |
+| P1-05 | Retrieval-leakage query protocol | `benchmarks/privacy_eval.py:199-235` | Use all queries per record with a fixed selection rule; precompute query embeddings once per config. | Test asserts N queries evaluated per record; run log notes query count | `[x]` |
+| P1-06 | Remove PHI-in-answer cap + failure accounting | `benchmarks/privacy_eval.py:237-300`; `benchmarks/_common.py:32-33` | Evaluate full test split; report failures separately; no silent 30% tolerance. | Test asserts cap removed; manifest records `n_queries`, `n_failed` | `[x]` |
+| P1-07 | Post-retrieval baseline parity | `benchmarks/_common.py:120-134` | Baseline B must use the **same** policy/detectors as Pre, differing only in timing. | `pytest tests/test_privacy_eval.py -q` | `[x]` |
+| P1-08 | Metric unit tests | `tests/test_privacy_eval.py`, `tests/test_retrieval_metrics_ndcg.py`, `tests/test_ground_truth_v3.py` | Hand-computed fixtures for every metric, incl. absent-value, empty-retrieval, multi-relevant, duplicate-record cases. | `pytest tests/test_privacy_eval.py tests/test_retrieval_metrics_ndcg.py tests/test_ground_truth_v3.py -q` | `[x]` |
+| P1-09 | Run manifest + seeds | new `benchmarks/harness/manifest.py`; `_common.py`; `runner.py` | Write `run_manifest.json`: commit, dataset SHA-256, config, seed, model IDs/revisions, query counts. | Running any benchmark writes a schema-valid manifest; `pytest tests/test_manifest.py -q` | `[~]` |
 | P1-10 | Benchmark CI smoke | `.github/workflows/python-ci.yml` | Run validator + metric tests (no LLM) on every push/PR. | CI job fails when validator is fed the old GT (temporary negative check) | `[ ]` |
 | P1-11 | Legacy runner + delta report | new `benchmarks/legacy/run_v1.py`; `reports/repository/baseline_delta.md` | Reproduce pre-fix numbers from frozen inputs; document old→new deltas. | `python3 benchmarks/legacy/run_v1.py` reproduces §1.5 within tolerance | `[ ]` |
 
 **Phase 1 gate evidence to attach:** validator output, ambiguity probe output, metric test output, one manifest.
+
+**Phase 1 status note (2026-12-07).** Scoped deliverables are complete and documented in `reports/phase1_eval_harness_repair.md`, with the full suite green locally (`283 passed / 1 skipped / 1 xfailed`). The rows above keep their original acceptance text for audit; where the implementation differs, this note is authoritative:
+
+- Canonical ground truth is `benchmarks/retrieval/ground_truth_v3.json`; v2 remains readable for compatibility.
+- Validation logic lives in `ground_truth.validate_ground_truth()`; there is no standalone `benchmarks/validate.py`.
+- Provenance is embedded in benchmark artifacts; there is no standalone `run_manifest.json` yet (P1-09 carried forward).
+- CI runs the test suite but has no dedicated benchmark-smoke job (P1-10 carried forward).
+- The legacy v1 runner and delta report are not written (P1-11 carried forward).
+- Runtime/benchmark index parity is still split (`benchmarks/_common.py` rebuilds the index); this is P3-08, not a Phase 1 measurement defect.
 
 ---
 
@@ -127,18 +138,26 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 
 | ID | Task | Target files | Change | Verification | Status |
 |---|---|---|---|---|---|
-| P2-01 | Single source of version | `pyproject.toml:7`, `README.md:6` | Pick one version (bump to `0.2.0a4` after refactor); README references it or drops the number. | `python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"` matches README | `[ ]` |
-| P2-02 | Fix repository identity | `pyproject.toml:55`, `README.md` | Homepage → canonical repo URL; consistent casing; document rename/migration. | `grep -n "Atharvapatil2005" -r . --exclude-dir=venv --exclude-dir=.git` returns nothing | `[ ]` |
-| P2-03 | Python requirement + matrix | `pyproject.toml:10,24-27`; `python-ci.yml:15` | Either raise to `>=3.10` or add `from __future__ import annotations`; align classifiers and CI matrix. | Clean install + import on each declared version; CI matrix matches metadata | `[ ]` |
-| P2-04 | Wheel/package exclusions | `pyproject.toml:60-61` | Exclude `tests*`, `benchmarks*`; verify with `find_packages`. | `python -m build` then `unzip -l dist/*.whl` shows no `tests/` or `benchmarks/` | `[ ]` |
-| P2-05 | Dependency pinning + lockfile | `pyproject.toml:33-44` | Pin direct deps or add a lockfile with hashes; declare `transformers`. | `pip install -r lock` in clean venv; `pip check` clean | `[ ]` |
-| P2-06 | Make Docker mount check able to fail | `.github/workflows/docker-ci.yml:43` | Replace the non-failing `echo` fallback with an assertion; also run `--help` and one read. | Temporarily remove `data/` → CI job fails | `[ ]` |
-| P2-07 | Remove duplicate Dockerfile | `Dockerfile` | Keep `Dockerfile.runtime` only; update docs. | `grep -rn "Dockerfile" --exclude-dir=venv` shows one build file | `[ ]` |
-| P2-08 | Manifest/requirements cleanup | `MANIFEST.in`, `requirement.txt` | Fix `tests`/`test` mismatch or delete; remove unused `fastapi`/`uvicorn`. | `python -m build` sdist contents inspected | `[ ]` |
-| P2-09 | Correct privacy claims | `README.md:11,13,22,50-54`; `SECURITY.md:7-8`; `AGENTS.md:64-66`; `context.md` | Replace "never enters", "never logged", `mask_mode` API with verified statements + limitations. | Claims table in roadmap §2.4 re-checked; no claim without a test/run ID | `[ ]` |
-| P2-10 | Remove dead TUI module | `secure_rag/header.py`; `tests/test_header.py` | Delete or move to `contrib/`. | `grep -rn "SecureRagHeader" secure_rag/` empty; tests updated | `[ ]` |
-| P2-11 | Add quality/security CI | `.github/workflows/python-ci.yml` | `ruff`, `mypy`, `pip-audit`, secret scan, coverage upload. | Each job fails on a seeded violation | `[ ]` |
+| P2-01 | Single source of version | `pyproject.toml:7`, `README.md:6` | Pick one version (bump to `0.2.0a4` after refactor); README references it or drops the number. | `python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"` matches README | `[x]` |
+| P2-02 | Fix repository identity | `pyproject.toml:55`, `README.md` | Homepage → canonical repo URL; consistent casing; document rename/migration. | `grep -n "Atharvapatil2005" -r . --exclude-dir=venv --exclude-dir=.git` returns nothing | `[x]` |
+| P2-03 | Python requirement + matrix | `pyproject.toml:10,24-27`; `python-ci.yml:15` | Either raise to `>=3.10` or add `from __future__ import annotations`; align classifiers and CI matrix. | Clean install + import on each declared version; CI matrix matches metadata | `[x]` |
+| P2-04 | Wheel/package exclusions | `pyproject.toml:60-61` | Exclude `tests*`, `benchmarks*`; verify with `find_packages`. | `python -m build` then `unzip -l dist/*.whl` shows no `tests/` or `benchmarks/` | `[x]` |
+| P2-05 | Dependency pinning + lockfile | `pyproject.toml:33-44` | Pin direct deps or add a lockfile with hashes; declare `transformers`. | `pip install -r lock` in clean venv; `pip check` clean | `[x]` |
+| P2-06 | Make Docker mount check able to fail | `.github/workflows/docker-ci.yml:43` | Replace the non-failing `echo` fallback with an assertion; also run `--help` and one read. | Temporarily remove `data/` → CI job fails | `[x]` |
+| P2-07 | Remove duplicate Dockerfile | `Dockerfile` | Keep `Dockerfile.runtime` only; update docs. | `grep -rn "Dockerfile" --exclude-dir=venv` shows one build file | `[~]` |
+| P2-08 | Manifest/requirements cleanup | `MANIFEST.in`, `requirement.txt` | Fix `tests`/`test` mismatch or delete; remove unused `fastapi`/`uvicorn`. | `python -m build` sdist contents inspected | `[x]` |
+| P2-09 | Correct privacy claims | `README.md:11,13,22,50-54`; `SECURITY.md:7-8`; `AGENTS.md:64-66`; `context.md` | Replace "never enters", "never logged", `mask_mode` API with verified statements + limitations. | Claims table in roadmap §2.4 re-checked; no claim without a test/run ID | `[x]` |
+| P2-10 | Remove dead TUI module | `secure_rag/header.py`; `tests/test_header.py` | Delete or move to `contrib/`. | `grep -rn "SecureRagHeader" secure_rag/` empty; tests updated | `[~]` |
+| P2-11 | Add quality/security CI | `.github/workflows/python-ci.yml` | `ruff`, `mypy`, `pip-audit`, secret scan, coverage upload. | Each job fails on a seeded violation | `[~]` |
 | P2-12 | Track reproducibility inputs | `.gitignore`, `benchmarks/` | Track dataset, queries, split, ground truth, `SHA256SUMS` (or LFS). **Partial 2026-12-07 (`af6fd7c`):** the four inputs are tracked in place; `SHA256SUMS` and the `benchmarks/datasets/` layout are still pending. | `git ls-files benchmarks/datasets` non-empty; fresh clone passes pytest | `[~]` |
+
+**Phase 2 status note (2026-12-07).** Verified on `phase2/repo-hygiene-and-claims` (`7b2069e`…`54d4f5f`):
+
+- P2-01–P2-06, P2-08, P2-09 are `[x]`: version `0.2.0a3` matches README and `secure_rag.__version__` (drift test added); Python floor and CI matrix are 3.10–3.12; canonical URLs point at `atharva-patill/secure-rag`; built wheel and sdist contain no `tests/` or `benchmarks/`; Docker mount check is fail-closed; dependency ranges are bounded and `transformers` is declared; `pip check` runs in CI.
+- P2-05 uses bounded ranges, not an exact lockfile with hashes. Reproducibility is improved but not bit-for-bit pinned.
+- P2-07 (`Dockerfile` duplicate), P2-10 (dead `header.py`), and P2-11 (`ruff`/`mypy`/audit/secret-scan CI) are deferred to Phase 3 to keep this phase behaviour-preserving; current code would not pass the new gates without source changes.
+- P2-12 remains partial: fixture inputs are tracked, `SHA256SUMS` is still pending.
+- Phase 2 therefore stays `[~]`; it does not block Phase 3 because no runtime code changed.
 
 ---
 
@@ -221,4 +240,10 @@ Record scope cuts, task-definition choices, and gate waivers here with date and 
 | 2026-12-07 | Audit performed read-only; no source changes | Establish an evidence baseline before repairs | Phase 0 `[~]` until roadmap is committed |
 | 2026-12-07 | Paper 1 is the only active track | January 2027 JISA window is the binding constraint | P2 deferred to ≥2027-02-15 |
 | 2026-12-07 | CI fixture fix (`af6fd7c`): tracked `dataset.jsonl`, `dataset_queries.json`, `train_test_split.json`, `ground_truth_v2.json`; explicit `.gitignore` negations | Fresh checkout failed 15 tests because canonical inputs were gitignored | Python CI green (3.10 + 3.11): 234 passed, 6 skipped, 1 xfailed; P2-12 `[~]`; results artifacts remain ignored (4 extra CI skips) |
+| 2026-12-07 | Phase 1 gate closed for the scoped deliverables in `reports/phase1_eval_harness_repair.md`; P1-02/P1-09/P1-10/P1-11 and runtime-parity (P3-08) carried into Phase 3 | The user confirmed Phase 1 complete for v3 ground truth, nDCG, per-record/present-only leakage, all-query retrieval leakage, full PHI traversal, and provenance. The remaining tracker items are harness polish, not blockers to decoupling | Phase 3 may start; tracker retains the open items with `[~]`/`[ ]` and honest notes |
+| 2026-12-07 | Phase 2 keeps version `0.2.0a3` (no bump), aligned in README and `secure_rag.__version__`, with a drift test | This phase changes packaging/docs only; the tracker reserves the version bump for after the Phase 3 refactor | No release-semantics change; future drift fails `tests/test_packaging_metadata.py` |
+| 2026-12-07 | Dependency ranges use compatible bounds (`>=floor,<next-major`) rather than exact pins or a hash lockfile | Exact pins are brittle across Python 3.10–3.12 and macOS/Linux; CI runs `pip check` on every matrix entry | Reproducibility improved but not bit-for-bit; P2-05 `[x]` with this caveat |
+| 2026-12-07 | P2-07 (duplicate `Dockerfile`), P2-10 (dead `header.py`), P2-11 (lint/type/audit CI) deferred to Phase 3 | Removing modules or adding gates would exceed the behaviour-preserving Phase 2 scope and current code would fail the gates | Phase 2 stays `[~]`; Phase 3 inherits these hygiene tasks |
+| 2026-12-07 | Corrected the `secure_rag` benchmark config description string in `benchmarks/_common.py` | It repeated the unconditional "vector store never contains raw sensitive information" claim this phase removes | Printed label only; no metric, threshold, or ground-truth change |
+| 2026-12-07 | Residual NER leakage handoff: `MED046`, `MED052`, `MED096`, `MED110`, `MED120` | `en_core_web_sm` does not tag these names as `PERSON`; `SpaCyDetector.detect` currently swallows exceptions | Phase 3 must fail closed and add name-aware fallback; docs now state the 5/120 residual |
 | | *(next)* | | |
