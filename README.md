@@ -3,7 +3,7 @@
 # Secure RAG
 
 > **Warning**
-> Secure RAG is an **experimental research alpha** (`0.2.0a1`).
+> Secure RAG is an **experimental research alpha** (`0.2.0a3`).
 > It is intended for privacy-aware RAG experimentation and benchmarking, not production or clinical use.
 
 **Secure RAG** is a privacy-aware Retrieval-Augmented Generation framework for local document intelligence.

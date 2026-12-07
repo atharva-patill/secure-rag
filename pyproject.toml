@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "secure-rag"
 version = "0.2.0a3"
-description = "Privacy-aware RAG framework with masking"
+description = "Privacy-aware RAG framework with pre-embedding document-side masking"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 authors = [
     { name = "Atharva Patil" }
@@ -21,7 +21,6 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -31,34 +30,39 @@ classifiers = [
 ]
 
 dependencies = [
-    "pypdf",
-    "sentence-transformers",
-    "faiss-cpu",
-    "numpy",
-    "openai",
-    "python-dotenv",
-    "typer",
-    "rich",
-    "spacy>=3.7.0",
-    "pyyaml>=6.0",
+    "pypdf>=3.0,<7",
+    "sentence-transformers>=2.2.2,<6",
+    "transformers>=4.30,<5",
+    "faiss-cpu>=1.7.4,<2",
+    "numpy>=1.23,<3",
+    "openai>=1.0,<3",
+    "python-dotenv>=1.0,<2",
+    "typer>=0.9,<1",
+    "rich>=13,<15",
+    "spacy>=3.7,<4",
+    "pyyaml>=6.0,<7",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "faker",
-    "pytest",
-    "build",
-    "twine",
+    "faker>=19,<40",
+    "pytest>=7,<10",
+    "build>=1.0,<2",
+    "twine>=4,<7",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Atharvapatil2005/RAG"
+Homepage = "https://github.com/atharva-patill/secure-rag"
+Repository = "https://github.com/atharva-patill/secure-rag"
+Source = "https://github.com/atharva-patill/secure-rag"
+Issues = "https://github.com/atharva-patill/secure-rag/issues"
 
 [project.scripts]
 secure-rag = "secure_rag.cli:main"
 
 [tool.setuptools.packages.find]
-exclude = ["test", "test.*"]
+include = ["secure_rag*"]
+exclude = ["tests*", "benchmarks*"]
 
 [tool.setuptools]
 include-package-data = true
