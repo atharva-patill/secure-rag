@@ -75,6 +75,37 @@ CONFIG_INDEX_KIND = {
     "secure_rag": "pre",
 }
 
+# PII fields and detected entity labels are compared in one canonical space.
+FIELD_TO_LABEL = {
+    "name": "PERSON",
+    "aadhaar": "AADHAAR",
+    "pan": "PAN",
+    "phone": "PHONE",
+    "email": "EMAIL",
+    "mrn": "MRN",
+    "dob": "DOB",
+    "address": "ADDRESS",
+}
+
+LABEL_ALIASES = {
+    "PERSON": "PERSON",
+    "PER": "PERSON",
+    "PHONE": "PHONE",
+    "PHONE_NUMBER": "PHONE",
+    "EMAIL": "EMAIL",
+    "EMAIL_ADDRESS": "EMAIL",
+    "AADHAAR": "AADHAAR",
+    "PAN": "PAN",
+    "MRN": "MRN",
+    "DATE": "DOB",
+    "DOB": "DOB",
+    "DATE_OF_BIRTH": "DOB",
+    "ADDRESS": "ADDRESS",
+    "GPE": "ADDRESS",
+    "LOC": "ADDRESS",
+    "LOCATION": "ADDRESS",
+}
+
 
 def value_present(value: str, text: str) -> bool:
     if not value:
@@ -189,28 +220,11 @@ def _char_set(spans: Sequence[Tuple[int, int]]) -> set:
     return chars
 
 
-def compute_detector_span_metrics(text: str, pii: dict, policy, detectors) -> dict:
-    """Character-span precision/recall/FPR of the detector stack vs PII spans.
-
-    Evaluates a single detection pass on the raw text, so spans share one
-    coordinate system. End-to-end two-stage masking behaviour is covered by
-    masking recall instead.
-    """
-    gt_spans = _pii_spans(text, pii)
-    predicted = []
-    for entity in detect_entities(text, detectors=detectors):
-        span_text = text[entity.start : entity.end]
-        if not policy.should_mask(entity.label, span_text):
-            continue
-        predicted.append((entity.start, entity.end))
-
-    gt_chars = _char_set(gt_spans)
-    pred_chars = _char_set(predicted)
+def _span_scores(gt_chars: set, pred_chars: set, text_length: int) -> dict:
     tp = len(gt_chars & pred_chars)
     fp = len(pred_chars - gt_chars)
     fn = len(gt_chars - pred_chars)
-    tn = len(text) - len(gt_chars | pred_chars)
-
+    tn = text_length - len(gt_chars | pred_chars)
     return {
         "precision": tp / (tp + fp) if (tp + fp) else 0.0,
         "recall": tp / (tp + fn) if (tp + fn) else 0.0,
@@ -219,32 +233,90 @@ def compute_detector_span_metrics(text: str, pii: dict, policy, detectors) -> di
         "fp_chars": fp,
         "fn_chars": fn,
         "tn_chars": tn,
+    }
+
+
+def compute_detector_span_metrics(text: str, pii: dict, policy, detectors) -> dict:
+    """Character-span precision/recall/FPR of the detector stack vs PII spans.
+
+    Evaluates a single detection pass on the raw text, so spans share one
+    coordinate system. End-to-end two-stage masking behaviour is covered by
+    masking recall instead. Metrics are reported overall and per canonical
+    label (``by_label``).
+    """
+    gt_by_label: Dict[str, List[Tuple[int, int]]] = {}
+    for field, value in pii.items():
+        if not value:
+            continue
+        label = FIELD_TO_LABEL.get(field, field.upper())
+        gt_by_label.setdefault(label, []).extend(_pii_spans(text, {field: value}))
+
+    predicted = []
+    pred_by_label: Dict[str, List[Tuple[int, int]]] = {}
+    for entity in detect_entities(text, detectors=detectors):
+        span_text = text[entity.start : entity.end]
+        if not policy.should_mask(entity.label, span_text):
+            continue
+        span = (entity.start, entity.end)
+        predicted.append(span)
+        label = LABEL_ALIASES.get(entity.label.upper(), "OTHER")
+        pred_by_label.setdefault(label, []).append(span)
+
+    gt_chars = _char_set([span for spans in gt_by_label.values() for span in spans])
+    pred_chars = _char_set(predicted)
+    overall = _span_scores(gt_chars, pred_chars, len(text))
+    overall.update({
         "text_chars": len(text),
         "predicted_spans": len(predicted),
-        "ground_truth_spans": len(gt_spans),
-    }
+        "ground_truth_spans": sum(len(spans) for spans in gt_by_label.values()),
+    })
+
+    by_label = {}
+    for label in sorted(set(gt_by_label) | set(pred_by_label)):
+        scores = _span_scores(
+            _char_set(gt_by_label.get(label, [])),
+            _char_set(pred_by_label.get(label, [])),
+            len(text),
+        )
+        scores["ground_truth_spans"] = len(gt_by_label.get(label, []))
+        scores["predicted_spans"] = len(pred_by_label.get(label, []))
+        by_label[label] = scores
+
+    overall["by_label"] = by_label
+    return overall
 
 
 def compute_detector_metrics(records: dict, policy, detectors) -> dict:
     per_record = {}
     totals = {"tp_chars": 0, "fp_chars": 0, "fn_chars": 0, "tn_chars": 0}
+    label_totals: Dict[str, dict] = {}
     for rid, record in records.items():
         metrics = compute_detector_span_metrics(record["text"], record["pii"], policy, detectors)
         per_record[rid] = metrics
         for key in totals:
             totals[key] += metrics[key]
+        for label, scores in metrics["by_label"].items():
+            bucket = label_totals.setdefault(
+                label, {"tp_chars": 0, "fp_chars": 0, "fn_chars": 0, "tn_chars": 0}
+            )
+            for key in bucket:
+                bucket[key] += scores[key]
 
-    tp = totals["tp_chars"]
-    fp = totals["fp_chars"]
-    fn = totals["fn_chars"]
-    tn = totals["tn_chars"]
-    return {
-        "overall": {
-            **totals,
+    def _aggregate(bucket: dict) -> dict:
+        tp = bucket["tp_chars"]
+        fp = bucket["fp_chars"]
+        fn = bucket["fn_chars"]
+        tn = bucket["tn_chars"]
+        return {
+            **bucket,
             "precision": tp / (tp + fp) if (tp + fp) else 0.0,
             "recall": tp / (tp + fn) if (tp + fn) else 0.0,
             "fpr": fp / (fp + tn) if (fp + tn) else 0.0,
-        },
+        }
+
+    return {
+        "overall": _aggregate(totals),
+        "by_label": {label: _aggregate(bucket) for label, bucket in sorted(label_totals.items())},
         "per_record": per_record,
     }
 
@@ -753,6 +825,11 @@ def run_evaluation():
         f"    precision: {detector['precision']:.1%}  "
         f"recall: {detector['recall']:.1%}  fpr: {detector['fpr']:.1%}"
     )
+    for label, scores in results["detector_metrics"]["by_label"].items():
+        print(
+            f"    {label:<12}: precision {scores['precision']:.1%}  "
+            f"recall {scores['recall']:.1%}  fpr {scores['fpr']:.1%}"
+        )
 
     print("\n  Document Leakage (per record):")
     for config in EVALUATION_CONFIGS:

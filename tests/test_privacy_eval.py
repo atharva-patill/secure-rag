@@ -172,6 +172,9 @@ def test_detector_span_metrics_precision_recall_fpr():
     gt_chars = len("Alice Kumar") + len("9876543210")
     assert metrics["recall"] == pytest.approx(len("9876543210") / gt_chars)
     assert metrics["fpr"] == 0.0
+    assert metrics["by_label"]["PHONE"]["precision"] == 1.0
+    assert metrics["by_label"]["PHONE"]["recall"] == 1.0
+    assert metrics["by_label"]["PERSON"]["recall"] == 0.0
 
 
 def test_detector_span_metrics_counts_over_masking_as_false_positive():
@@ -182,6 +185,9 @@ def test_detector_span_metrics_counts_over_masking_as_false_positive():
     assert metrics["fp_chars"] > 0
     assert metrics["fpr"] > 0.0
     assert metrics["precision"] < 1.0
+    assert metrics["by_label"]["PHONE"]["fp_chars"] == 0
+    assert metrics["by_label"]["PHONE"]["precision"] == 1.0
+    assert metrics["by_label"]["AADHAAR"]["fp_chars"] > 0
 
 
 def test_build_index_masks_with_production_policy(monkeypatch):
