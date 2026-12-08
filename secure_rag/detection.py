@@ -11,6 +11,9 @@ from typing import List, Optional, Sequence
 
 from .detectors import (
     DetectedEntity,
+    DetectionError,
+    DetectorInitializationError,
+    DetectorRuntimeError,
     DomainDetector,
     EntityDetector,
     MedicalDetector,
@@ -47,10 +50,7 @@ def detect_entities(
     stack = tuple(detectors or _default_detectors())
     candidates: List[DetectedEntity] = []
     for detector in stack:
-        try:
-            candidates.extend(detector.detect(text))
-        except Exception:
-            continue
+        candidates.extend(detector.detect(text))
     return _resolve_overlaps(candidates)
 
 
@@ -87,6 +87,9 @@ def _placeholder_for(label: str) -> str:
 __all__ = [
     "DetectedEntity",
     "EntityDetector",
+    "DetectionError",
+    "DetectorInitializationError",
+    "DetectorRuntimeError",
     "RegexDetector",
     "SpaCyDetector",
     "DomainDetector",

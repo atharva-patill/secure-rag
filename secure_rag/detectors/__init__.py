@@ -1,4 +1,10 @@
-from .base import DetectedEntity, EntityDetector
+from .base import (
+    DetectedEntity,
+    DetectionError,
+    DetectorInitializationError,
+    DetectorRuntimeError,
+    EntityDetector,
+)
 from .domain import DomainDetector, MedicalDetector
 from .ner import SpaCyDetector
 from .regex import RegexDetector
@@ -7,6 +13,9 @@ from .resolver import _resolve_overlaps, resolve_overlaps
 
 __all__ = [
     "DetectedEntity",
+    "DetectionError",
+    "DetectorInitializationError",
+    "DetectorRuntimeError",
     "EntityDetector",
     "RegexDetector",
     "SpaCyDetector",

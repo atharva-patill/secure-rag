@@ -5,6 +5,18 @@ from dataclasses import dataclass
 from typing import Iterable
 
 
+class DetectionError(Exception):
+    """Base class for detector failures."""
+
+
+class DetectorInitializationError(DetectionError):
+    """A detector could not be initialized (for example a missing model)."""
+
+
+class DetectorRuntimeError(DetectionError):
+    """A detector failed while processing text."""
+
+
 @dataclass(frozen=True)
 class DetectedEntity:
     """A structured sensitive span in a document.
