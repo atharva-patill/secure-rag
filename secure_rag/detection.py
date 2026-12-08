@@ -27,22 +27,6 @@ from .detectors import (
 )
 from .policies import MaskingPolicy
 
-_PLACEHOLDERS = {
-    "PERSON": "[NAME_MASKED]",
-    "GPE": "[ADDRESS_MASKED]",
-    "LOC": "[ADDRESS_MASKED]",
-    "FAC": "[ADDRESS_MASKED]",
-    "ORG": "[ORG_MASKED]",
-    "EMAIL": "[EMAIL_MASKED]",
-    "PHONE": "[PHONE_MASKED]",
-    "AADHAAR": "[AADHAAR_MASKED]",
-    "PAN": "[PAN_MASKED]",
-    "HEALTH_ID": "[HEALTH_ID_MASKED]",
-    "PATIENT_ID": "[PATIENT_ID_MASKED]",
-    "DOB": "[DOB_MASKED]",
-    "ADDRESS": "[ADDRESS_MASKED]",
-}
-
 
 def detect_entities(
     text: str,
@@ -59,30 +43,23 @@ def apply_detections(
     text: str,
     candidates: Sequence[DetectedEntity],
     policy: MaskingPolicy,
+    transform: str = "redaction",
 ) -> str:
+    from .masking import get_transform
+
     selected = _resolve_overlaps(candidates)
-    if not selected:
-        return text
-
-    output = []
-    cursor = 0
-    for candidate in selected:
-        if candidate.start < cursor:
-            continue
-        output.append(text[cursor:candidate.start])
-        span_text = text[candidate.start:candidate.end]
-        if policy.should_mask(candidate.label, span_text):
-            output.append(_placeholder_for(candidate.label))
-        else:
-            output.append(span_text)
-        cursor = candidate.end
-
-    output.append(text[cursor:])
-    return "".join(output)
+    kept = [
+        candidate
+        for candidate in selected
+        if policy.should_mask(candidate.label, text[candidate.start : candidate.end])
+    ]
+    return get_transform(transform).apply(text, kept).text
 
 
 def _placeholder_for(label: str) -> str:
-    return _PLACEHOLDERS.get(str(label).upper(), f"[{str(label).upper()}_MASKED]")
+    from .masking import placeholder_for
+
+    return placeholder_for(label)
 
 
 __all__ = [
