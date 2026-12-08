@@ -21,7 +21,7 @@ Also computes per-query K thresholds for 80/90/100% recall.
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 from benchmarks.retrieval.metrics import hit_rate_at_k, mrr_at_k, precision_at_k, recall_at_k
 

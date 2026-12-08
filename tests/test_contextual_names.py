@@ -59,7 +59,6 @@ def test_clinical_sentences_do_not_trigger_contextual_names():
 
 
 def test_partial_spacy_span_is_expanded_to_full_name():
-    text = "Kashvi Dhaliwal arrived at the clinic."
     chosen = resolve_overlaps(
         [
             DetectedEntity(0, 6, "Kashvi", "PERSON", "spacy", 2),

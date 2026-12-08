@@ -1,7 +1,6 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
 
 from benchmarks.retrieval.metrics import hit_rate_at_k, mrr_at_k, precision_at_k, recall_at_k
 
@@ -93,7 +92,6 @@ def compute_depth_metrics():
 
     single_vs_multi = {}
     single_entries = [q for q in rr["queries"] if len(q["ground_truth_records"]) == 1]
-    multi_entries = [q for q in rr["queries"] if len(q["ground_truth_records"]) > 1]
     for cid in configs:
         s = {}
         for k in k_values:

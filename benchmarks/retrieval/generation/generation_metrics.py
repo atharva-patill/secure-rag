@@ -259,13 +259,11 @@ def _match_segments_to_records(
     for seg_norm in norm_segments:
         best_id = None
         best_score = 0
-        best_fp = None
         for fp in fingerprints:
             sc = _score_segment_against_fingerprint(seg_norm, fp)
             if sc > best_score:
                 best_score = sc
                 best_id = fp["record_id"]
-                best_fp = fp
         # Threshold: must be at least age_num + diagnosis term => ~15
         # Lower threshold to 10 to allow truncated bullets with only age+admission
         # But to avoid false positives, require >=12

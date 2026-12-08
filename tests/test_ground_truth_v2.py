@@ -1,7 +1,6 @@
 import copy
 import json
 import pathlib
-import pytest
 
 from benchmarks.retrieval.ground_truth import (
     GROUND_TRUTH_V2_PATH,
@@ -169,13 +168,6 @@ def test_backward_compatible_metadata_preserved():
 def test_validation_against_sample_data_independently():
     txt = pathlib.Path("data/sample_patient_data.txt").read_text()
     for agg in AGGREGATE_QUERIES_V2:
-        term_map = {
-            "AGG_AMLODIPINE_5MG": "Amlodipine 5mg",
-            "AGG_METFORMIN_500MG": "Metformin 500mg",
-            "AGG_PARACETAMOL_650MG": "Paracetamol 650mg",
-            "AGG_HYPERTENSION": "Hypertension",
-            "AGG_T2D_HYPERTENSION": None,
-        }
         qid = agg["qid"]
         if qid == "AGG_T2D_HYPERTENSION":
             expected = sorted([line for line in txt.split("Medical ID: ") if "Type 2 Diabetes" in line and "Hypertension" in line])
@@ -183,8 +175,6 @@ def test_validation_against_sample_data_independently():
             mrns = re.findall(r"MRN\d+", "\n".join(expected))
             assert sorted(agg["relevant_records"]) == sorted(set(mrns))
         else:
-            term = term_map[qid]
-            count = txt.lower().count(term.lower())
             assert len(agg["relevant_records"]) > 0
             for rid in agg["relevant_records"]:
                 assert rid in txt

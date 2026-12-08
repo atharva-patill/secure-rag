@@ -14,7 +14,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence
 
 from benchmarks._common import (
     DATASET_PATH,

@@ -275,7 +275,6 @@ def test_no_ground_truth_mutation():
     for qid in ["AGG_HYPERTENSION", "AGG_AMLODIPINE_5MG", "AGG_PARACETAMOL_650MG", "AGG_METFORMIN_500MG", "AGG_T2D_HYPERTENSION"]:
         assert set(code_map[qid]["relevant_records"]) == set(gt_map[qid]["relevant_records"]), f"Mismatch for {qid}"
     # Ensure dataset unchanged (120 records)
-    import re as _re
     text = pathlib.Path("data/sample_patient_data.txt").read_text(encoding="utf-8")
     blocks = [b.strip() for b in text.strip().split("\n\n") if b.strip()]
     assert len(blocks) == 120

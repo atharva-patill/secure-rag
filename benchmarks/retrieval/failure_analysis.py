@@ -486,31 +486,31 @@ def print_summary(analysis: dict):
     print(f"  Total failures:    {stats['total_failures']}")
     print(f"  Failure rate:      {stats['overall_failure_rate']:.2%}")
 
-    print(f"\n  Failure categories:")
+    print("\n  Failure categories:")
     for cat, count in sorted(stats["failure_categories"].items()):
         print(f"    {cat:<35} {count:>4}")
 
-    print(f"\n  Per-config failures:")
+    print("\n  Per-config failures:")
     for cid, csum in stats["per_config"].items():
         cats = "  ".join(f"{k}={v}" for k, v in sorted(csum["categories"].items()))
         print(f"    {cid:<15} {csum['total_failures']:>4}/{csum['total_queries']}  "
               f"({csum['failure_rate']:.1%})  {cats}")
 
-    print(f"\n  Failures by subcategory:")
+    print("\n  Failures by subcategory:")
     for sub, count in sorted(stats.get("failure_by_subcategory", {}).items()):
         print(f"    {sub:<25} {count:>4}")
 
     if "recall_tiers_overall" in stats:
-        print(f"\n  Recall tiers (overall, all configs combined):")
+        print("\n  Recall tiers (overall, all configs combined):")
         for tier, count in sorted(stats["recall_tiers_overall"].items()):
             print(f"    {tier:<25} {count:>4}")
-        print(f"\n  Recall tiers — multi-record queries:")
+        print("\n  Recall tiers — multi-record queries:")
         for tier, count in sorted(stats.get("recall_tiers_multi_record", {}).items()):
             print(f"    {tier:<25} {count:>4}")
-        print(f"\n  Recall tiers — single-record queries:")
+        print("\n  Recall tiers — single-record queries:")
         for tier, count in sorted(stats.get("recall_tiers_single_record", {}).items()):
             print(f"    {tier:<25} {count:>4}")
-        print(f"\n  Per-config recall tiers:")
+        print("\n  Per-config recall tiers:")
         for cid, csum in stats["per_config"].items():
             tiers = "  ".join(f"{k}={v}" for k, v in sorted(csum.get("recall_tiers", {}).items()))
             print(f"    {cid:<15} {tiers}")

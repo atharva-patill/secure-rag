@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from typing import Dict, Type
+from typing import Type
 
-from ..detectors.base import DetectedEntity
 from .pseudonymisation import SequentialPseudonymisationTransform
 from .redaction import RedactionTransform
-from .result import MaskResult
 
 _TRANSFORMS = {
     "redaction": RedactionTransform,

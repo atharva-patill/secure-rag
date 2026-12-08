@@ -488,7 +488,7 @@ def compute_statistics(ground_truth: dict, records: dict = None, record_ids: set
 
 def validate_ground_truth(ground_truth: dict = None) -> List[str]:
     if ground_truth is None:
-        configs = list(GROUND_TRUTH_PATH.parent.glob(f"ground_truth_*.json"))
+        configs = list(GROUND_TRUTH_PATH.parent.glob("ground_truth_*.json"))
         if not configs:
             return ["No ground truth file found."]
         ground_truth = json.loads(Path(configs[-1]).read_text())
@@ -641,7 +641,7 @@ if __name__ == "__main__":
     print(format_validation(issues))
 
     stats = gt["statistics"]
-    print(f"\nStatistics:")
+    print("\nStatistics:")
     print(f"  Version:            {stats['version']}")
     print(f"  Seed:               {gt['seed']}")
     print(f"  Dataset SHA-256:    {gt['dataset']['sha256']}")

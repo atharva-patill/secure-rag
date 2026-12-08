@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable, List
+from typing import Iterable
 
 from .base import DetectedEntity, EntityDetector
 

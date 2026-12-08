@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Optional, Tuple
 
-from .base import DetectedEntity, EntityDetector
+from .base import EntityDetector
 from .contextual import ContextualNameDetector
-from .domain import DomainDetector, MedicalDetector
+from .domain import MedicalDetector
 from .ner import SpaCyDetector
 from .regex import RegexDetector
 

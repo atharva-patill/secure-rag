@@ -1,4 +1,3 @@
-import pytest
 import typer
 from typer.testing import CliRunner
 from secure_rag.cli import chat, _is_upstream_error
@@ -28,9 +27,68 @@ def test_cli_help():
     assert "Show this message and exit" in result.output
 
 
+def test_cli_help_lists_phase3_flags():
+    runner = CliRunner()
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    for flag in (
+        "--mask-mode",
+        "--transform",
+        "--detector-profile",
+        "--policy",
+        "--k",
+        "--log-level",
+    ):
+        assert flag in result.output
+
+
+def test_cli_threads_phase3_flags(tmp_path, monkeypatch):
+
+    captured = {}
+
+    def fake_build_rag(file_path, **kwargs):
+        captured["build"] = kwargs
+        return object(), ["chunk1"]
+
+    def fake_rag_answer(query, vs, chunks, **kwargs):
+        captured["answer"] = kwargs
+        yield "answer"
+
+    monkeypatch.setattr("secure_rag.cli.build_rag", fake_build_rag)
+    monkeypatch.setattr("secure_rag.cli.rag_answer", fake_rag_answer)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        app,
+        [
+            str(tmp_path / "dummy.txt"),
+            "--mask-mode",
+            "post_retrieval",
+            "--transform",
+            "pseudonymisation",
+            "--detector-profile",
+            "hybrid",
+            "--k",
+            "3",
+        ],
+        input="what\nexit\n",
+    )
+
+    assert result.exit_code == 0, result.output
+    assert captured["build"]["mask_mode"] == "post_retrieval"
+    assert captured["build"]["transform"] == "pseudonymisation"
+    assert captured["build"]["detector_profile"] == "hybrid"
+    assert captured["answer"]["mask_mode"] == "post_retrieval"
+    assert captured["answer"]["transform"] == "pseudonymisation"
+    assert captured["answer"]["detector_profile"] == "hybrid"
+    assert captured["answer"]["k"] == 3
+
+
 def test_cli_chat_exit(tmp_path, monkeypatch):
     # Mock build_rag and rag_answer to avoid heavy loading and API dependencies
-    monkeypatch.setattr("secure_rag.cli.build_rag", lambda path: (object(), ["chunk1"]))
+    monkeypatch.setattr(
+        "secure_rag.cli.build_rag", lambda path, **kwargs: (object(), ["chunk1"])
+    )
 
     runner = CliRunner()
     # Provide 'exit' to exit immediately
@@ -44,9 +102,11 @@ def test_cli_chat_exit(tmp_path, monkeypatch):
 
 def test_cli_chat_query(tmp_path, monkeypatch):
     # Mock build_rag and rag_answer
-    monkeypatch.setattr("secure_rag.cli.build_rag", lambda path: (object(), ["chunk1"]))
+    monkeypatch.setattr(
+        "secure_rag.cli.build_rag", lambda path, **kwargs: (object(), ["chunk1"])
+    )
 
-    def mock_rag_answer(query, vs, chunks):
+    def mock_rag_answer(query, vs, chunks, **kwargs):
         yield "This is a mock answer."
 
     monkeypatch.setattr("secure_rag.cli.rag_answer", mock_rag_answer)

@@ -2,7 +2,7 @@ import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 RETRIEVAL_DIR = Path(__file__).parent
 BENCHMARK_DIR = RETRIEVAL_DIR.parent
@@ -413,7 +413,7 @@ def print_summary(metrics: dict):
                   f"MRR={o['mrr']['mean']:.4f}  "
                   f"nDCG={o['ndcg']['mean']:.4f}")
 
-    print(f"\n  Comparisons (degradation vs Secure RAG):")
+    print("\n  Comparisons (degradation vs Secure RAG):")
     for comp_key, comp in metrics.get("comparisons", {}).items():
         parts = comp_key.split("_k_")
         label = parts[0]

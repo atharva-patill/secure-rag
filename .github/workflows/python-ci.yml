@@ -35,6 +35,9 @@ jobs:
       - name: Verify dependency resolution
         run: python -m pip check
 
+      - name: Lint (ruff E9/F)
+        run: python -m ruff check secure_rag tests benchmarks
+
       - name: Run fast tests
         run: pytest -m "not slow"
 

@@ -23,13 +23,10 @@ from benchmarks.retrieval.generation.generation_filter_runner import (
     FILTER_INSTRUCTION as RUNNER_FILTER,
     _build_filtered_ollama_prompt,
     _verify_prompt_no_raw_mrns,
-    _context_hash,
 )
 from benchmarks.retrieval.generation.generation_metrics import (
     EXPECTED_K,
-    EXPECTED_HYPERTENSION_COUNT,
     compute_masked_generation_metrics,
-    build_masked_record_fingerprints,
 )
 
 

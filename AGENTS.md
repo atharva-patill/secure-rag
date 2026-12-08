@@ -6,6 +6,8 @@
 - Skip spaCy-dependent tests: `python3 -m pytest tests/ -m "not slow"`
 - Run one test: `python3 -m pytest tests/test_masker.py::TestNERMasking::test_person_name_masked`
 - Run privacy evaluation: `python3 benchmarks/privacy_eval.py`
+- Run detector/transform ablation: `python3 benchmarks/phase3_ablation.py`
+- Lint: `python3 -m ruff check secure_rag tests benchmarks`
 - Regenerate canonical MRN dataset: `python3 data/generate_dataset.py`
 - Regenerate legacy privacy benchmark dataset (compatibility): `python3 benchmarks/generate_dataset.py`
 - Build package: `python3 -m build`
@@ -29,31 +31,55 @@
   code and synthetic datasets do not bloat the package. Wheels and sdists
   exclude `tests/` and `benchmarks/`.
 - Main library entrypoints are in `secure_rag/rag_pipeline.py`:
-  - `build_rag(file_path, policy=None, detector_profile="medical")`
-  - `rag_answer(query, vector_store, chunks, routed=False, k=None)` (generator
-    of `str`)
-- `build_rag` always masks document text before chunking/embedding. There is
-  no `use_masking` parameter.
-- `rag_answer` has no `mask_mode` parameter. `post`-retrieval masking exists
-  only inside the benchmark harness.
+  - `build_rag(file_path, policy=None, detector_profile="medical", *,
+    mask_mode="pre_embedding", transform="redaction")`
+  - `rag_answer(query, vector_store, chunks, routed=False, k=None, *,
+    mask_mode="pre_embedding", policy=None, detector_profile="medical",
+    transform="redaction")` (generator of `str`)
+- `build_rag` masks document text before chunking/embedding when
+  `mask_mode="pre_embedding"` (the default). `raw` and `post_retrieval` build
+  the same raw index. There is no `use_masking` parameter.
+- `rag_answer` masks each retrieved chunk before generation when
+  `mask_mode="post_retrieval"`. The query is never masked in any mode.
+
+## Detection, Policy, and Masking Layers
+
+- `secure_rag/detectors/` splits regex rules, domain terms, spaCy NER,
+  contextual name detection, overlap resolution, and the profile registry.
+  Profiles: `regex`, `ner`, `hybrid`, `medical` (production default), `domain`.
+- `secure_rag/policies/` owns the `Action` enum (`MASK`/`KEEP`) and the policy
+  decision. `mask_text()`/`mask_document()` use `DefaultPolicy` when no policy
+  is supplied; `index_records()`, `build_rag()`, and post-retrieval
+  `rag_answer()` resolve `load_policy("medical")`.
+- `secure_rag/masking/` owns the transformation layer. Detection runs once on
+  the original text, policy filters the spans, then one transform pass emits
+  either redaction placeholders (`[NAME_MASKED]`) or document-scoped
+  sequential pseudonyms (`[PERSON_1]`). There is no cross-document key.
+- `SpaCyDetector` is fail-closed by default: a missing model raises
+  `DetectorInitializationError`; a runtime failure raises
+  `DetectorRuntimeError`. `on_error="warn"` is an explicit opt-in that logs and
+  continues without NER spans. Never restore a silent `except: return []`.
 
 ## Benchmark Evaluation Configurations
 
 These are configurations implemented in `benchmarks/_common.py` and consumed
-by `benchmarks/privacy_eval.py`. They are **not** runtime flags:
+by `benchmarks/privacy_eval.py`. They map to the library's explicit
+`mask_mode` values:
 
-- `raw` (`baseline_a`): build the index from raw text; generate without masking.
-- `post` (`baseline_b`): build the same raw index; mask retrieved context
-  immediately before generation.
-- `pre` (`secure_rag`): build the index from masked text; generate without
-  answer-time masking.
+- `raw` (`baseline_a`, `mask_mode="raw"`): build the index from raw text;
+  generate without masking.
+- `post_retrieval` (`baseline_b`, `mask_mode="post_retrieval"`): build the same
+  raw index; mask retrieved chunks immediately before generation.
+- `pre_embedding` (`secure_rag`, `mask_mode="pre_embedding"`): build the index
+  from masked text; generate without answer-time masking.
 
 Critical rules verified in code:
 
 - Never mask the query in any configuration.
-- `pre` masking happens only inside the index build path before chunking/embedding.
-- `post` masks only the retrieved context before generation.
-- `raw` and `post` share the same raw index. Do not create a separate
+- `pre_embedding` masking happens only inside the index build path before
+  chunking/embedding.
+- `post_retrieval` masks only the retrieved context before generation.
+- `raw` and `post_retrieval` share the same raw index. Do not create a separate
   post-masked index.
 
 ## Claims and Scope
@@ -61,17 +87,20 @@ Critical rules verified in code:
 - Describe the contribution as **pre-embedding, document-side protection**.
 - Do not claim end-to-end privacy, query-side privacy, log/trace redaction,
   differential privacy, or HIPAA/DPDP/GDPR compliance.
-- Do not claim "zero leakage". The bundled synthetic corpus has five records
-  (`MED046`, `MED052`, `MED096`, `MED110`, `MED120`) whose names are not tagged
-  by `en_core_web_sm`; resolving them is Phase 3 work.
+- Do not claim "zero leakage". The production `medical` profile removes all
+  960 present PII values across the bundled 120-record corpus in the
+  masking-only probe (`reports/phase3/ablations.json`), including the five
+  former NER failures (`MED046`, `MED052`, `MED096`, `MED110`, `MED120`). This
+  is a corpus-specific measurement, not a guarantee.
 - Every performance or privacy number must trace to a run artifact under
   `reports/` or the progress tracker ledger.
 
 ## Evaluation Expectations
 
 - `benchmarks/privacy_eval.py` compares exactly three configurations: `raw`,
-  `post`, `pre`.
-- It builds exactly two indices: raw and pre-masked.
+  `post_retrieval`, `pre_embedding`.
+- It builds exactly two indices: raw (shared by `raw` and `post_retrieval`) and
+  pre-masked.
 - Current reported metrics are:
   - Document Leakage (per record, present values only)
   - Retrieval Leakage (`k=5`, all queries)
@@ -89,8 +118,16 @@ Critical rules verified in code:
 
 - `tests/test_masker.py` slow tests depend on spaCy NER.
 - CI installs the spaCy model before running `pytest`; local runs may fail if the model is missing.
-- If changing masking or pipeline behavior, run both:
+- If changing masking or pipeline behavior, run all of:
   - `python3 -m pytest tests/`
   - `python3 benchmarks/privacy_eval.py`
+  - `python3 benchmarks/phase3_ablation.py`
+  - `python3 -m ruff check secure_rag tests benchmarks`
+- `tests/test_golden_masking.py` pins the exact post-Phase-3 masking output for
+  all 120 records. Intentional changes require regenerating
+  `tests/golden/masked_corpus_phase3.json` and updating the 88-record allowlist
+  with a reviewed reason.
+- `mypy secure_rag` currently reports 15 errors (mostly missing third-party
+  stubs and implicit `Optional`); it is **not** a CI gate yet.
 - Local `python3 -m build` should produce a wheel and sdist with no `tests/`
   or `benchmarks/` members; CI enforces this.

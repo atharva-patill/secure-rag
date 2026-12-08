@@ -10,7 +10,7 @@ from .masking import get_transform
 from .pdf_loader import load_pdf, split_into_records
 from .pipeline import INDEX_MODE, index_records, validate_mask_mode
 from .policies import load_policy
-from .query_router import AGGREGATE_K, DEFAULT_SINGLE_K, classify_query, routed_k
+from .query_router import DEFAULT_SINGLE_K, routed_k
 from .retriever import retrieve
 
 logger = logging.getLogger(__name__)#logging specific to file

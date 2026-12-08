@@ -82,22 +82,22 @@ python3 benchmarks/retrieval/ground_truth.py
 
 ## Evaluation Configurations
 
-The benchmark compares three **evaluation configurations**. These are
-implemented in `benchmarks/_common.py` and are not runtime flags on the
-library or CLI.
+The benchmark compares three **evaluation configurations**. They are
+implemented in `benchmarks/_common.py` and map to the library's explicit
+`mask_mode` values, so the benchmark exercises the same pipeline as production.
 
-### Baseline A — Raw Retrieval-Augmented Generation
+### Baseline A — Raw Retrieval-Augmented Generation (`mask_mode="raw"`)
 
 No masking is applied during indexing, retrieval, or answer generation.
 Measures the baseline privacy leakage of standard RAG.
 
-### Baseline B — Post-Retrieval Privacy Masking
+### Baseline B — Post-Retrieval Privacy Masking (`mask_mode="post_retrieval"`)
 
-Documents are indexed without masking. Retrieved context is masked immediately
+Documents are indexed without masking. Retrieved chunks are masked immediately
 before answer generation. Isolates the privacy benefit of masking at inference
 time only. Baseline B shares Baseline A's raw index.
 
-### Proposed Method — Secure RAG (`pre`)
+### Proposed Method — Secure RAG (`mask_mode="pre_embedding"`)
 
 Sensitive entities are masked before chunking and embedding. The index is built
 from masked chunks, and no answer-time masking is performed. Residual PII in the
@@ -128,6 +128,9 @@ HF_API_KEY=your_key python3 benchmarks/privacy_eval.py
 
 # Indexing and retrieval metrics only (no LLM)
 python3 benchmarks/privacy_eval.py
+
+# Detector/transform ablation (masking only; no embeddings or LLM)
+python3 benchmarks/phase3_ablation.py
 ```
 
 ### Phase 1 measured results
@@ -144,6 +147,26 @@ On the full 120-record retrieval benchmark (605 anchored queries), Secure RAG
 trades utility against the raw baseline: Hit@5 `84.46% → 74.55%`, nDCG@5
 `64.16% → 57.42%`.
 
+These utility rows predate the Phase 3 single-pass masking refactor. Placeholder
+text changed for 88 records (field labels such as `Aadhaar`, `PAN`, `DOB`, and
+`MRN` are no longer re-masked as `[ORG_MASKED]`), so re-measure utility in Phase
+4 before citing them.
+
+### Phase 3 detector/transform ablation
+
+`benchmarks/phase3_ablation.py` masks all 120 records under each profile and
+transform and writes `reports/phase3/ablations.{json,md}`. With the medical
+policy and 960 present PII values:
+
+| Profile | Transform | Residual-leak records | Masking recall |
+|---|---|---|---|
+| `regex` | redaction / pseudonymisation | 120 | 87.5% |
+| `ner` | redaction / pseudonymisation | 120 | 50.3% |
+| `hybrid` | redaction / pseudonymisation | 0 | 100% |
+| `medical` | redaction / pseudonymisation | 0 | 100% |
+
+This is a masking-only probe, not an end-to-end privacy measurement.
+
 ## Phase 1 caveats
 
 Cite these with the numbers above:
@@ -159,19 +182,19 @@ Cite these with the numbers above:
 3. **Policy-driven over-masking in FPR.** The overall detector FPR of 6.6%
    includes organizations and dates that are not in the synthetic `pii`
    dictionary. It mixes genuine errors with intentional conservatism.
-4. **Residual NER leakage.** Five of 120 records (`MED046`, `MED052`, `MED096`,
-   `MED110`, `MED120`) retain raw names because `en_core_web_sm` does not tag
-   them as `PERSON`. Detector exceptions are currently swallowed silently.
-   These are scheduled for Phase 3. The 0% pre-masking leakage above is the
-   test split and does not cover these five records.
+4. **Residual NER leakage (resolved in Phase 3).** Five records (`MED046`,
+   `MED052`, `MED096`, `MED110`, `MED120`) retained raw names because
+   `en_core_web_sm` does not tag them as `PERSON`. The Phase 3 contextual name
+   detector now masks them, and NER failures fail closed instead of returning
+   silently. The 0% pre-masking leakage above remains a test-split number; the
+   full-corpus masking probe is in `reports/phase3/ablations.json`.
 5. **Test-split-only privacy utility.** The privacy harness evaluates the
    20-record test split; anchors are derived within that split.
 6. **PHI-in-answer needs a live key.** The full traversal is implemented and
    unit-tested, but the local Phase 1 run used `HF_API_KEY=dummy-for-test` and
    therefore skipped the real rate.
-7. **Single-pass detector spans.** Span metrics use one detection pass on raw
-   text; the two-stage `mask_text()` behaviour is measured separately by
-   masking recall.
+7. **Single-pass masking.** Detection and transformation run in one pass on the
+   original text, so span metrics and masking recall share the same pass.
 
 ## Scope of claims
 
@@ -199,5 +222,11 @@ The canonical retrieval task is **v3** (MRN medical dataset):
 Phase 1 replaced the template-collision v2 task with v3 and added nDCG support
 plus provenance metadata. v2 (`ground_truth_v2.json`) remains readable for
 compatibility and historical comparison.
+
+> **Staleness note (P3-08b).** The six retrieval runners still build their own
+> masked/raw indices rather than calling `secure_rag.pipeline.index_records()`.
+> Reports generated before Phase 3 also predate the contextual name detector.
+> Treat their masking-related deltas as historical until the runners are
+> migrated.
 
 Historical v1 artifacts are archived at `benchmarks/retrieval/_archive_v1/`.
