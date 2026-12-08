@@ -9,8 +9,8 @@ name: Docker CI
 on:
   push:
     branches: [master, main]
+  # No base-branch filter: stacked phase branches must be verified too.
   pull_request:
-    branches: [master, main]
 
 jobs:
   docker-validate:
@@ -35,9 +35,9 @@ jobs:
         run: docker run --rm secure-rag:ci --help
 
       - name: Verify mounted data directory
-        run: >
-          docker run --rm
-          -v ${{ github.workspace }}/data:/data
-          --entrypoint sh
-          secure-rag:ci
-          -c "test -f /data/sample_patient_data.txt && echo 'Mount OK: sample_patient_data.txt accessible' || echo 'Mount FAILED'"
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}/data:/data" \
+            --entrypoint sh \
+            secure-rag:ci \
+            -c "test -f /data/sample_patient_data.txt"

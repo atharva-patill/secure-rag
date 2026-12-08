@@ -139,7 +139,7 @@ EVALUATION_CONFIGS = [
         "id": "secure_rag",
         "label": "Secure RAG",
         "display_name": "Proposed Method \u2014 Secure RAG",
-        "description": "Sensitive entities are masked before chunking and embedding. The vector store never contains raw sensitive information. No answer-time masking is performed.",
+        "description": "Sensitive entities are masked before chunking and embedding. The index is built from masked chunks; residual leakage is measured and reported. No answer-time masking is performed.",
         "get_idx": lambda r_idx, r_ck, p_idx, p_ck: (p_idx, p_ck),
         "answer": lambda q, idx, ck: benchmark_answer(q, idx, ck, "secure_rag"),
     },

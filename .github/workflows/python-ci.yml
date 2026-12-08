@@ -3,16 +3,16 @@ name: Python CI
 on:
   push:
     branches: [ master, main ]
+  # No base-branch filter: stacked phase branches must be verified too.
   pull_request:
-    branches: [ master, main ]
 
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
-
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11"]
+        python-version: ["3.10", "3.11", "3.12"]
 
     steps:
       - name: Checkout code
@@ -22,20 +22,69 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
 
       - name: Install package + test tools
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest build twine
+          pip install -e ".[dev]"
+
       - name: Download spaCy model
         run: python -m spacy download en_core_web_sm
 
-      - name: Run tests
+      - name: Verify dependency resolution
+        run: python -m pip check
+
+      - name: Run fast tests
+        run: pytest -m "not slow"
+
+      - name: Run full test suite
         run: pytest
 
       - name: Build package
         run: python -m build
+
+      - name: Verify distribution hygiene
+        run: |
+          python - <<'PY'
+          import glob
+          import sys
+          import tarfile
+          import zipfile
+
+          wheels = glob.glob("dist/*.whl")
+          sdists = glob.glob("dist/*.tar.gz")
+          assert len(wheels) == 1, wheels
+          assert len(sdists) == 1, sdists
+
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              wheel_names = wheel.namelist()
+
+          with tarfile.open(sdists[0]) as sdist:
+              sdist_names = [
+                  name.split("/", 1)[1]
+                  for name in sdist.getnames()
+                  if "/" in name
+              ]
+
+          bad = [
+              name
+              for name in wheel_names + sdist_names
+              if name.startswith(("tests/", "benchmarks/"))
+          ]
+          required = [
+              "secure_rag/policy_configs/medical.yaml",
+              "secure_rag/domain_configs/medical.yaml",
+          ]
+          missing = [name for name in required if name not in wheel_names]
+
+          if bad or missing:
+              print(f"Unexpected members: {bad}")
+              print(f"Missing runtime data: {missing}")
+              sys.exit(1)
+
+          print(f"Distribution hygiene OK ({len(wheel_names)} wheel members)")
+          PY
 
       - name: Verify package metadata
         run: python -m twine check dist/*
