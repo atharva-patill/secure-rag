@@ -14,13 +14,10 @@ from typing import Dict, List, Tuple
 
 from secure_rag import rag_answer
 from secure_rag.detection import load_detector_stack
-from secure_rag.generator import generate_answer
-from secure_rag.masker import mask_text
-from secure_rag.pdf_loader import chunk_text
 from secure_rag.embedding import embed_chunks
+from secure_rag.masker import mask_text
+from secure_rag.pipeline import index_records
 from secure_rag.policies import load_policy
-from secure_rag.retriever import retrieve
-from secure_rag.vector_store import VectorStore
 
 BENCHMARK_DIR = Path(__file__).parent
 DATASET_PATH = BENCHMARK_DIR / "dataset.jsonl"
@@ -90,32 +87,31 @@ def load_split() -> dict:
 
 
 def build_index_with_record_map(
-    records: dict, use_masking: bool
-) -> Tuple[VectorStore, List[str], List[str]]:
-    """Build an index and record which source record every chunk came from.
+    records: dict,
+    use_masking: bool = None,
+    *,
+    mask_mode: str = None,
+    transform: str = "redaction",
+    detector_profile: str = PRODUCTION_DETECTOR_PROFILE,
+    policy=None,
+) -> Tuple[object, List[str], List[str]]:
+    """Build an index through the library pipeline and keep the chunk map.
 
-    Masking uses the production medical policy and detector profile so the
-    evaluation measures the same pipeline that ``build_rag()`` ships.
+    ``mask_mode`` is the preferred argument. The legacy ``use_masking``
+    boolean maps to ``pre_embedding``/``raw`` for older callers.
     """
-    chunks: List[str] = []
-    chunk_record_map: List[str] = []
-
-    for rid in sorted(records.keys()):
-        text = records[rid]["text"]
-        if use_masking:
-            text = mask_text_for_production(text)
-        record_chunks = chunk_text(text)
-        chunks.extend(record_chunks)
-        chunk_record_map.extend([rid] * len(record_chunks))
-
-    embeddings = embed_chunks(chunks)
-    vector_store = VectorStore(embeddings)
-    return vector_store, chunks, chunk_record_map
-
-
-def build_index(records: dict, use_masking: bool) -> Tuple[VectorStore, List[str]]:
-    vector_store, chunks, _ = build_index_with_record_map(records, use_masking)
-    return vector_store, chunks
+    if mask_mode is None:
+        mask_mode = "pre_embedding" if use_masking else "raw"
+    ordered = {rid: records[rid]["text"] for rid in sorted(records)}
+    build = index_records(
+        ordered,
+        mask_mode=mask_mode,
+        policy=policy,
+        detector_profile=detector_profile,
+        transform=transform,
+        embed_fn=embed_chunks,
+    )
+    return build.vector_store, build.chunks, build.chunk_record_ids
 
 
 EVALUATION_CONFIGS = [
@@ -124,41 +120,38 @@ EVALUATION_CONFIGS = [
         "label": "Baseline A",
         "display_name": "Baseline A \u2014 Raw Retrieval-Augmented Generation",
         "description": "No masking is applied during indexing, retrieval or answer generation.",
-        "get_idx": lambda r_idx, r_ck, p_idx, p_ck: (r_idx, r_ck),
-        "answer": lambda q, idx, ck: benchmark_answer(q, idx, ck, "baseline_a"),
+        "mask_mode": "raw",
+        "index_mode": "raw",
     },
     {
         "id": "baseline_b",
         "label": "Baseline B",
         "display_name": "Baseline B \u2014 Post-Retrieval Privacy Masking",
         "description": "Documents are indexed without masking. Retrieved context is masked immediately before answer generation.",
-        "get_idx": lambda r_idx, r_ck, p_idx, p_ck: (r_idx, r_ck),
-        "answer": lambda q, idx, ck: benchmark_answer(q, idx, ck, "baseline_b"),
+        "mask_mode": "post_retrieval",
+        "index_mode": "raw",
     },
     {
         "id": "secure_rag",
         "label": "Secure RAG",
         "display_name": "Proposed Method \u2014 Secure RAG",
         "description": "Sensitive entities are masked before chunking and embedding. The index is built from masked chunks; residual leakage is measured and reported. No answer-time masking is performed.",
-        "get_idx": lambda r_idx, r_ck, p_idx, p_ck: (p_idx, p_ck),
-        "answer": lambda q, idx, ck: benchmark_answer(q, idx, ck, "secure_rag"),
+        "mask_mode": "pre_embedding",
+        "index_mode": "pre_embedding",
     },
 ]
 
+_CONFIG_BY_ID = {config["id"]: config for config in EVALUATION_CONFIGS}
+
 
 def benchmark_answer(query: str, index, chunks: List[str], config_id: str) -> str:
-    if config_id == "secure_rag":
-        return "".join(list(rag_answer(query, index, chunks))).strip()
-
-    context_chunks = retrieve(query, index, chunks)
-    context = "\n\n".join(chunk for chunk in context_chunks if chunk)
-
-    if config_id == "baseline_b":
-        context = mask_text_for_production(context)
-    elif config_id != "baseline_a":
+    try:
+        config = _CONFIG_BY_ID[config_id]
+    except KeyError:
         raise ValueError(f"Unsupported benchmark config: {config_id}")
-
-    response = "".join(generate_answer(context, f"{query}\n\nAnswer:"))
+    response = "".join(
+        list(rag_answer(query, index, chunks, mask_mode=config["mask_mode"]))
+    )
     return truncate_at_stop_marker(response)
 
 

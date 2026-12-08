@@ -6,11 +6,12 @@ from .detection import load_detector_stack
 from .embedding import embed_chunks
 from .generator import generate_answer
 from .masker import mask_text
-from .pdf_loader import chunk_record, load_pdf, split_into_records
+from .masking import get_transform
+from .pdf_loader import load_pdf, split_into_records
+from .pipeline import INDEX_MODE, index_records, validate_mask_mode
 from .policies import load_policy
 from .query_router import AGGREGATE_K, DEFAULT_SINGLE_K, classify_query, routed_k
 from .retriever import retrieve
-from .vector_store import VectorStore
 
 logger = logging.getLogger(__name__)#logging specific to file
 
@@ -64,25 +65,35 @@ def load_data(file_path):#fn load data
     )
 
 
-def build_rag(file_path, policy=None, detector_profile="medical"):
+def build_rag(
+    file_path,
+    policy=None,
+    detector_profile="medical",
+    *,
+    mask_mode="pre_embedding",
+    transform="redaction",
+):
+    """Load a document and build an index for an explicit mask mode.
+
+    ``mask_mode`` describes the intended privacy configuration. The index is
+    built with its index-side mode: ``pre_embedding`` masks before chunking,
+    while ``post_retrieval`` and ``raw`` build the same raw index. Pair a
+    ``post_retrieval`` build with ``rag_answer(..., mask_mode="post_retrieval")``.
+    """
     text = load_data(file_path)
-    records = split_into_records(text)#Instead of treating the full document as one flat string, it splits it on blank lines, so each patient record becomes its own unit.
-    chunks = []#building chunks record by record
-    if policy is None:
-        policy = load_policy("medical")
-    detectors = load_detector_stack(detector_profile)
+    records = split_into_records(text)
+    ordered = {f"record-{index}": record for index, record in enumerate(records)}
 
-    for record in records:
-        record = mask_text(record, policy=policy, detectors=detectors)#masks each record before chunking
-        #data flow : load_data() → split_into_records() → mask_text() → chunk_record() → embed_chunks() → VectorStore
-        chunks.extend(chunk_record(record))
-
-    if not chunks:
-        raise ValueError("No usable text chunks were found in the provided file.")
-
-    embeddings = embed_chunks(chunks)#embeddings
-    vector_store = VectorStore(embeddings)#vectore store
-    return vector_store, chunks
+    validate_mask_mode(mask_mode)
+    build = index_records(
+        ordered,
+        mask_mode=INDEX_MODE[mask_mode],
+        policy=policy,
+        detector_profile=detector_profile,
+        transform=transform,
+        embed_fn=embed_chunks,
+    )
+    return build.vector_store, build.chunks
 
 
 def _truncate_at_stop_marker(text: str) -> str:
@@ -93,7 +104,18 @@ def _truncate_at_stop_marker(text: str) -> str:
     return text.strip()
 
 
-def rag_answer(query: str, vector_store, chunks, routed: bool = False, k: int | None = None):
+def rag_answer(
+    query: str,
+    vector_store,
+    chunks,
+    routed: bool = False,
+    k: int | None = None,
+    *,
+    mask_mode="pre_embedding",
+    policy=None,
+    detector_profile="medical",
+    transform="redaction",
+):
     """
     Answer a query using retrieved context.
 
@@ -101,7 +123,14 @@ def rag_answer(query: str, vector_store, chunks, routed: bool = False, k: int | 
     Routed mode: routed=True -> K = classify_query(query) ? AGGREGATE_K : DEFAULT_SINGLE_K
     (single->2, multi->20). Research-only k override: if k is not None, use that
     value directly (not exposed via CLI).
+
+    ``mask_mode`` pairs with the index build: ``pre_embedding`` and ``raw`` use
+    retrieved context as-is; ``post_retrieval`` masks each retrieved chunk
+    before generation. The query is never masked in any mode.
     """
+    validate_mask_mode(mask_mode)
+    get_transform(transform)
+
     if k is not None:
         selected_k = int(k)
     elif routed:
@@ -109,7 +138,23 @@ def rag_answer(query: str, vector_store, chunks, routed: bool = False, k: int | 
     else:
         selected_k = DEFAULT_SINGLE_K
     context_chunks = retrieve(query, vector_store, chunks, k=selected_k)
-    context = "\n\n".join(chunk for chunk in context_chunks if chunk)
 
+    if mask_mode == "post_retrieval":
+        resolved_policy = policy or load_policy("medical")
+        detectors = load_detector_stack(detector_profile)
+        selected_chunks = [
+            mask_text(
+                chunk,
+                policy=resolved_policy,
+                detectors=detectors,
+                transform=transform,
+            )
+            for chunk in context_chunks
+            if chunk
+        ]
+    else:
+        selected_chunks = [chunk for chunk in context_chunks if chunk]
+
+    context = "\n\n".join(selected_chunks)
     response = "".join(generate_answer(context, f"{query}\n\nAnswer:"))
     yield _truncate_at_stop_marker(response)
