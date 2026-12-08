@@ -8,9 +8,9 @@ from typing import Dict, List, Tuple
 import numpy as np
 
 from benchmarks._common import EVALUATION_CONFIGS
-from benchmarks.retrieval.ground_truth import GROUND_TRUTH_PATH
+from benchmarks.retrieval.ground_truth import GROUND_TRUTH_PATH, GROUND_TRUTH_V2_PATH
 from secure_rag.detection import load_detector_stack
-from secure_rag.embedding import embed_chunks
+from secure_rag.embedding import embed_chunks, _DEFAULT_MODEL_NAME
 from secure_rag.masker import mask_text
 from secure_rag.pdf_loader import chunk_text
 from secure_rag.policies import load_policy
@@ -19,8 +19,8 @@ from secure_rag.vector_store import VectorStore
 RETRIEVAL_DIR = Path(__file__).parent
 BENCHMARK_DIR = RETRIEVAL_DIR.parent
 
-RUNNER_VERSION = "3"
-RETRIEVAL_RESULTS_VERSION = "v2"
+RUNNER_VERSION = "4"
+RETRIEVAL_RESULTS_VERSION = "v3"
 MAX_K = 50
 K_VALUES = [1, 3, 5, 10, 20, 30, 50]
 RETRIEVAL_RESULTS_PATH = RETRIEVAL_DIR / f"retrieval_results_{RETRIEVAL_RESULTS_VERSION}.json"
@@ -68,23 +68,30 @@ def _retrieve_top_k(
     return indices_list, distances_list
 
 
-def run_retrieval(version: str = "v2") -> dict:
+def run_retrieval(version: str = "v3") -> dict:
     print("=" * 60)
     print("Retrieval Runner — Secure RAG Retrieval Evaluation")
     print("=" * 60)
 
-    retrieval_version = RETRIEVAL_RESULTS_VERSION
+    retrieval_version = version
     max_k = MAX_K
     k_values = K_VALUES
+    ground_truth_meta = {}
 
-    if version == "v2":
+    if version in ("v2", "v3"):
         from benchmarks.retrieval.ground_truth import _load_mrn_records_raw
 
         mrn_records = _load_mrn_records_raw()
-        with open(GROUND_TRUTH_PATH) as f:
+        gt_path = GROUND_TRUTH_PATH if version == "v3" else GROUND_TRUTH_V2_PATH
+        with open(gt_path) as f:
             ground_truth = json.load(f)
         test_records = mrn_records
-        print(f"\nLoaded {len(mrn_records)} MRN records (v2 full dataset)")
+        print(f"\nLoaded {len(mrn_records)} MRN records ({version} ground truth)")
+        ground_truth_meta = {
+            key: ground_truth.get(key)
+            for key in ("version", "seed", "dataset", "split", "generator")
+            if key in ground_truth
+        }
         gt_by_qid = {q["qid"]: q for q in ground_truth["queries"]}
         combined = []
         for qid, gt_entry in gt_by_qid.items():
@@ -129,6 +136,7 @@ def run_retrieval(version: str = "v2") -> dict:
                 "expected_behaviour": gt_entry["expected_behaviour"],
             })
         combined.sort(key=lambda x: x["qid"])
+        ground_truth_meta = {"version": ground_truth.get("version", "v1")}
 
     print(f"Evaluation queries: {len(combined)}")
     print(f"K values: {k_values}")
@@ -230,14 +238,30 @@ def run_retrieval(version: str = "v2") -> dict:
     evaluation_extra = {
         "total_records": len(test_records),
         "total_queries": len(combined),
-        "dataset_split": "full" if version == "v2" else "test",
+        "dataset_split": "full" if version in ("v2", "v3") else "test",
     }
-    if version == "v2":
-        evaluation_extra["note"] = "v2 uses full MRN dataset (120 records) with multi-record AGG queries; record-level set-based evaluation"
+    if version in ("v2", "v3"):
+        evaluation_extra["note"] = (
+            f"{version} uses the full MRN dataset (120 records) with multi-record AGG queries; "
+            "record-level set-based evaluation"
+        )
 
     retrieval_results = {
         "version": retrieval_version,
         "runner_version": RUNNER_VERSION,
+        "ground_truth": ground_truth_meta,
+        "provenance": {
+            "ground_truth_version": ground_truth.get("version"),
+            "ground_truth_path": str(gt_path) if version in ("v2", "v3") else None,
+            "seed": ground_truth.get("seed"),
+            "dataset": ground_truth.get("dataset"),
+            "split": ground_truth.get("split", {"name": evaluation_extra["dataset_split"]}),
+            "embedding_model": _DEFAULT_MODEL_NAME,
+            "policy": "medical",
+            "detector_profile": "medical",
+            "k_max": max_k,
+            "config_ids": [config["id"] for config in EVALUATION_CONFIGS],
+        },
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "description": "Self-contained canonical retrieval artifact for Secure RAG retrieval evaluation. "
                        "Each query includes all ground truth metadata (category, subcategory, expected_behaviour). "
@@ -313,8 +337,8 @@ def validate(results: dict) -> List[str]:
     version = results.get("version", RETRIEVAL_RESULTS_VERSION)
     expected_max_k = 10 if version == "v1" else MAX_K
 
-    if version not in ("v1", "v2"):
-        issues.append(f"FAIL: Expected version v1 or v2, got {results['version']}")
+    if version not in ("v1", "v2", "v3"):
+        issues.append(f"FAIL: Expected version v1, v2 or v3, got {results['version']}")
 
     if not results["queries"]:
         issues.append("FAIL: No queries in retrieval results.")
@@ -377,7 +401,7 @@ def validate(results: dict) -> List[str]:
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="v2", choices=["v1", "v2"])
+    parser.add_argument("--version", default="v3", choices=["v1", "v2", "v3"])
     args = parser.parse_args()
 
     print(f"Retrieval Runner — Phase 3 (version={args.version})")

@@ -6,12 +6,12 @@ from typing import Dict, List, Tuple
 
 RETRIEVAL_DIR = Path(__file__).parent
 BENCHMARK_DIR = RETRIEVAL_DIR.parent
-METRICS_VERSION = "v2"
-METRICS_FRAMEWORK_VERSION = "2"
+METRICS_VERSION = "v3"
+METRICS_FRAMEWORK_VERSION = "3"
 METRICS_PATH = RETRIEVAL_DIR / f"metrics_{METRICS_VERSION}.json"
 
 K_VALUES = [1, 3, 5, 10, 20, 30, 50]
-METRIC_NAMES = ["hit_rate", "precision", "recall", "mrr"]
+METRIC_NAMES = ["hit_rate", "precision", "recall", "mrr", "ndcg"]
 
 
 def hit_rate_at_k(retrieved: list, k: int, relevant_set=None) -> int:
@@ -84,6 +84,32 @@ def mrr_at_k(retrieved: list, k: int, relevant_set=None) -> float:
     return 0.0
 
 
+def ndcg_at_k(retrieved: list, k: int, relevant_set=None) -> float:
+    """Binary-gain nDCG@k with unique record IDs.
+
+    DCG counts each retrieved record at most once, at the rank of its first
+    occurrence. IDCG is the DCG of the ideal ordering, capped at min(|rel|, k).
+    """
+    if relevant_set is None:
+        relevant_set = {item.get("record_id") for item in retrieved if item.get("relevant")}
+    if len(relevant_set) == 0:
+        return 0.0
+
+    seen = set()
+    dcg = 0.0
+    for i, item in enumerate(retrieved[:k]):
+        rid = item.get("record_id")
+        if rid in seen:
+            continue
+        seen.add(rid)
+        if rid in relevant_set:
+            dcg += 1.0 / math.log2(i + 2)
+
+    ideal_hits = min(len(relevant_set), k)
+    idcg = sum(1.0 / math.log2(i + 2) for i in range(ideal_hits))
+    return dcg / idcg if idcg > 0 else 0.0
+
+
 def compute_per_query_metrics(
     retrieval_results: dict,
 ) -> Tuple[dict, dict, list]:
@@ -116,6 +142,7 @@ def compute_per_query_metrics(
                     "precision": precision_at_k(retrieved, k, gt_set),
                     "recall": recall_at_k(retrieved, k, relevant_set=gt_set),
                     "mrr": mrr_at_k(retrieved, k, gt_set),
+                    "ndcg": ndcg_at_k(retrieved, k, gt_set),
                     "relevant_retrieved": len(set(item["record_id"] for item in retrieved[:k] if item["record_id"] in gt_set)),
                     "total_relevant": len(gt_set),
                 }
@@ -236,8 +263,8 @@ def compute_metrics(retrieval_results: dict = None, version: str = None) -> dict
 
     inferred_version = retrieval_results.get("version", METRICS_VERSION)
     if version is None:
-        version = inferred_version if inferred_version in ("v1", "v2") else METRICS_VERSION
-    framework_version = "1" if version == "v1" else METRICS_FRAMEWORK_VERSION
+        version = inferred_version if inferred_version in ("v1", "v2", "v3") else METRICS_VERSION
+    framework_version = "1" if version == "v1" else ("2" if version == "v2" else METRICS_FRAMEWORK_VERSION)
     source_artifact = f"retrieval_results_{version}.json"
 
     metrics = {
@@ -245,6 +272,8 @@ def compute_metrics(retrieval_results: dict = None, version: str = None) -> dict
         "metrics_framework_version": framework_version,
         "source_artifact": source_artifact,
         "source_runner_version": retrieval_results.get("runner_version", "unknown"),
+        "provenance": retrieval_results.get("provenance", {}),
+        "ground_truth": retrieval_results.get("ground_truth", {}),
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "description": (
             "Canonical IR metrics for Secure RAG retrieval evaluation. "
@@ -254,6 +283,7 @@ def compute_metrics(retrieval_results: dict = None, version: str = None) -> dict
             "Recall = |retrieved_records ∩ relevant| / |relevant| (0 if |relevant|==0). "
             "HitRate = 1 if intersection non-empty else 0 (0 if |relevant|==0). "
             "MRR = 1/rank_of_first_relevant (unique record rank, 0 if none or |relevant|==0). "
+            "nDCG = DCG/IDCG with binary gains, unique record IDs, IDCG capped at min(|relevant|, k). "
             "Zero-relevant queries return 0 for all metrics. Duplicate retrieved/ground-truth IDs deduplicated via set. "
             "No retrieval, embedding, or LLM calls were performed."
         ),
@@ -264,6 +294,7 @@ def compute_metrics(retrieval_results: dict = None, version: str = None) -> dict
             "precision": "Unique relevant retrieved records / k (k capped at actual retrieved length if K > index size; 0 if no relevant records)",
             "recall": "Unique relevant retrieved records / total relevant records (0 if no relevant records)",
             "mrr": "1/rank of first relevant record (unique record order, 0 if none or no relevant records)",
+            "ndcg": "DCG/IDCG with binary gains: sum(rel_i/log2(rank_i+1)) / sum(1/log2(i+1)) for i=1..min(|relevant|,k); unique record IDs",
         },
         "per_query": per_query,
         "aggregated": aggregated,
@@ -379,7 +410,8 @@ def print_summary(metrics: dict):
             print(f"    k={k}:  HitRate={o['hit_rate']['mean']:.4f}  "
                   f"Prec={o['precision']['mean']:.4f}  "
                   f"Recall={o['recall']['mean']:.4f}  "
-                  f"MRR={o['mrr']['mean']:.4f}")
+                  f"MRR={o['mrr']['mean']:.4f}  "
+                  f"nDCG={o['ndcg']['mean']:.4f}")
 
     print(f"\n  Comparisons (degradation vs Secure RAG):")
     for comp_key, comp in metrics.get("comparisons", {}).items():

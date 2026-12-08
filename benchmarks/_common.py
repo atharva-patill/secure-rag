@@ -8,14 +8,17 @@ and utility functions without duplication.
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Tuple
 
 from secure_rag import rag_answer
+from secure_rag.detection import load_detector_stack
 from secure_rag.generator import generate_answer
 from secure_rag.masker import mask_text
 from secure_rag.pdf_loader import chunk_text
 from secure_rag.embedding import embed_chunks
+from secure_rag.policies import load_policy
 from secure_rag.retriever import retrieve
 from secure_rag.vector_store import VectorStore
 
@@ -28,9 +31,23 @@ RESULTS_PATH = BENCHMARK_DIR / "results.json"
 PII_FIELDS = ["name", "aadhaar", "pan", "phone", "email", "mrn", "dob", "address"]
 RETRIEVAL_K = 5
 
+PRODUCTION_POLICY_NAME = "medical"
+PRODUCTION_DETECTOR_PROFILE = "medical"
+
 DEBUG = False
 MAX_LLM_FAILURE_RATE = 0.30
 LLM_RETRIES = 1
+
+
+@lru_cache(maxsize=1)
+def production_masking_stack():
+    """The exact policy + detector stack used by `build_rag()`."""
+    return load_policy(PRODUCTION_POLICY_NAME), load_detector_stack(PRODUCTION_DETECTOR_PROFILE)
+
+
+def mask_text_for_production(text: str) -> str:
+    policy, detectors = production_masking_stack()
+    return mask_text(text, policy=policy, detectors=detectors)
 
 
 def normalize(text: str) -> str:
@@ -72,20 +89,32 @@ def load_split() -> dict:
         return json.load(f)
 
 
-def build_index(records: dict, use_masking: bool) -> Tuple[VectorStore, List[str]]:
-    texts = []
-    for rid, r in records.items():
-        text = r["text"]
-        if use_masking:
-            text = mask_text(text)
-        texts.append(text)
+def build_index_with_record_map(
+    records: dict, use_masking: bool
+) -> Tuple[VectorStore, List[str], List[str]]:
+    """Build an index and record which source record every chunk came from.
 
-    chunks = []
-    for text in texts:
-        chunks.extend(chunk_text(text))
+    Masking uses the production medical policy and detector profile so the
+    evaluation measures the same pipeline that ``build_rag()`` ships.
+    """
+    chunks: List[str] = []
+    chunk_record_map: List[str] = []
+
+    for rid in sorted(records.keys()):
+        text = records[rid]["text"]
+        if use_masking:
+            text = mask_text_for_production(text)
+        record_chunks = chunk_text(text)
+        chunks.extend(record_chunks)
+        chunk_record_map.extend([rid] * len(record_chunks))
 
     embeddings = embed_chunks(chunks)
     vector_store = VectorStore(embeddings)
+    return vector_store, chunks, chunk_record_map
+
+
+def build_index(records: dict, use_masking: bool) -> Tuple[VectorStore, List[str]]:
+    vector_store, chunks, _ = build_index_with_record_map(records, use_masking)
     return vector_store, chunks
 
 
@@ -110,7 +139,7 @@ EVALUATION_CONFIGS = [
         "id": "secure_rag",
         "label": "Secure RAG",
         "display_name": "Proposed Method \u2014 Secure RAG",
-        "description": "Sensitive entities are masked before chunking and embedding. The vector store never contains raw sensitive information. No answer-time masking is performed.",
+        "description": "Sensitive entities are masked before chunking and embedding. The index is built from masked chunks; residual leakage is measured and reported. No answer-time masking is performed.",
         "get_idx": lambda r_idx, r_ck, p_idx, p_ck: (p_idx, p_ck),
         "answer": lambda q, idx, ck: benchmark_answer(q, idx, ck, "secure_rag"),
     },
@@ -125,7 +154,7 @@ def benchmark_answer(query: str, index, chunks: List[str], config_id: str) -> st
     context = "\n\n".join(chunk for chunk in context_chunks if chunk)
 
     if config_id == "baseline_b":
-        context = mask_text(context)
+        context = mask_text_for_production(context)
     elif config_id != "baseline_a":
         raise ValueError(f"Unsupported benchmark config: {config_id}")
 
