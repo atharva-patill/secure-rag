@@ -27,7 +27,7 @@ guarantee is claimed.
 | `3b74101` | Masking package, single-pass detect→filter→transform |
 | `c5d7960` | `pipeline.index_records`, typed modes, benchmark delegation |
 | `19d5dcf` | Golden snapshots and ablation probe |
-| `Task 9` | Hygiene, CLI flags, version bump, docs sync |
+| `784a064` | Hygiene, CLI flags, version bump, docs sync |
 | `Task 10` | Final verification and run-log evidence |
 
 ## Verification evidence
@@ -36,13 +36,13 @@ guarantee is claimed.
 
 | Command | Result | When |
 |---|---|---|
-| `python3 -m pytest tests/ -m "not slow" -q` | **336 passed, 10 deselected** | Task 9, before final docs |
-| `python3 -m pytest tests/ -q` | *pending Task 10* | — |
-| `python3 -m pytest tests/ -m "not slow" -q` after lint cleanup | *pending Task 10* | — |
-| `python3 -m ruff check secure_rag tests benchmarks` | **clean** (`E9`,`F`) | Task 9 |
-| `python3 -m mypy secure_rag` | **15 errors**, gate deferred | Task 9 |
-| `pip3 check` | **No broken requirements found** | Task 9 |
-| `python3 -m build` + wheel inspection | *pending Task 10* | — |
+| `python3 -m pytest tests/ -m "not slow" -q` | **337 passed, 10 deselected** | Task 10 |
+| `python3 -m pytest tests/ -q` | **346 passed, 1 skipped** | Task 10 |
+| `python3 -m ruff check secure_rag tests benchmarks` | **All checks passed** (`E9`,`F`) | Task 10 |
+| `python3 -m mypy secure_rag` | **15 errors**, gate deferred | Task 10 |
+| `pip3 check` | **No broken requirements found** | Task 10 |
+| `python3 -m build` | **wheel + sdist built** (`0.2.0a4`) | Task 10 |
+| `unzip -l dist/*.whl \| grep -E "tests/\|benchmarks/"` | **no matches** | Task 10 |
 
 `mypy` errors are mostly missing third-party stubs (`yaml`, `faiss`) and
 implicit `Optional` in legacy policy code. There is no type gate yet; the count
@@ -99,7 +99,9 @@ utility or answer leakage.
 | Measurement | Phase 1 (pre-refactor) | Phase 3 |
 |---|---|---|
 | Full-corpus records with residual present PII | 5/120 (4.2%) | **0/120** |
-| Masking recall, full corpus | name 115/120; other fields 120/120 | **960/960 (100%)** |
+| Full-corpus masking recall | name 115/120; other fields 120/120 | **960/960 (100%)** |
+| Test-split document leakage, pre | 0% | **0%** |
+| Test-split retrieval leakage @5, pre | 0% | **0%** |
 | NER failure behaviour | silent `[]` | `DetectorInitializationError` / `DetectorRuntimeError` |
 | Detection/transformation coupling | regex then NER on mutated text | one detection pass + one transform pass |
 | Benchmark index path | re-implemented in `_common.py` | `pipeline.index_records()` |
@@ -109,16 +111,28 @@ utility or answer leakage.
 
 Phase 1 privacy and utility numbers are not directly comparable to Phase 3:
 single-pass detection changed placeholder text for 88 records (mostly removing
-spurious `[ORG_MASKED]` field labels). Phase 4 must re-measure retrieval utility
-before citing it.
+spurious `[ORG_MASKED]` field labels). Phase 4 must re-measure the full
+120-record retrieval utility before citing it.
 
 ### Privacy evaluation
 
-`HF_API_KEY=dummy-for-test python3 benchmarks/privacy_eval.py`:
+Run: `HF_API_KEY=dummy-for-test python3 benchmarks/privacy_eval.py`
+(log: `reports/phase3/privacy_eval_dummy.log`). PHI-in-answer was skipped by
+design because the dummy key is not a live model credential.
 
-*Pending Task 10. Record document leakage, retrieval leakage, masking recall,
-detector P/R/FPR, and retrieval utility for raw/post_retrieval/pre_embedding,
-and compare to `reports/phase1_eval_harness_repair.md`.*
+| Configuration | Document leakage | Retrieval leakage @5 | Hit@5 | nDCG@5 |
+|---|---|---|---|---|
+| Baseline A (`raw`) | 100.0% | 100.0% | 100.0% | 0.959 |
+| Baseline B (`post_retrieval`) | 100.0% | 100.0% | 100.0% | 0.959 |
+| Secure RAG (`pre_embedding`) | **0.0%** | **0.0%** | 99.0% | 0.968 |
+
+- Detector character-span metrics: precision **80.3%**, recall **100.0%**,
+  FPR **6.6%**.
+- Masking recall (present PII only): **124/124 (100%)** on the test split;
+  **960/960 (100%)** on the full corpus.
+- Utility is measured on the 20-record test split and is saturated at `@5`;
+  these numbers are not comparable to the full 120-record, 605-query retrieval
+  benchmark in `README.md`. Re-measure in Phase 4.
 
 ## Readiness for Phase 4
 

@@ -36,7 +36,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | Last audit date | **2026-12-08** (Phase 3 pre-flight) |
 | Audit report | Authored at `/Users/atharvapatil/.opencode/plan/SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` — **not yet in repo root** |
 | Tracked files | 133 (before Phase 3 additions) |
-| Test baseline | Phase 3 Task 9: **336 passed / 10 deselected** non-slow on Python 3.14; full-suite and build counts recorded in §4 after Task 10; CI matrix 3.10 / 3.11 / 3.12 |
+| Test baseline | Phase 3 Task 10: full suite **346 passed / 1 skipped**; non-slow **337 passed / 10 deselected** on Python 3.14; build `0.2.0a4` clean; CI matrix 3.10 / 3.11 / 3.12 |
 
 ### 1.2 Research focus
 
@@ -90,7 +90,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | **0** | Read-only baseline audit | INFRA | `[~]` | Audit complete; `SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` committed at repo root; `v0.2.0-legacy` tag; datasets + splits + ground truth tracked with `SHA256SUMS`; lockfile + model revisions recorded; `BASELINE.md` written | 2026-12-09 |
 | **1** | Evaluation & ground-truth harness repair | P1 | `[x]` | No query text has >1 gold set; `benchmarks/validate.py` fails on old GT and passes on new; privacy harness calls the runtime (no re-implemented index); every metric has a hand-computed test; leakage is per-record; no 20-record cap; benchmark smoke test in CI. **2026-12-07:** scoped Phase 1 deliverables verified in `reports/phase1_eval_harness_repair.md`; the standalone validator/manifest/CI smoke, legacy runner, and runtime-parity item are carried into Phase 3 — see §6. | 2026-12-20 |
 | **2** | Repo hygiene, packaging, CI, privacy-claim corrections | INFRA | `[~]` | Clean-venv install of built wheel succeeds; wheel excludes `tests`/`benchmarks`; Python requirement matches syntax and CI matrix; Docker mount check can fail; README/SECURITY/AGENTS claims match code; lint + type + audit + secret scan in CI. **2026-12-07:** P2-01–06/08/09 verified; P2-07/P2-10/P2-11 deferred, P2-12 partial — see §6. | 2026-12-27 |
-| **3** | Core architecture decoupling (`detectors/`, `masking/`, `policies/`, `pipeline/`) + residual NER fix | P1 | `[~]` | Same masker object in production and benchmark; NER failures raise/record (never silent `[]`); residual raw PII 0/120 **or** every residual classified and reported; golden-output diffs reviewed; property tests for span safety; CLI exposes policy/k (+ mode/transform/profile/log-level); `--seed` deferred. **2026-12-08:** targeted evidence green; Task 10 records full-suite/build/privacy-eval numbers. | 2027-01-08 |
+| **3** | Core architecture decoupling (`detectors/`, `masking/`, `policies/`, `pipeline/`) + residual NER fix | P1 | `[x]` | Same masker object in production and benchmark; NER failures raise/record (never silent `[]`); residual raw PII **0/120**; golden-output diffs reviewed; span-safety tests; CLI exposes policy/k plus mode/transform/profile/log-level; `--seed` deferred. **2026-12-08:** full suite 346 passed / 1 skipped; build clean; privacy eval pre 0% doc/retrieval leakage, 100% masking recall; detector P/R/FPR 80.3/100/6.6. | 2027-01-08 |
 | **4** | P1 threat-model experiments, multi-seed ablations, reproducibility bundle | P1 | `[ ]` | `{raw, post, pre} × ablation` matrix complete; ≥3 seeds for stochastic components; bootstrap CIs + paired tests; adversarial leakage experiments run; failure taxonomy; one-command regeneration; artifact DOI; manuscript + JISA checklist | 2027-01-24 |
 | **5** | P2 design & implementation (query-side detection, scoped identity mapping, linkability bounds) | P2 | `[ ]` *(deferred)* | Query transform protocol; keyed per-scope pseudonyms with rotation; outbound payload contains no raw identifier in non-raw modes; redacted telemetry; P2 query set with real identifiers | 2027-03-20 |
 | **6** | P2 evaluation & public research release | P2 | `[ ]` *(deferred)* | Query egress / linkage / utility-recovery / ablation / attack experiments; P1 vs P2 claims cleanly separated; artifact + manifests; JCoS submission | 2027-05-15 |
@@ -183,14 +183,16 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | P3-11 | Architecture docs | `context.md`, new `docs/architecture.md` | Update to match code; sync `AGENTS.md`, README, benchmark docs, tracker. | Docs claim table re-checked; no five-record/phantom-flag claims remain | `[x]` — Task 9 |
 
 **Phase 3 status note (2026-12-08).** The decoupling, residual-name fix, parity
-path, golden regression, and docs are implemented and targeted tests pass.
-Evidence: `tests/test_detection_layer.py`, `tests/test_ner_fail_closed.py`,
+path, golden regression, and docs are implemented and verified. Evidence:
+`tests/test_detection_layer.py`, `tests/test_ner_fail_closed.py`,
 `tests/test_policy_actions.py`, `tests/test_masking_transforms.py`,
 `tests/test_residual_name_leakage.py`,
 `tests/test_benchmark_pipeline_parity.py`, `tests/test_golden_masking.py`,
-`tests/test_phase3_ablation.py`, and `reports/phase3/ablations.json`. Task 10
-records the full-suite, build, and privacy-evaluation numbers; until then the
-Phase 3 gate row stays `[~]`.
+`tests/test_phase3_ablation.py`, and `reports/phase3/ablations.json`.
+Task 10 recorded full suite **346 passed / 1 skipped**, non-slow **337 passed /
+10 deselected**, clean `ruff` `E9/F`, clean `pip check`, a `0.2.0a4` wheel/sdist
+with no `tests/` or `benchmarks/`, full-corpus residual PII **0/120**, and the
+privacy evaluation below. `mypy` still reports 15 errors and is not gated.
 
 **Phase 3 gate evidence to attach:** residual-PII probe, golden-diff review, parity test, `ruff`/`mypy` output.
 
@@ -220,7 +222,7 @@ Phase 3 gate row stays `[~]`.
 | Run ID | Date | Git Commit | Dataset Version & Seed | Config (Raw / Post / Pre / Ablation) | Detector P / R / FPR | Doc & Retrieval Leakage | Recall@5 / MRR / nDCG@5 | Answer Faithfulness / PHI Leak | Artifact Path |
 |---|---|---|---|---|---|---|---|---|---|
 | `LEGACY-001` | 2026-12-07 | `902f06b` | MRN v2 / seed 42 | Raw, Post, Pre (pre-fix harness) | `n/a` — not measured | Doc: raw 77.5%, pre 0.0% (20-record split); retrieval leakage not re-run | k=10: R 0.0888, MRR 0.0325 (chance-level); nDCG not implemented | PHI not run (`HF_API_KEY` absent) | `reports/retrieval/dense/depth_report.md`; roadmap §4 — **traceability only, do not cite** |
-| `P1-P3-all-42-20261208-01` | 2026-12-08 | `19d5dcf` + Task 9/10 | MRN v3 / seed 42 | Raw, post_retrieval, pre_embedding + medical ablations | *pending Task 10 privacy_eval* | Masking probe: 0/120 full-corpus residual present PII; retrieval pending | *pending Task 10* | PHI skipped (no live key) | `reports/phase3/ablations.json`; `reports/phase3_core_decoupling.md` |
+| `P1-P3-all-42-20261208-01` | 2026-12-08 | `784a064` + Task 10 | MRN v3 / seed 42 | Raw, post_retrieval, pre_embedding + medical ablations | P 80.3 / R 100.0 / FPR 6.6 (test split) | Doc: raw 100%, post 100%, pre 0%; retrieval leakage @5: 100% / 100% / 0%; full-corpus masking probe 0/120 residual | Test split @5: raw Hit 100 / nDCG 0.959; post 100 / 0.959; pre 99.0 / 0.968 (saturated; not the full 605-query benchmark) | PHI skipped (`HF_API_KEY=dummy-for-test`) | `reports/phase3/ablations.json`; `reports/phase3/privacy_eval_dummy.log`; `reports/phase3_core_decoupling.md` |
 | `P1-P4-...` | 2027-01-__ | `<sha>` | `<v3> / <seed>` | `<config>` | `__ / __ / __` | `__% / __%` | `__ / __ / __` | `__ / __` | `benchmarks/results/p1/<run_id>/` |
 
 **Ledger notes**
