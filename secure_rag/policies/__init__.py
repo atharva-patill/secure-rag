@@ -1,4 +1,4 @@
-from .base import MaskingPolicy
+from .base import Action, MaskingPolicy
 from .default import DefaultPolicy
 from .engine import ConfigurablePolicy
 from .loader import (
@@ -9,6 +9,7 @@ from .loader import (
 )
 
 __all__ = [
+    "Action",
     "MaskingPolicy",
     "DefaultPolicy",
     "ConfigurablePolicy",
