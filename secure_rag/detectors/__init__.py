@@ -5,6 +5,7 @@ from .base import (
     DetectorRuntimeError,
     EntityDetector,
 )
+from .contextual import ContextualNameDetector
 from .domain import DomainDetector, MedicalDetector
 from .ner import SpaCyDetector
 from .regex import RegexDetector
@@ -19,6 +20,7 @@ __all__ = [
     "EntityDetector",
     "RegexDetector",
     "SpaCyDetector",
+    "ContextualNameDetector",
     "DomainDetector",
     "MedicalDetector",
     "resolve_overlaps",

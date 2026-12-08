@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import List, Optional, Sequence
 
 from .detectors import (
+    ContextualNameDetector,
     DetectedEntity,
     DetectionError,
     DetectorInitializationError,
@@ -92,6 +93,7 @@ __all__ = [
     "DetectorRuntimeError",
     "RegexDetector",
     "SpaCyDetector",
+    "ContextualNameDetector",
     "DomainDetector",
     "MedicalDetector",
     "detect_entities",

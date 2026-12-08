@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Optional, Tuple
 
 from .base import DetectedEntity, EntityDetector
+from .contextual import ContextualNameDetector
 from .domain import DomainDetector, MedicalDetector
 from .ner import SpaCyDetector
 from .regex import RegexDetector
@@ -26,9 +27,14 @@ def load_detector_stack(profile: Optional[str] = None) -> Tuple[EntityDetector, 
     if profile == "ner":
         return (SpaCyDetector(),)
     if profile == "hybrid":
-        return (RegexDetector(), SpaCyDetector())
+        return (RegexDetector(), SpaCyDetector(), ContextualNameDetector())
     if profile == "medical":
-        return (RegexDetector(), MedicalDetector(), SpaCyDetector())
+        return (
+            RegexDetector(),
+            MedicalDetector(),
+            SpaCyDetector(),
+            ContextualNameDetector(),
+        )
     if profile == "domain":
         return (RegexDetector(), MedicalDetector())
 
@@ -40,5 +46,5 @@ def load_detector_stack(profile: Optional[str] = None) -> Tuple[EntityDetector, 
 def _default_detectors() -> Tuple[EntityDetector, ...]:
     global _DEFAULT_DETECTORS
     if _DEFAULT_DETECTORS is None:
-        _DEFAULT_DETECTORS = (RegexDetector(), SpaCyDetector())
+        _DEFAULT_DETECTORS = (RegexDetector(), SpaCyDetector(), ContextualNameDetector())
     return _DEFAULT_DETECTORS
