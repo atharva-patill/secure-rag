@@ -24,13 +24,18 @@ def test_cli_help():
     runner = CliRunner()
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    assert "Show this message and exit" in result.output
+    # Avoid asserting on wrapped panel text; the usage line is stable.
+    assert "Usage:" in result.output
 
 
 def test_cli_help_lists_phase3_flags():
-    runner = CliRunner()
-    result = runner.invoke(app, ["--help"])
-    assert result.exit_code == 0
+    # Inspect the registered Click options rather than the rendered help text:
+    # Rich truncates long option names ("--mask-mo…") when the console is
+    # narrow, so asserting on `--help` output is width- and version-dependent.
+    command = typer.main.get_command(app)
+    registered = {
+        option for param in command.params for option in getattr(param, "opts", [])
+    }
     for flag in (
         "--mask-mode",
         "--transform",
@@ -39,7 +44,7 @@ def test_cli_help_lists_phase3_flags():
         "--k",
         "--log-level",
     ):
-        assert flag in result.output
+        assert flag in registered
 
 
 def test_cli_threads_phase3_flags(tmp_path, monkeypatch):
