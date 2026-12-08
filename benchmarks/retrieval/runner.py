@@ -1,5 +1,4 @@
 import json
-import random
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -204,7 +203,6 @@ def run_retrieval(version: str = "v3") -> dict:
             gt_records = entry["ground_truth_records"]
             gt_set = set(gt_records)
             retrieved = []
-            seen_records = set()
             for rank, (chunk_idx, score) in enumerate(zip(indices_list, scores_list)):
                 record_id = rec_map[chunk_idx] if 0 <= chunk_idx < len(rec_map) else "UNKNOWN"
                 relevant = record_id in gt_set
@@ -320,7 +318,7 @@ def print_summary(results: dict):
     print(f"  Test records:     {results['evaluation']['total_records']}")
     print(f"  K values:         {results['k_values']}")
     print(f"  Max K:            {results['max_k']}")
-    print(f"\n  Configurations:")
+    print("\n  Configurations:")
     for cid, meta in results["configs"].items():
         print(f"    {cid:<15} {meta['index_type']:<10} {meta['num_chunks']:>4} chunks, "
               f"{meta['num_records']:>2} records  ({meta['build_time_s']:.2f}s)")

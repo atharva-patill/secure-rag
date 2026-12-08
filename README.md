@@ -3,7 +3,7 @@
 # Secure RAG
 
 > **Warning**
-> Secure RAG is an **experimental research alpha** (`0.2.0a3`).
+> Secure RAG is an **experimental research alpha** (`0.2.0a4`).
 > It is intended for privacy-aware RAG experimentation and benchmarking, not production, clinical, or regulated-data use.
 
 **Secure RAG** is a privacy-aware Retrieval-Augmented Generation framework for local document intelligence.
@@ -18,14 +18,14 @@ This is **not** an end-to-end privacy system. Queries are currently processed ra
 
 | Surface | Current behaviour |
 |---|---|
-| Document text at index build | Masked with the configured policy and detector stack before chunking/embedding |
-| Vector index contents | Built from masked chunks; residual PII is measured, not assumed absent |
+| Document text at index build | Masked in the default `pre_embedding` mode; `raw`/`post_retrieval` deliberately index raw text for baselines |
+| Vector index contents | Built from masked chunks in `pre_embedding`; residual PII is measured, not assumed absent |
 | Incoming query | **Not masked**; embedded and sent to the generator as written |
-| Retrieved context | Raw in the default runtime; the `post` benchmark configuration masks it before generation |
+| Retrieved context | Returned as-is in `raw` and `pre_embedding`; `post_retrieval` masks each retrieved chunk before generation |
 | Application logs / traces | **Not automatically redacted** |
 | Differential privacy, HIPAA, DPDP, GDPR | **Not claimed or implemented** |
 
-"Masked" means detected spans are replaced with placeholders. It does not mean every sensitive string is guaranteed to be removed: detector recall depends on the configured policy, regex rules, and the spaCy NER model. A full-corpus probe of the bundled synthetic medical dataset currently finds **5 of 120 records** (`MED046`, `MED052`, `MED096`, `MED110`, `MED120`) whose names `en_core_web_sm` does not tag as `PERSON`. Resolving those cases is Phase 3 work; they are not covered by a "zero leakage" claim.
+"Masked" means detected spans are replaced with placeholders (or pseudonyms). It does not mean every sensitive string is guaranteed to be removed: detector recall depends on the configured policy, regex rules, the spaCy NER model, and the contextual fallback. On the bundled synthetic medical corpus, the production `medical` profile removes all **960 present PII values across 120 records** in the masking-only probe (`reports/phase3/ablations.json`). That is a corpus-specific measurement, not a "zero leakage" guarantee; see [Known residual risk](#known-residual-risk).
 
 ---
 
@@ -48,14 +48,14 @@ Secure RAG follows a document-side privacy pipeline:
 1. Load a local document from `.txt` or `.pdf`
 2. Parse, validate, and clean input
 3. Split the document into records
-4. Apply the masking policy to each record **before chunking**
+4. When `mask_mode="pre_embedding"` (the default), detect sensitive spans and apply the configured transformation to each record **before chunking**
 5. Split masked records into overlapping chunks
 6. Convert chunks into embeddings
 7. Index embeddings in FAISS
-8. Retrieve relevant chunks using the raw user query
+8. Retrieve relevant chunks using the raw user query (the query is never masked)
 9. Stream the grounded response back to the caller
 
-The contribution under evaluation is step 4: the index is built from masked text. Steps 8–9 are not privacy-protected today; see the table above.
+The contribution under evaluation is step 4: the index is built from masked text. `raw` and `post_retrieval` build the same raw index for controlled comparison; only `post_retrieval` masks retrieved context at answer time. Steps 8–9 are not privacy-protected in the default `pre_embedding` mode; see the table above.
 
 ---
 
@@ -63,12 +63,11 @@ The contribution under evaluation is step 4: the index is built from masked text
 
 ### Document-side protection
 
-- Masking runs inside `build_rag()` before chunking and embedding.
-- Retrieval reads the raw query over an index built from masked chunks.
-- `raw` and `post` benchmark configurations share one raw index; only the
-  `pre` configuration uses a masked index.
-- Masking is policy-driven: the default `medical` policy combines regex
-  detectors, domain terms, and spaCy NER, then resolves overlapping spans.
+- `mask_mode="pre_embedding"` (the default) detects and transforms sensitive spans inside `build_rag()` before chunking and embedding.
+- `mask_mode="post_retrieval"` builds a raw index and masks each retrieved chunk before generation; `mask_mode="raw"` builds the same raw index without answer-time masking.
+- The query is never detected, masked, or rewritten in any mode.
+- Masking is policy-driven: the default `medical` policy combines regex detectors, domain terms, spaCy NER, and a contextual name detector, then resolves overlapping spans.
+- `transform` selects redaction (`[NAME_MASKED]`) or document-scoped sequential pseudonymisation (`[PERSON_1]`). Pseudonymisation keeps repeated mentions consistent within one document but stores no key and shares no identity across documents.
 
 ### Out of scope for this release
 
@@ -77,18 +76,27 @@ The contribution under evaluation is step 4: the index is built from masked text
   paper and is deferred to Phases 5–6.
 - **Log and trace redaction.** The library does not scrub logs, exception
   messages, debug output, or the provider request payload.
-- **Answer-time protection in the default runtime.** Post-retrieval masking is
-  a benchmark configuration, not a runtime flag.
+- **Answer-time protection by default.** `post_retrieval` is an explicit,
+  non-default mode. It protects retrieved context, not the query, logs, or the
+  provider payload.
 - **Formal guarantees.** No differential privacy, membership-inference bound,
   HIPAA/DPDP/GDPR compliance, or "zero leakage" claim is made. Report measured
   rates and failure modes instead.
 
 ### Known residual risk
 
-The synthetic medical corpus is small and controlled. On the full corpus, five
-records retain raw names because the default NER model does not label them as
-`PERSON`. Leakage checks also depend on normalization and loose matching, so a
-value reformatted by an upstream system may evade a string-based check.
+The synthetic medical corpus is small and controlled. The production `medical`
+profile removes all 960 present PII values across the 120 records in the
+masking-only probe, including the five names (`MED046`, `MED052`, `MED096`,
+`MED110`, `MED120`) that `en_core_web_sm` does not tag as `PERSON`; the
+contextual name detector supplies those spans. This is not a proof of absence:
+
+- Detector recall depends on the model, policy, and text format.
+- Leakage checks use normalization and loose matching, so a value reformatted
+  upstream may evade a string-based check.
+- Queries, logs, traces, exception text, and provider payloads are outside the
+  document-side protection boundary.
+
 Treat reported leakage as a measured lower bound on residual risk, not a proof
 of absence.
 
@@ -99,9 +107,9 @@ of absence.
 - Experimental research framework; not production-ready.
 - Query-side protection is absent, so identity-based queries can fail when raw
   names do not align with masked indexed content.
-- Residual NER leakage exists on the bundled corpus (`MED046`, `MED052`,
-  `MED096`, `MED110`, `MED120`); detector exceptions are currently swallowed
-  rather than surfaced (Phase 3).
+- Detector recall and precision remain imperfect. The contextual name detector
+  is heuristic, and policy-driven over-masking of organizations and dates is
+  counted in the detector false-positive rate.
 - Per-label detector attribution is approximate because canonical labels
   collapse detector labels; MRN shows 0% per-label recall even though
   value-level masking recall is 100%.
@@ -215,26 +223,52 @@ print(answer)
 Signatures:
 
 ```python
-build_rag(file_path, policy=None, detector_profile="medical")
-rag_answer(query, vector_store, chunks, routed=False, k=None)  # yields str
+build_rag(
+    file_path, policy=None, detector_profile="medical",
+    *, mask_mode="pre_embedding", transform="redaction",
+)
+rag_answer(
+    query, vector_store, chunks, routed=False, k=None,
+    *, mask_mode="pre_embedding", policy=None, detector_profile="medical",
+    transform="redaction",
+)  # yields str
 ```
 
 - `policy` accepts a built-in policy name (`"default"`, `"medical"`,
   `"enterprise"`) or a path to a policy YAML file; `None` loads `"medical"`.
-- `detector_profile` selects a domain detector configuration; `"medical"` is
-  the default.
+- `detector_profile` selects a detector stack: `"medical"` (default; regex +
+  domain + spaCy + contextual names), `"hybrid"` (regex + spaCy + contextual),
+  `"regex"`, `"ner"`, or `"domain"`.
+- `mask_mode` selects the privacy configuration:
+  - `"pre_embedding"` (default): mask before chunking/embedding.
+  - `"post_retrieval"`: build a raw index, then mask each retrieved chunk before
+    generation.
+  - `"raw"`: no masking (baseline only).
+- `transform` selects `"redaction"` (default) or `"pseudonymisation"`.
+- Pass the same `mask_mode` to `build_rag()` and `rag_answer()`.
+  `post_retrieval` and `raw` share one raw index; only the answer-time step
+  differs.
 - `routed=True` selects `k=2` for single-record queries and `k=20` for
-  aggregate queries. `k` is a research-only override and is not exposed on the
-  CLI.
-- Masking is not optional in `build_rag()`: the Python API always applies the
-  configured policy before chunking.
+  aggregate queries. `k` is a research-only override, also exposed on the CLI.
+- Masking is not optional in the default `pre_embedding` path: the Python API
+  applies the configured policy before chunking.
+- Detector failures are fail-closed by default: a missing spaCy model raises
+  `DetectorInitializationError`, and a runtime NER failure raises
+  `DetectorRuntimeError`. Constructing `SpaCyDetector(on_error="warn")` opts
+  into logging and continuing with no NER spans for that call.
 
 ### CLI
 
 ```bash
 secure-rag test_data.txt
 secure-rag test_data.txt --routed
+secure-rag test_data.txt --mask-mode pre_embedding --transform redaction
+secure-rag test_data.txt --mask-mode post_retrieval --k 3 --log-level INFO
 ```
+
+Available privacy flags: `--mask-mode`, `--transform`, `--detector-profile`,
+`--policy`, `--k`, and `--log-level`. `--provider` and `--seed` are not
+implemented yet. The query is never masked by the CLI.
 
 ---
 
@@ -246,13 +280,15 @@ The repository includes a privacy benchmark harness:
 python3 benchmarks/privacy_eval.py
 ```
 
-The harness compares exactly three **evaluation configurations**. These are
-benchmark configurations implemented in `benchmarks/_common.py`, not runtime
-flags on the Python API or CLI:
+The harness compares exactly three **evaluation configurations** and drives
+them through the library pipeline with explicit `mask_mode` values:
 
-- **Baseline A — raw:** no masking during indexing, retrieval, or generation
-- **Baseline B — post:** raw index, retrieved context masked immediately before generation
-- **Secure RAG — pre:** masking before chunking and embedding (the shipped pipeline)
+- **Baseline A — raw** (`mask_mode="raw"`): no masking during indexing, retrieval, or generation
+- **Baseline B — post-retrieval** (`mask_mode="post_retrieval"`): raw index, retrieved chunks masked immediately before generation
+- **Secure RAG — pre-embedding** (`mask_mode="pre_embedding"`): masking before chunking and embedding (the shipped pipeline)
+
+It builds exactly two indices: one raw index shared by Baselines A and B, and
+one pre-masked index for Secure RAG.
 
 Metrics:
 
@@ -262,6 +298,23 @@ Metrics:
 - Detector precision / recall / false-positive rate (character spans)
 - Retrieval utility (Recall, Precision, MRR, nDCG at `k=1,3,5,10`)
 - PHI in answers (requires a live `HF_API_KEY`; skipped otherwise)
+
+### Phase 3 detector and transformation ablations
+
+`python3 benchmarks/phase3_ablation.py` runs every record through the masking
+layer for each detector profile and transformation (no embeddings and no LLM)
+and writes `reports/phase3/ablations.{json,md}`. On the 120-record corpus with
+the medical policy and 960 present PII values:
+
+| Detector profile | Transform | Records with residual PII | Masking recall |
+|---|---|---|---|
+| `regex` | redaction / pseudonymisation | 120 | 87.5% |
+| `ner` | redaction / pseudonymisation | 120 | 50.3% |
+| `hybrid` | redaction / pseudonymisation | 0 | 100% |
+| `medical` | redaction / pseudonymisation | 0 | 100% |
+
+These are masking-only measurements: they establish that detection removed the
+present PII values before embedding, not that the end-to-end system is private.
 
 ### Phase 1 results (synthetic medical benchmark)
 
@@ -274,7 +327,11 @@ Metrics:
 | Retrieval nDCG@5 | 64.16% | 57.42% |
 
 These are synthetic-dataset measurements, not a guarantee of the same rates on
-real records. Read the caveats before citing them:
+real records. They predate the Phase 3 single-pass masking refactor:
+placeholder text changed for 88 records because field labels such as `Aadhaar`,
+`PAN`, `DOB`, and `MRN` are no longer re-masked as `[ORG_MASKED]`. Re-measure
+retrieval utility in Phase 4 before citing the utility rows. Read the caveats
+before citing any number:
 
 - **Lexical saturation at `@1`.** Anchored MED utility queries are close to the
   source record, so every configuration scores `0.900` at `@1`; the masking gap
@@ -289,13 +346,12 @@ real records. Read the caveats before citing them:
   `pii` dictionary, so it mixes genuine errors with intentional conservatism.
 - **Test-split-only privacy utility.** The privacy harness evaluates the
   20-record test split. The 0% pre-masking leakage on that split does not cover
-  the five residual full-corpus name cases listed above.
+  the full-corpus masking probe reported above.
 - **PHI-in-answer needs a key.** The full traversal is implemented and tested,
   but the live rate was not measured locally; do not report it without a
   recorded run.
-- **Single-pass detector spans.** Span metrics use one detection pass on raw
-  text; the two-stage `mask_text()` behaviour is measured separately by masking
-  recall.
+- **Single-pass masking.** Detection and transformation now run in one pass on
+  the original text, so span metrics and masking recall share the same pass.
 
 See [`reports/phase1_eval_harness_repair.md`](reports/phase1_eval_harness_repair.md)
 for the full before/after comparison and reproduction commands.

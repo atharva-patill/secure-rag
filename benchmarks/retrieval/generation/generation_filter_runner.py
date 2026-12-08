@@ -455,7 +455,7 @@ def run_pilot(budgets=(800, 1200)) -> Dict:
         else:
             assert gen["output_tokens_is_estimated"] is True
         assert gen["done_reason"] is not None or gen["truncation_status"] == "unknown", "pilot FAIL: done_reason not captured"
-        assert gen["truncation_status"] in ("truncated", "not_truncated", "unknown"), f"pilot FAIL: invalid truncation_status"
+        assert gen["truncation_status"] in ("truncated", "not_truncated", "unknown"), "pilot FAIL: invalid truncation_status"
         # Non-zero recall or confirm evaluator
         if gm["relevant_records_found"] == 0:
             print(f"  WARNING: 0 recall for budget {budget} – checking evaluator behavior (may be valid if model enumerated zero relevant)")

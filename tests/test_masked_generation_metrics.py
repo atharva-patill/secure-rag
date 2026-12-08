@@ -10,19 +10,13 @@ Covers:
  7. estimated-vs-provider token accounting
 """
 
-import json
-import re
-import pathlib
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import pytest
 
 from benchmarks.retrieval.generation.generation_metrics import (
-    EXPECTED_HYPERTENSION_MRNS,
-    build_masked_record_fingerprints,
     compute_masked_generation_metrics,
 )
-from secure_rag.generator import get_last_ollama_metadata
 
 
 # Helper: build minimal masked chunks for testing
@@ -224,7 +218,6 @@ def test_ollama_eval_count_extraction():
 # 5. Truncation logic
 def test_truncation_logic_length():
     from benchmarks.retrieval.generation.generation_budget_runner import _call_generation
-    from secure_rag import generator
 
     # Mock generate_answer to produce a short answer and set metadata with done_reason length
     fake_meta = {"done": True, "done_reason": "length", "eval_count": 200, "prompt_eval_count": 1000}

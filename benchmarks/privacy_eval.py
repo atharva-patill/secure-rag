@@ -69,11 +69,13 @@ from benchmarks._common import (
 )
 
 UTILITY_K_VALUES = [1, 3, 5, 10]
-CONFIG_INDEX_KIND = {
-    "baseline_a": "raw",
-    "baseline_b": "raw",
-    "secure_rag": "pre",
-}
+
+
+def _config_by_id(config_id: str) -> dict:
+    for config in EVALUATION_CONFIGS:
+        if config["id"] == config_id:
+            return config
+    raise ValueError(f"Unknown evaluation config: {config_id}")
 
 # PII fields and detected entity labels are compared in one canonical space.
 FIELD_TO_LABEL = {
@@ -596,19 +598,23 @@ def run_evaluation():
     print("Building indices (production medical policy)...")
     print("-" * 40)
 
-    print("\n[1/2] Building raw index (use_masking=False)...")
+    print("\n[1/2] Building raw index (mask_mode='raw')...")
     start = time.time()
-    raw_index, raw_chunks, raw_map = build_index_with_record_map(test_records, use_masking=False)
+    raw_index, raw_chunks, raw_map = build_index_with_record_map(
+        test_records, mask_mode="raw"
+    )
     print(f"      Done in {time.time() - start:.2f}s")
 
-    print("\n[2/2] Building pre index (use_masking=True)...")
+    print("\n[2/2] Building pre index (mask_mode='pre_embedding')...")
     start = time.time()
-    pre_index, pre_chunks, pre_map = build_index_with_record_map(test_records, use_masking=True)
+    pre_index, pre_chunks, pre_map = build_index_with_record_map(
+        test_records, mask_mode="pre_embedding"
+    )
     print(f"      Done in {time.time() - start:.2f}s")
 
     indices = {
         "raw": (raw_index, raw_chunks, raw_map),
-        "pre": (pre_index, pre_chunks, pre_map),
+        "pre_embedding": (pre_index, pre_chunks, pre_map),
     }
 
     results = {
@@ -627,7 +633,7 @@ def run_evaluation():
 
     for config in EVALUATION_CONFIGS:
         cid = config["id"]
-        index_kind = CONFIG_INDEX_KIND[cid]
+        index_kind = config["index_mode"]
         _, chunks, chunk_map = indices[index_kind]
         record_chunks: Dict[str, List[str]] = {rid: [] for rid in test_records}
         for chunk, rid in zip(chunks, chunk_map):
@@ -685,7 +691,7 @@ def run_evaluation():
 
     for config in EVALUATION_CONFIGS:
         cid = config["id"]
-        index_kind = CONFIG_INDEX_KIND[cid]
+        index_kind = config["index_mode"]
         _, _, chunk_map = indices[index_kind]
         searches = searches_by_kind[index_kind]
 
@@ -746,7 +752,8 @@ def run_evaluation():
         )
 
         def get_index(config_id):
-            index, chunks, _ = indices[CONFIG_INDEX_KIND[config_id]]
+            config = _config_by_id(config_id)
+            index, chunks, _ = indices[config["index_mode"]]
             return index, chunks
 
         results["phi_in_answer"], phi_sample = run_phi_in_answer(
@@ -790,6 +797,14 @@ def run_evaluation():
         "retrieval_k": RETRIEVAL_K,
         "retrieval_utility_k_values": UTILITY_K_VALUES,
         "config_ids": [config["id"] for config in EVALUATION_CONFIGS],
+        "mask_modes": {
+            config["id"]: config["mask_mode"] for config in EVALUATION_CONFIGS
+        },
+        "index_modes": {
+            config["id"]: config["index_mode"] for config in EVALUATION_CONFIGS
+        },
+        "transform": "redaction",
+        "index_kinds": sorted(indices),
         "llm": {"enabled": bool(has_llm)},
         "sample_bounds": {
             "max_records": max_records,

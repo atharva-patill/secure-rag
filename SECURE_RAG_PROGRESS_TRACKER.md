@@ -29,14 +29,14 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 |---|---|
 | Repository (canonical) | `atharva-patill/secure-rag` |
 | Actual git remote | `https://github.com/AtharvaPatil2005/RAG.git` *(drift — see H-08)* |
-| Branch | `phase2/repo-hygiene-and-claims` (from `phase1/eval-harness-repair`) |
+| Branch | `phase3/core-decoupling-and-ner-fix` (from `master`) |
 | HEAD at audit | `902f06b6f5ab40d28f5f01b66c6bcc01f986a8e4` (2026-09-26) |
-| Current HEAD | `54d4f5f` (2026-12-07) — Phase 2 docs/claims; packaging in `7b2069e`, CI in `0f1cc8b`; tracker update follows in its own commit |
-| Active package version | `0.2.0a3` (`pyproject.toml:7`) — README now matches `0.2.0a3`, guarded by `tests/test_packaging_metadata.py` |
-| Last audit date | **2026-12-07** (Phase 2 pre-flight, read-only) |
+| Current HEAD | `19d5dcf` (Task 8); Task 9 hygiene/docs and Task 10 verification commits follow |
+| Active package version | `0.2.0a4` (`pyproject.toml:7`) — README and `secure_rag.__version__` match, guarded by `tests/test_packaging_metadata.py` |
+| Last audit date | **2026-12-08** (Phase 3 pre-flight) |
 | Audit report | Authored at `/Users/atharvapatil/.opencode/plan/SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` — **not yet in repo root** |
-| Tracked files | 133 |
-| Test baseline | 287 collected; local **285 passed / 1 skipped / 1 xfailed** on Python 3.14; CI matrix 3.10 / 3.11 / 3.12 (fresh CI run pending; 3.11/3.12 imports verified locally) |
+| Tracked files | 133 (before Phase 3 additions) |
+| Test baseline | Phase 3 Task 10: full suite **346 passed / 1 skipped**; non-slow **337 passed / 10 deselected** on Python 3.14; build `0.2.0a4` clean; CI matrix 3.10 / 3.11 / 3.12 |
 
 ### 1.2 Research focus
 
@@ -61,7 +61,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 |---|---|---|---|---|
 | B1 | **Ill-posed retrieval benchmark.** 600/605 queries are 5 templates; identical query text maps to 120 different gold records. HitRate ≈ chance (0.0849 @k=10 vs 0.0833). | `benchmarks/retrieval/ground_truth.py:183-205`; `reports/retrieval/dense/depth_report.md` | P1 utility claims | Phase 1 |
 | B2 | **Privacy benchmark flaws.** Full-index leakage inside per-record loop; `DefaultPolicy` instead of `medical`; only `queries[0]` used; PHI-in-answer capped at 20 records; recall credits absent PII (232/960). | `benchmarks/privacy_eval.py:145-153,169,204,255`; `benchmarks/_common.py:75-89` | P1 privacy claims | Phase 1 |
-| B3 | **Residual name leakage.** 5/120 records retain raw names: `MED046`, `MED052`, `MED096`, `MED110`, `MED120`. All 5 names are never tagged `PERSON` by `en_core_web_sm`. NER exceptions are swallowed silently. | probe; `secure_rag/detection.py:95-100,222-226` | "zero leakage" claim | Phase 3 |
+| B3 | **Residual name leakage.** 5/120 records retained raw names: `MED046`, `MED052`, `MED096`, `MED110`, `MED120`; `en_core_web_sm` never tags them `PERSON` and NER exceptions were swallowed. | probe; Phase 3 `tests/test_residual_name_leakage.py` | "zero leakage" claim | **Resolved in Phase 3** — contextual detector, fail-closed NER, 0/120 present-PII records |
 | B4 | **Packaging / CI hygiene.** Version drift `0.2.0a3` vs `0.2.0a1`; stale URL casing; `>=3.9` vs `int \| None`; wheel ships `tests`/`benchmarks`; Docker mount check cannot fail. | `pyproject.toml:7,10,55,60-61`; `README.md:6`; `.github/workflows/docker-ci.yml:43` | Reproducibility / reviewer trust | **Resolved in Phase 2** — see P2-01…P2-09 (`[x]`) |
 
 ### 1.5 Snapshot metrics (pre-fix — do not cite in manuscript)
@@ -90,7 +90,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | **0** | Read-only baseline audit | INFRA | `[~]` | Audit complete; `SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` committed at repo root; `v0.2.0-legacy` tag; datasets + splits + ground truth tracked with `SHA256SUMS`; lockfile + model revisions recorded; `BASELINE.md` written | 2026-12-09 |
 | **1** | Evaluation & ground-truth harness repair | P1 | `[x]` | No query text has >1 gold set; `benchmarks/validate.py` fails on old GT and passes on new; privacy harness calls the runtime (no re-implemented index); every metric has a hand-computed test; leakage is per-record; no 20-record cap; benchmark smoke test in CI. **2026-12-07:** scoped Phase 1 deliverables verified in `reports/phase1_eval_harness_repair.md`; the standalone validator/manifest/CI smoke, legacy runner, and runtime-parity item are carried into Phase 3 — see §6. | 2026-12-20 |
 | **2** | Repo hygiene, packaging, CI, privacy-claim corrections | INFRA | `[~]` | Clean-venv install of built wheel succeeds; wheel excludes `tests`/`benchmarks`; Python requirement matches syntax and CI matrix; Docker mount check can fail; README/SECURITY/AGENTS claims match code; lint + type + audit + secret scan in CI. **2026-12-07:** P2-01–06/08/09 verified; P2-07/P2-10/P2-11 deferred, P2-12 partial — see §6. | 2026-12-27 |
-| **3** | Core architecture decoupling (`detectors/`, `masking/`, `policies/`, `pipeline/`) + residual NER fix | P1 | `[ ]` | Same masker object in production and benchmark; NER failures raise/record (never silent `[]`); residual raw PII 0/120 **or** every residual classified and reported; golden-output diffs reviewed; property tests for span safety; CLI exposes policy/k/seed | 2027-01-08 |
+| **3** | Core architecture decoupling (`detectors/`, `masking/`, `policies/`, `pipeline/`) + residual NER fix | P1 | `[x]` | Same masker object in production and benchmark; NER failures raise/record (never silent `[]`); residual raw PII **0/120**; golden-output diffs reviewed; span-safety tests; CLI exposes policy/k plus mode/transform/profile/log-level; `--seed` deferred. **2026-12-08:** full suite 346 passed / 1 skipped; build clean; privacy eval pre 0% doc/retrieval leakage, 100% masking recall; detector P/R/FPR 80.3/100/6.6. | 2027-01-08 |
 | **4** | P1 threat-model experiments, multi-seed ablations, reproducibility bundle | P1 | `[ ]` | `{raw, post, pre} × ablation` matrix complete; ≥3 seeds for stochastic components; bootstrap CIs + paired tests; adversarial leakage experiments run; failure taxonomy; one-command regeneration; artifact DOI; manuscript + JISA checklist | 2027-01-24 |
 | **5** | P2 design & implementation (query-side detection, scoped identity mapping, linkability bounds) | P2 | `[ ]` *(deferred)* | Query transform protocol; keyed per-scope pseudonyms with rotation; outbound payload contains no raw identifier in non-raw modes; redacted telemetry; P2 query set with real identifiers | 2027-03-20 |
 | **6** | P2 evaluation & public research release | P2 | `[ ]` *(deferred)* | Query egress / linkage / utility-recovery / ablation / attack experiments; P1 vs P2 claims cleanly separated; artifact + manifests; JCoS submission | 2027-05-15 |
@@ -144,11 +144,11 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | P2-04 | Wheel/package exclusions | `pyproject.toml:60-61` | Exclude `tests*`, `benchmarks*`; verify with `find_packages`. | `python -m build` then `unzip -l dist/*.whl` shows no `tests/` or `benchmarks/` | `[x]` |
 | P2-05 | Dependency pinning + lockfile | `pyproject.toml:33-44` | Pin direct deps or add a lockfile with hashes; declare `transformers`. | `pip install -r lock` in clean venv; `pip check` clean | `[~]` |
 | P2-06 | Make Docker mount check able to fail | `.github/workflows/docker-ci.yml:43` | Replace the non-failing `echo` fallback with an assertion; also run `--help` and one read. | Temporarily remove `data/` → CI job fails | `[x]` |
-| P2-07 | Remove duplicate Dockerfile | `Dockerfile` | Keep `Dockerfile.runtime` only; update docs. | `grep -rn "Dockerfile" --exclude-dir=venv` shows one build file | `[~]` |
+| P2-07 | Remove duplicate Dockerfile | `Dockerfile` | Keep `Dockerfile.runtime` only; update docs. | `grep -rn "Dockerfile" --exclude-dir=venv` shows one build file | `[x]` |
 | P2-08 | Manifest/requirements cleanup | `MANIFEST.in`, `requirement.txt` | Fix `tests`/`test` mismatch or delete; remove unused `fastapi`/`uvicorn`. | `python -m build` sdist contents inspected | `[x]` |
 | P2-09 | Correct privacy claims | `README.md:11,13,22,50-54`; `SECURITY.md:7-8`; `AGENTS.md:64-66`; `context.md` | Replace "never enters", "never logged", `mask_mode` API with verified statements + limitations. | Claims table in roadmap §2.4 re-checked; no claim without a test/run ID | `[x]` |
-| P2-10 | Remove dead TUI module | `secure_rag/header.py`; `tests/test_header.py` | Delete or move to `contrib/`. | `grep -rn "SecureRagHeader" secure_rag/` empty; tests updated | `[~]` |
-| P2-11 | Add quality/security CI | `.github/workflows/python-ci.yml` | `ruff`, `mypy`, `pip-audit`, secret scan, coverage upload. | Each job fails on a seeded violation | `[~]` |
+| P2-10 | Remove dead TUI module | `secure_rag/header.py`; `tests/test_header.py` | Delete or move to `contrib/`. | `grep -rn "SecureRagHeader" secure_rag/` empty; tests updated | `[x]` |
+| P2-11 | Add quality/security CI | `.github/workflows/python-ci.yml` | `ruff`, `mypy`, `pip-audit`, secret scan, coverage upload. | Each job fails on a seeded violation | `[~]` — `ruff` `E9/F` gate added; `mypy` reports 15 errors and is deferred; audit/secret-scan/coverage still open |
 | P2-12 | Track reproducibility inputs | `.gitignore`, `benchmarks/` | Track dataset, queries, split, ground truth, `SHA256SUMS` (or LFS). **Partial 2026-12-07 (`af6fd7c`):** the four inputs are tracked in place; `SHA256SUMS` and the `benchmarks/datasets/` layout are still pending. | `git ls-files benchmarks/datasets` non-empty; fresh clone passes pytest | `[~]` |
 
 **Phase 2 status note (2026-12-08).** Verified on `phase2/repo-hygiene-and-claims` (`7b2069e` onward):
@@ -156,7 +156,8 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 - P2-01, P2-02, P2-04, P2-06, P2-08, P2-09 are `[x]`: version `0.2.0a3` matches README and `secure_rag.__version__` (drift test added); canonical URLs point at `atharva-patill/secure-rag`; built wheel and sdist contain no `tests/` or `benchmarks/` while all runtime YAMLs remain; the Docker mount command is `test -f` with no fallback (local positive mount exit 0, empty mount exit 1); dependency ranges are bounded and `transformers` is declared; docs (including `context.md`) no longer make unconditional zero-leakage or phantom-flag claims.
 - P2-03 is `[~]`: floor and classifiers are 3.10–3.12, CI matrix matches, and a `tomli` backport with an import fallback was added for Python 3.10. A 3.10 interpreter was not available locally; 3.11/3.12 imports pass. The CI 3.10 leg closes this.
 - P2-05 is `[~]`: bounded ranges are declared and `pip check` passes, but there is no hash-lock install in a clean venv. Reproducibility is improved, not bit-for-bit pinned.
-- P2-07 (`Dockerfile` duplicate), P2-10 (dead `header.py`), and P2-11 (`ruff`/`mypy`/audit/secret-scan CI) are deferred to Phase 3 to keep this phase behaviour-preserving; current code would not pass the new gates without source changes.
+- P2-07 and P2-10 are now `[x]` (Phase 3 removed the duplicate `Dockerfile` and the dead `header.py` module).
+- P2-11 is partially closed: the conservative `ruff` `E9/F` gate runs in CI; `mypy` reports 15 errors and is recorded rather than gated; `pip-audit`, secret scanning, and coverage upload remain open.
 - P2-12 remains partial: fixture inputs are tracked, `SHA256SUMS` is still pending.
 - Phase 2 therefore stays `[~]`; it does not block Phase 3 because no runtime code changed.
 
@@ -168,17 +169,30 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 
 | ID | Task | Target files | Change | Verification | Status |
 |---|---|---|---|---|---|
-| P3-01 | `src/` layout | `pyproject.toml`, `src/secure_rag/` | Move package; `where = ["src"]`; update imports and Docker COPY. | `pip install .` in clean venv; `pytest tests/` passes against installed package | `[ ]` |
-| P3-02 | Split detectors | `secure_rag/detection.py` → `src/secure_rag/detectors/{regex,ner,domain,resolver,registry}.py` | Separate rules, NER, domain terms, overlap resolution. | `pytest tests/test_detection_layer.py tests/test_policy_engine.py -q` | `[ ]` |
-| P3-03 | Fail-closed NER | `src/secure_rag/detectors/ner.py` | Exceptions raise or return explicit `DetectionFailure`; never silent `[]`. | Test injects NER failure and asserts non-empty error signal; no `except Exception: return []` | `[ ]` |
-| P3-04 | Separate masking from detection | `src/secure_rag/masking/{redactor,placeholder}.py` | `RedactionResult` with spans + counts; placeholder strategy object. | Property test: offset-safe for overlapping/adjacent spans | `[ ]` |
-| P3-05 | Policy actions | `src/secure_rag/policies/` | Add `Action` enum (`MASK`/`KEEP`/`PSEUDONYM`/`GENERALIZE`) while keeping schema v1 valid. | `pytest tests/test_policies.py tests/test_policy_engine.py -q` | `[ ]` |
-| P3-06 | Config objects / no import-time env | `src/secure_rag/config.py`; `generator.py:11`; `embedding.py:5` | Resolve config once; remove module-level `os.getenv`. | `grep -rn "os.getenv" src/secure_rag` returns only `config.py` | `[ ]` |
-| P3-07 | Fix residual name leakage | `src/secure_rag/detectors/` + policy config | Add name-aware detection (gazetteer/lexicon fallback or a second NER profile) for the 5 known failures; document residual risk. | Probe on 120 records returns 0 residual **or** classified report; add 5 records as regression fixtures | `[ ]` |
-| P3-08 | Production/benchmark parity | `src/secure_rag/pipeline.py`; `benchmarks/_common.py` | Benchmark calls `index_document()`; delete `build_index` re-implementation. | `grep -n "def build_index" benchmarks/` empty; parity test compares chunk hashes | `[ ]` |
-| P3-09 | Golden-output regression | `tests/golden/` | Snapshot v0.2 masker output on 120 records + 605 queries; enumerate intentional diffs. | `pytest tests/test_golden_masking.py -q` | `[ ]` |
-| P3-10 | CLI surface | `src/secure_rag/cli.py` | Add `--policy`, `--k`, `--provider`, `--seed`, `--log-level`. | `secure-rag --help` lists all; CLI smoke test in CI | `[ ]` |
-| P3-11 | Architecture docs | `context.md`, new `docs/architecture.md` | Update to match code; delete stale `AGENTS.md` API section or generate it. | Docs claim table re-checked | `[ ]` |
+| P3-01 | `src/` layout | `pyproject.toml`, `src/secure_rag/` | Move package; `where = ["src"]`; update imports and Docker COPY. | `pip install .` in clean venv; `pytest tests/` passes against installed package | `[ ]` — deferred; flat package retained for Paper 1 |
+| P3-02 | Split detectors | `secure_rag/detection.py` → `secure_rag/detectors/{regex,ner,domain,resolver,registry}.py` | Separate rules, NER, domain terms, overlap resolution. | `pytest tests/test_detection_layer.py tests/test_detector_base.py -q` | `[x]` — `a024b78` |
+| P3-03 | Fail-closed NER | `secure_rag/detectors/ner.py` | Exceptions raise `DetectorInitializationError`/`DetectorRuntimeError`; `on_error="warn"` is explicit. | `pytest tests/test_ner_fail_closed.py -q`; no `except Exception: return []` | `[x]` — `c4e3e3d` |
+| P3-04 | Separate masking from detection | `secure_rag/masking/{result,redaction,pseudonymisation,registry,orchestrator}.py` | `MaskResult` with spans + counts; redaction and document-scoped pseudonymisation. | `pytest tests/test_masking_transforms.py -q`; adjacent/overlap/out-of-bounds cases | `[x]` — `3b74101` |
+| P3-05 | Policy actions | `secure_rag/policies/` | Add `Action` enum (`MASK`/`KEEP`) and `decide()`; pseudonymisation stays a transform. | `pytest tests/test_policy_actions.py tests/test_policy_engine.py -q` | `[x]` — `e2fceba` |
+| P3-06 | Config objects / no import-time env | `secure_rag/config.py`; `generator.py:11`; `embedding.py:5` | Resolve config once; remove module-level `os.getenv`. | `grep -rn "os.getenv" secure_rag` returns only `config.py` | `[~]` — deferred to Phase 4; `os.getenv` still read lazily in `generator.py`/`embedding.py` |
+| P3-07 | Fix residual name leakage | `secure_rag/detectors/` + policy config | Add name-aware detection (general contextual cues, not a hardcoded gazetteer) for the 5 known failures; document residual risk. | `pytest tests/test_residual_name_leakage.py tests/test_contextual_names.py -q`; full-corpus probe 0 residual | `[x]` — `3791026`; 0/120 present-PII records |
+| P3-08 | Production/benchmark parity | `secure_rag/pipeline.py`; `benchmarks/_common.py` | Benchmark calls `index_records()`; delete `build_index` re-implementation in the privacy path. | `pytest tests/test_benchmark_pipeline_parity.py -q`; chunks/map match | `[x]` — `c5d7960` |
+| P3-08b | Retrieve-runner parity | `benchmarks/retrieval/*.py` | Migrate the six retrieval runners from local builders to `index_records()`. | Runner chunk hashes match library | `[~]` — follow-up; `benchmarks/README.md` carries a staleness note |
+| P3-09 | Golden-output regression | `tests/golden/` | Snapshot pre/post masker output on 120 records; enumerate intentional diffs; queries are never masked. | `pytest tests/test_golden_masking.py -q` | `[x]` — `19d5dcf`; 88-record reviewed allowlist |
+| P3-10 | CLI surface | `secure_rag/cli.py` | Add `--mask-mode`, `--transform`, `--detector-profile`, `--policy`, `--k`, `--log-level`. | `pytest tests/test_cli.py -q`; `secure-rag --help` lists all | `[~]` — flags added; `--provider`/`--seed` deferred |
+| P3-11 | Architecture docs | `context.md`, new `docs/architecture.md` | Update to match code; sync `AGENTS.md`, README, benchmark docs, tracker. | Docs claim table re-checked; no five-record/phantom-flag claims remain | `[x]` — Task 9 |
+
+**Phase 3 status note (2026-12-08).** The decoupling, residual-name fix, parity
+path, golden regression, and docs are implemented and verified. Evidence:
+`tests/test_detection_layer.py`, `tests/test_ner_fail_closed.py`,
+`tests/test_policy_actions.py`, `tests/test_masking_transforms.py`,
+`tests/test_residual_name_leakage.py`,
+`tests/test_benchmark_pipeline_parity.py`, `tests/test_golden_masking.py`,
+`tests/test_phase3_ablation.py`, and `reports/phase3/ablations.json`.
+Task 10 recorded full suite **346 passed / 1 skipped**, non-slow **337 passed /
+10 deselected**, clean `ruff` `E9/F`, clean `pip check`, a `0.2.0a4` wheel/sdist
+with no `tests/` or `benchmarks/`, full-corpus residual PII **0/120**, and the
+privacy evaluation below. `mypy` still reports 15 errors and is not gated.
 
 **Phase 3 gate evidence to attach:** residual-PII probe, golden-diff review, parity test, `ruff`/`mypy` output.
 
@@ -208,6 +222,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | Run ID | Date | Git Commit | Dataset Version & Seed | Config (Raw / Post / Pre / Ablation) | Detector P / R / FPR | Doc & Retrieval Leakage | Recall@5 / MRR / nDCG@5 | Answer Faithfulness / PHI Leak | Artifact Path |
 |---|---|---|---|---|---|---|---|---|---|
 | `LEGACY-001` | 2026-12-07 | `902f06b` | MRN v2 / seed 42 | Raw, Post, Pre (pre-fix harness) | `n/a` — not measured | Doc: raw 77.5%, pre 0.0% (20-record split); retrieval leakage not re-run | k=10: R 0.0888, MRR 0.0325 (chance-level); nDCG not implemented | PHI not run (`HF_API_KEY` absent) | `reports/retrieval/dense/depth_report.md`; roadmap §4 — **traceability only, do not cite** |
+| `P1-P3-all-42-20261208-01` | 2026-12-08 | `784a064` + Task 10 | MRN v3 / seed 42 | Raw, post_retrieval, pre_embedding + medical ablations | P 80.3 / R 100.0 / FPR 6.6 (test split) | Doc: raw 100%, post 100%, pre 0%; retrieval leakage @5: 100% / 100% / 0%; full-corpus masking probe 0/120 residual | Test split @5: raw Hit 100 / nDCG 0.959; post 100 / 0.959; pre 99.0 / 0.968 (saturated; not the full 605-query benchmark) | PHI skipped (`HF_API_KEY=dummy-for-test`) | `reports/phase3/ablations.json`; `reports/phase3/privacy_eval_dummy.log`; `reports/phase3_core_decoupling.md` |
 | `P1-P4-...` | 2027-01-__ | `<sha>` | `<v3> / <seed>` | `<config>` | `__ / __ / __` | `__% / __%` | `__ / __ / __` | `__ / __` | `benchmarks/results/p1/<run_id>/` |
 
 **Ledger notes**
@@ -250,4 +265,9 @@ Record scope cuts, task-definition choices, and gate waivers here with date and 
 | 2026-12-08 | Review fix: added `tomli` backport for Python 3.10 and a `tomllib` fallback in `tests/test_packaging_metadata.py` | `tomllib` is stdlib only from 3.11 while CI declares a 3.10 leg; the unconditional import would break collection | P2-03 stays `[~]` until the CI 3.10 leg runs |
 | 2026-12-08 | Review fix: corrected `context.md` zero-leakage/API claims; fixed the test-split query count to 100; relabelled the `@3` nDCG gap; marked v3 as canonical retrieval ground truth | The review found a live overclaim and three accuracy errors in tracked docs | Docs now match Phase 1 artifacts and code; no metrics changed |
 | 2026-12-08 | Removed the base-branch filter from both workflows' `pull_request` triggers; added a guard test | Phase 2 PR #10 targets `phase1/eval-harness-repair`, so CI never ran and the 3.10 leg stayed unverified | Stacked phase PRs now get CI; P2-03 closes when the 3.10 leg is green |
+| 2026-12-08 | Phase 3 restores a typed `mask_mode` (`pre_embedding`/`post_retrieval`/`raw`) and `transform` (`redaction`/`pseudonymisation`); the benchmark delegates to `index_records()`/`rag_answer()` | Production and benchmark must share one masking path; the previous external re-implementation caused drift and untestable parity | Privacy path parity covered by `tests/test_benchmark_pipeline_parity.py`; six retrieval runners remain P3-08b |
+| 2026-12-08 | Accept the 88-record golden diff (5 leak fixes, field-label re-masking removed, name-category corrections) | Single-pass detection and the contextual detector intentionally change placeholder text; every non-ORG PII category is preserved and no present PII value leaks | `tests/test_golden_masking.py` pins the post snapshot; README documents all three classes |
+| 2026-12-08 | Policy actions stay `MASK`/`KEEP`; pseudonymisation is a transformation | A `PSEUDONYM` action would duplicate the transform choice and couple policy to rendering | `Action` enum is two-valued; transforms are independently ablatable |
+| 2026-12-08 | Add a conservative `ruff` `E9/F` CI gate; defer `mypy` with 15 recorded errors | E9/F is clean after removing unused imports; mypy failures are mostly missing stubs and legacy implicit `Optional` | P2-11 stays `[~]`; `ruff` catches syntax/undefined-name regressions |
+| 2026-12-08 | Defer P3-01 (`src/` layout), P3-06 (config object), and `--provider`/`--seed` CLI flags | They are packaging/config work, not needed for the Paper 1 decoupling and would expand the diff; flat package keeps Paper 1 paths stable | Tracked in the Phase 3 table; no claim that they are done |
 | | *(next)* | | |

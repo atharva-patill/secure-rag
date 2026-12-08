@@ -7,7 +7,6 @@ from benchmarks.retrieval.metrics import (
     precision_at_k,
     recall_at_k,
     mrr_at_k,
-    compute_per_query_metrics,
     compute_metrics,
 )
 

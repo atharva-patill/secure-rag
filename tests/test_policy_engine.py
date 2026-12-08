@@ -1,4 +1,3 @@
-import inspect
 from pathlib import Path
 
 import pytest
@@ -227,13 +226,6 @@ class TestMaskerIntegration:
         assert result == "[NAME_MASKED] was prescribed Amlodipine 5mg for Hypertension."
 
     @pytest.mark.slow
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "en_core_web_sm misses PERSON for 'Patient Nakul Rattan' after the "
-            "literal word 'Patient'; NER improvements are scheduled for the next phase"
-        ),
-    )
     def test_medical_regression_exact_spec_sentence(self):
         result = mask_text(
             "Patient Nakul Rattan was prescribed Amlodipine 5mg for Hypertension.",

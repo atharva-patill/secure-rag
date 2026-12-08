@@ -194,7 +194,6 @@ def test_build_index_masks_with_production_policy(monkeypatch):
     from benchmarks import _common
 
     monkeypatch.setattr(_common, "embed_chunks", lambda chunks: np.zeros((len(chunks), 2)))
-    monkeypatch.setattr(_common, "chunk_text", lambda text: [text])
 
     records = {"A": {"record_id": "A", "text": "Alice Kumar phone 9876543210", "pii": {}}}
     _, chunks, record_map = _common.build_index_with_record_map(records, use_masking=True)

@@ -42,6 +42,15 @@ def test_dev_dependencies_backport_tomllib_for_python_310():
     ), "Python 3.10 needs a tomli backport for the packaging tests"
 
 
+def test_ruff_gate_is_configured_and_run_in_ci():
+    pyproject = _pyproject()
+    assert pyproject["tool"]["ruff"]["lint"]["select"] == ["E9", "F"]
+    workflow = (ROOT / ".github" / "workflows" / "python-ci.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "python -m ruff check secure_rag tests benchmarks" in workflow
+
+
 def test_requires_python_matches_syntax_floor():
     project = _pyproject()["project"]
     spec = project["requires-python"]

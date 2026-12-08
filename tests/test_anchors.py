@@ -2,7 +2,6 @@ import hashlib
 import random
 from pathlib import Path
 
-import pytest
 
 from benchmarks.retrieval.anchors import (
     build_query_anchor,

@@ -1,0 +1,78 @@
+============================================================
+Secure RAG Privacy Evaluation - Benchmark Comparison
+============================================================
+
+Loaded 120 records
+Test set: 20 records
+
+----------------------------------------
+Building indices (production medical policy)...
+----------------------------------------
+
+[1/2] Building raw index (mask_mode='raw')...
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7940.11it/s]
+      Done in 7.12s
+
+[2/2] Building pre index (mask_mode='pre_embedding')...
+      Done in 1.08s
+
+----------------------------------------
+Running per-record document leakage evaluation...
+----------------------------------------
+
+----------------------------------------
+Running masking recall (production stack) and detector metrics...
+----------------------------------------
+
+----------------------------------------
+Running retrieval leakage (all queries) and utility metrics...
+----------------------------------------
+
+----------------------------------------
+LLM not available (HF_API_KEY not set)
+Skipping PHI-in-answer evaluation
+----------------------------------------
+
+============================================================
+RESULTS
+============================================================
+
+  Detector (character spans):
+    precision: 80.3%  recall: 100.0%  fpr: 6.6%
+    AADHAAR     : precision 100.0%  recall 100.0%  fpr 0.0%
+    ADDRESS     : precision 0.0%  recall 0.0%  fpr 0.6%
+    DOB         : precision 100.0%  recall 100.0%  fpr 0.0%
+    EMAIL       : precision 97.5%  recall 100.0%  fpr 0.2%
+    MRN         : precision 0.0%  recall 0.0%  fpr 0.0%
+    OTHER       : precision 0.0%  recall 0.0%  fpr 6.0%
+    PAN         : precision 100.0%  recall 100.0%  fpr 0.0%
+    PERSON      : precision 83.7%  recall 100.0%  fpr 0.7%
+    PHONE       : precision 100.0%  recall 100.0%  fpr 0.0%
+
+  Document Leakage (per record):
+    Baseline A  : 100.0%
+    Baseline B  : 100.0%
+    Secure RAG  : 0.0%
+
+  Retrieval Leakage (k=5, all queries):
+    Baseline A  : 100.0% (records with any leak: 100.0%)
+    Baseline B  : 100.0% (records with any leak: 100.0%)
+    Secure RAG  : 0.0% (records with any leak: 0.0%)
+
+  Masking Recall (present PII only):
+    name        : 100.0% (masked=20, present=20)
+    aadhaar     : 100.0% (masked=17, present=17)
+    pan         : 100.0% (masked=15, present=15)
+    phone       : 100.0% (masked=15, present=15)
+    email       : 100.0% (masked=20, present=20)
+    mrn         : 100.0% (masked=20, present=20)
+    dob         : 100.0% (masked=17, present=17)
+    OVERALL     : 100.0% (masked=124, present=124)
+
+  Retrieval Utility @5:
+    Baseline A  : Hit=100.0%  Prec=22.0%  Recall=100.0%  MRR=0.947  nDCG=0.959
+    Baseline B  : Hit=100.0%  Prec=22.0%  Recall=100.0%  MRR=0.947  nDCG=0.959
+    Secure RAG  : Hit=99.0%  Prec=21.8%  Recall=99.0%  MRR=0.963  nDCG=0.968
+
+
+Results saved to: /Users/atharvapatil/ledger/RAG/benchmarks/results.json

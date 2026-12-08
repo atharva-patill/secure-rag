@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import sys
@@ -20,6 +21,7 @@ from rich.spinner import Spinner
 from rich.markdown import Markdown
 from rich.text import Text
 
+from .policies import load_policy
 from .query_router import AGGREGATE_K, DEFAULT_SINGLE_K, classify_query
 from .rag_pipeline import build_rag, rag_answer
 
@@ -154,7 +156,38 @@ def chat(
         "--routed",
         help="Enable query-routed retrieval (single->2, multi->20) [research/experimental]",
     ),
+    mask_mode: str = typer.Option(
+        "pre_embedding",
+        "--mask-mode",
+        help="Privacy mode: pre_embedding (default), post_retrieval, or raw",
+    ),
+    transform: str = typer.Option(
+        "redaction",
+        "--transform",
+        help="Replacement strategy: redaction (default) or pseudonymisation",
+    ),
+    detector_profile: str = typer.Option(
+        "medical",
+        "--detector-profile",
+        help="Detector stack: medical (default), hybrid, regex, ner, or domain",
+    ),
+    policy: str = typer.Option(
+        None,
+        "--policy",
+        help="Policy name or YAML path (default: medical)",
+    ),
+    k: int = typer.Option(
+        None,
+        "--k",
+        help="Research-only retrieval depth override",
+    ),
+    log_level: str = typer.Option(
+        "WARNING",
+        "--log-level",
+        help="Python logging level (DEBUG, INFO, WARNING, ...)",
+    ),
 ):
+    logging.basicConfig(level=getattr(logging, str(log_level).upper(), logging.WARNING))
     try:
         # Disable tqdm / progress bars during model loading
         os.environ["TQDM_DISABLE"] = "1"
@@ -166,8 +199,18 @@ def chat(
 
         # 2. Startup sequence
         mode_label = "routed" if routed else "fixed K=2"
-        console.print(f"Initializing Secure RAG... [dim](retrieval mode: {mode_label})[/dim]")
-        vector_store, chunks = build_rag(file_path)
+        console.print(
+            f"Initializing Secure RAG... [dim](retrieval mode: {mode_label}, "
+            f"privacy: {mask_mode}/{transform})[/dim]"
+        )
+        selected_policy = load_policy(policy) if policy else None
+        vector_store, chunks = build_rag(
+            file_path,
+            policy=selected_policy,
+            detector_profile=detector_profile,
+            mask_mode=mask_mode,
+            transform=transform,
+        )
 
         # Elegant checkbox reveal
         time.sleep(0.15)
@@ -222,14 +265,33 @@ def chat(
             # Only the spinner should animate.
             # As soon as first streamed token arrives: remove spinner, stream response.
             response_text = ""
-            with Live(Spinner("dots", text="Thinking...", style="blue"), console=console, transient=True) as live:
+            with Live(Spinner("dots", text="Thinking...", style="blue"), console=console, transient=True):
                 if routed:
                     qtype = classify_query(query)
                     k_sel = AGGREGATE_K if qtype == "multi" else DEFAULT_SINGLE_K
                     console.print(f"[dim]Retrieval mode: routed  Query type: {qtype}  K: {k_sel}[/dim]")
-                    response_gen = rag_answer(query, vector_store, chunks, routed=True)
+                    response_gen = rag_answer(
+                        query,
+                        vector_store,
+                        chunks,
+                        routed=True,
+                        k=k,
+                        mask_mode=mask_mode,
+                        policy=selected_policy,
+                        detector_profile=detector_profile,
+                        transform=transform,
+                    )
                 else:
-                    response_gen = rag_answer(query, vector_store, chunks)
+                    response_gen = rag_answer(
+                        query,
+                        vector_store,
+                        chunks,
+                        k=k,
+                        mask_mode=mask_mode,
+                        policy=selected_policy,
+                        detector_profile=detector_profile,
+                        transform=transform,
+                    )
                 response_text = next(response_gen)
 
             # Stream response beautifully using Live Markdown

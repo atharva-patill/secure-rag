@@ -1,10 +1,11 @@
 # Secure RAG — Engineering Context
 
-> **Document status (Phase 2, 2026-12-08).** This is a historical engineering
+> **Document status (Phase 3, 2026-12-08).** This is a historical engineering
 > narrative, not the current API reference. Where it describes masking as
 > unconditional protection, read the scoped wording in `README.md`: protection
-> is document-side and pre-embedding, residual leakage is measured, and query
-> text is not masked. The signatures below were refreshed for the current API.
+> is document-side and pre-embedding by default, residual leakage is measured,
+> and query text is not masked. The signatures below reflect the Phase 3
+> `mask_mode`/transform API.
 
 ## Repository Philosophy
 
@@ -16,7 +17,10 @@ Secure RAG is a privacy-aware retrieval-augmented generation framework designed 
 
 The central research goal is to study the privacy-utility tradeoff introduced by masking sensitive entities before embedding documents. The core design principle is privacy by design: sensitive values should be removed before they enter embeddings and the vector store.
 
-**Architectural Principle:** Runtime frameworks should expose only canonical production behaviour. Experimental baselines belong to a separate evaluation harness and must never leak into the runtime API.
+**Architectural Principle:** The runtime exposes the canonical production
+pipeline as its default and a small set of explicit, typed modes for controlled
+comparison. Benchmark-specific loops, metrics, and datasets belong to a
+separate evaluation harness and must never leak into the runtime API.
 
 ---
 
@@ -27,12 +31,16 @@ The central research goal is to study the privacy-utility tradeoff introduced by
 The runtime is a Python package that implements the canonical Secure RAG pipeline. It is distributed via TestPyPI and Docker. The runtime has no knowledge of benchmark configurations or research baselines.
 
 **Public API:**
-- `build_rag(file_path, policy=None, detector_profile="medical")` — Build a masked vector index from a document
-- `rag_answer(query, vector_store, chunks, routed=False, k=None)` — Generate grounded answers using the index
+- `build_rag(file_path, policy=None, detector_profile="medical", *, mask_mode="pre_embedding", transform="redaction")` — Build an index for the selected privacy mode
+- `rag_answer(query, vector_store, chunks, routed=False, k=None, *, mask_mode="pre_embedding", policy=None, detector_profile="medical", transform="redaction")` — Generate grounded answers using the index
 
 **Key Modules:**
-- `rag_pipeline.py` — Core pipeline orchestration
-- `masker.py` — PII detection and masking
+- `rag_pipeline.py` — Public facade: `build_rag()` and `rag_answer()`
+- `pipeline.py` — `index_records()`, `IndexBuild`, and the `mask_mode` mapping
+- `detectors/` — Regex, domain, spaCy, contextual-name, resolver, and profiles
+- `masking/` — Redaction and document-scoped pseudonymisation transforms
+- `policies/` — `Action` decisions and policy loading
+- `masker.py` — Compatibility facade over `masking/`
 - `embedding.py` — SentenceTransformer embeddings
 - `vector_store.py` — FAISS indexing
 - `retriever.py` — Semantic retrieval
@@ -100,7 +108,7 @@ The runtime exposes exactly one retrieval pipeline. There are no optional branch
 1. Load document (`.txt` or `.pdf`)
 2. Clean transcript artifacts
 3. Split into records
-4. **Mask each record (mandatory)**
+4. **Mask each record (default `pre_embedding` mode)**
 5. Chunk each record independently
 6. Generate embeddings
 7. Index in FAISS
@@ -108,27 +116,44 @@ The runtime exposes exactly one retrieval pipeline. There are no optional branch
 9. Generate grounded answer
 10. Stream response
 
-### Mandatory Pre-Embedding Masking
+### Pre-Embedding Masking Is the Default
 
-Masking before embedding is the defining architectural choice. Records are always masked before chunking, embedding, and indexing. This reduces the presence of detected sensitive values in the vector store; it does not guarantee their absence (see the residual-leakage cases in `README.md`).
+Masking before embedding is the defining architectural choice.
+`mask_mode="pre_embedding"` masks records before chunking, embedding, and
+indexing. This reduces the presence of detected sensitive values in the vector
+store; it does not guarantee their absence.
 
-**Tradeoff:** Retrieval for entity-specific queries degrades because the query remains raw while indexed entities are masked. This is treated as a core research result, not an accidental regression.
+**Tradeoff:** Retrieval for entity-specific queries degrades because the query
+remains raw while indexed entities are masked. This is treated as a core
+research result, not an accidental regression.
 
-### No Runtime Modes
+### Explicit Mask Modes
 
-The runtime has no concept of "privacy modes." The benchmark framework compares three evaluation configurations, but these are research baselines implemented externally, not runtime features.
+Phase 3 restored a small, typed `mask_mode` surface so the benchmark and the
+runtime use the same code path:
+
+| Mode | Index build | Answer-time context |
+|---|---|---|
+| `pre_embedding` (default) | masked | unchanged |
+| `post_retrieval` | raw | each retrieved chunk masked |
+| `raw` | raw | unchanged |
+
+`raw` and `post_retrieval` share one raw index. Modes are runtime concepts;
+benchmark configuration, metrics, and datasets are not.
 
 ### Simplified Public API
 
-The public API is minimal:
-- `build_rag(file_path, policy=None, detector_profile="medical")` — File path required; masking is always applied
-- `rag_answer(query, vector_store, chunks, routed=False, k=None)` — No mode parameters; query is never masked
+- `build_rag(...)` — File path required; `pre_embedding` masks before chunking
+- `rag_answer(..., mask_mode=...)` — `post_retrieval` masks retrieved context;
+  the query is never masked
 
-This surface area prevents benchmark concepts from leaking into the runtime.
+The default call is still the canonical Secure RAG pipeline. The explicit modes
+exist for parity with the evaluation harness.
 
 ### Query Masking Is Intentionally Disabled
 
-Queries are never masked. The project explicitly evaluates what happens when privacy is enforced on stored content while the user query remains natural.
+Queries are never masked. The project explicitly evaluates what happens when
+privacy is enforced on stored content while the user query remains natural.
 
 ---
 
@@ -142,19 +167,19 @@ The benchmark is an independent evaluation harness that answers the research que
 
 No masking is applied during indexing, retrieval, or answer generation. This measures the baseline privacy leakage of standard RAG.
 
-**Implementation:** Composes runtime primitives directly: raw text → `chunk_text()` → `embed_chunks()` → `VectorStore` → retrieve → generate_answer
+**Implementation:** `build_index_with_record_map(records, mask_mode="raw")` → `benchmark_answer(..., mask_mode="raw")`; the library indexes raw text and generates without masking.
 
 ### Baseline B — Post-Retrieval Privacy Masking
 
 Documents are indexed without masking. Retrieved context is masked immediately before answer generation. This isolates the privacy benefit of masking at inference time only.
 
-**Implementation:** Composes runtime primitives: raw text → `chunk_text()` → `embed_chunks()` → `VectorStore` → retrieve → `mask_text()` → generate_answer
+**Implementation:** `build_index_with_record_map(records, mask_mode="post_retrieval")` builds the same raw index; `benchmark_answer(..., mask_mode="post_retrieval")` masks each retrieved chunk before generation.
 
 ### Secure RAG — Pre-Embedding Privacy Enforcement
 
 Sensitive entities are masked before chunking and embedding. The index is built from masked chunks; residual leakage is measured and reported. No answer-time masking is performed. This represents the canonical Secure RAG pipeline.
 
-**Implementation:** Uses canonical runtime: `build_rag(file_path, policy=None, detector_profile="medical")` → `rag_answer(query, vector_store, chunks, routed=False, k=None)`
+**Implementation:** `build_index_with_record_map(records, mask_mode="pre_embedding")` → `benchmark_answer(..., mask_mode="pre_embedding")`; the library masks before chunking and embedding.
 
 ### Runtime Boundary
 
@@ -166,8 +191,8 @@ Evaluation configurations are defined once in `EVALUATION_CONFIGS`. Each configu
 - Stable machine identifier (`id`)
 - Human-readable display name (`display_name`)
 - Methodology description (`description`)
-- Index/chunk source (`get_idx`)
-- Answer generation logic (`answer`)
+- Library privacy mode (`mask_mode`)
+- Index-side kind (`index_mode`, either `raw` or `pre_embedding`)
 
 Adding a new baseline requires one entry in the registry. No scattered loops or hardcoded mode strings.
 
@@ -216,21 +241,34 @@ This separation ensures that package and container failures are isolated and ind
 
 ## Architectural Decisions
 
-### Runtime No Longer Owns Benchmark Concepts
+### Explicit Runtime Modes Replace Ad-Hoc Modes (Phase 3)
 
-**Decision:** Removed `use_masking` and `mask_mode` parameters from the runtime API.
+**Decision:** Added a typed `mask_mode` (`pre_embedding` default,
+`post_retrieval`, `raw`) and a `transform` (`redaction`, `pseudonymisation`) to
+the runtime.
 
-**Reasoning:** Optional masking and mode selection are benchmark concerns, not runtime concerns. The runtime should expose only the canonical Secure RAG pipeline.
+**Reasoning:** The benchmark must exercise the same masking and pipeline code as
+production. Re-implementing index building in the harness caused drift and made
+parity untestable. Explicit modes keep the canonical default while removing the
+duplicate path.
 
-**Impact:** `build_rag(file_path)` now always masks. `rag_answer(query, vector_store, chunks)` never masks at answer time. Optional `policy`, `detector_profile`, `routed`, and `k` arguments control masking configuration and retrieval depth, not privacy modes.
+**Impact:** `build_rag(..., mask_mode="pre_embedding")` masks before chunking.
+`post_retrieval` and `raw` build one shared raw index;
+`rag_answer(..., mask_mode="post_retrieval")` masks retrieved chunks. The query
+is never masked.
 
-### Benchmark Consumes Runtime
+### Benchmark Delegates to Runtime
 
-**Decision:** Benchmark implements raw and post-retrieval baselines by composing runtime primitives directly, rather than calling the runtime with mode parameters.
+**Decision:** `benchmarks/_common.py` builds indices through
+`secure_rag.pipeline.index_records()` and answers through
+`rag_answer(..., mask_mode=...)`.
 
-**Reasoning:** This preserves the runtime as a black box while allowing the benchmark to construct alternative baselines for comparison.
+**Reasoning:** One implementation means one masking path, one detector stack,
+and a parity test that compares chunks directly.
 
-**Impact:** Baseline A and Baseline B use `chunk_text()`, `embed_chunks()`, `VectorStore`, and `generate_answer()` directly. Secure RAG uses the canonical `build_rag()` and `rag_answer()`.
+**Impact:** Baseline A uses `mask_mode="raw"`, Baseline B uses
+`mask_mode="post_retrieval"`, Secure RAG uses `mask_mode="pre_embedding"`. The
+six retrieval runners still build their own indices (P3-08b follow-up).
 
 ### Identity Separated From Presentation
 
@@ -296,9 +334,15 @@ All tests used default argument values during the runtime refactor. This validat
 
 ### Benchmark Built Its Own Index
 
-The benchmark composed runtime primitives directly rather than calling `build_rag()`. This meant the `use_masking` removal had zero impact on benchmark code initially. The only cross-boundary call was `rag_answer(mask_mode=...)`, which required Phase 3 attention.
+The benchmark composed runtime primitives directly rather than calling
+`build_rag()`. This meant the `use_masking` removal had zero impact on benchmark
+code initially, but it also duplicated chunking and masking logic. Phase 3
+migrated the privacy path to `index_records()` and added a parity test; the six
+retrieval runners remain on their own builders (P3-08b).
 
-**Lesson:** Understand the actual dependency graph before refactoring. Assumptions about coupling can be wrong. The benchmark was more decoupled than expected.
+**Lesson:** Understand the actual dependency graph before refactoring.
+Assumptions about coupling can be wrong. Duplicated builders are cheap to write
+and expensive to keep in sync.
 
 ### Docker Daemon Availability Is Not Guaranteed
 
@@ -378,15 +422,22 @@ GHCR rejects mixed-case repository names, but GitHub repository metadata preserv
 
 ### Do Not Add Benchmark Concepts to Runtime
 
-Future contributors must not add benchmark abstractions to the runtime. The runtime should remain a black box with a single canonical pipeline. All research configurations belong in `benchmarks/`.
+Future contributors must not add benchmark abstractions, metrics, or datasets
+to the runtime. The runtime exposes only the typed `mask_mode`/`transform`
+surface needed for production and parity; research configurations stay in
+`benchmarks/`.
 
 ### Preserve One-Way Dependency
 
 The dependency direction must remain: `benchmarks/` → `secure_rag/`. Never import from `benchmarks/` in runtime code. This preserves the runtime as a stable, independent package.
 
-### Keep Runtime Deterministic
+### Keep Runtime Modes Explicit and Typed
 
-The runtime should have no optional branches or configuration modes. All behaviour should be deterministic and explicit. If a new behaviour is needed, it should be implemented as a separate baseline in the benchmark, not a runtime mode.
+The runtime may expose the three mask modes and two transforms, but not
+arbitrary flags or benchmark-specific branches. Every mode has one documented
+data path, and invalid values raise. If a new research behaviour is needed,
+prefer a benchmark configuration; add a runtime mode only when production and
+the harness must share that exact path.
 
 ### Add New Baselines via Registry
 
@@ -428,47 +479,58 @@ Publishing artifacts (packages, containers) should be an explicit, intentional a
 
 ## Repository Evolution
 
-The repository evolved from a monolithic codebase with benchmark concepts leaking into the runtime to a clean separation of concerns across three distinct systems.
+The repository evolved from a monolithic codebase with benchmark concepts
+leaking into the runtime to a clean separation of concerns across three
+distinct systems. Phase 2 removed the ad-hoc flags; Phase 3 added back a
+minimal, typed mode surface so production and evaluation share one code path.
 
-**Initial State:**
-- Runtime exposed optional masking via `use_masking` parameter
-- Runtime exposed query modes via `mask_mode` parameter
-- Benchmark terminology (raw, post, pre) appeared in runtime code
+**Initial State (pre-Phase 2):**
+- Runtime exposed optional masking via `use_masking`
+- Runtime exposed ad-hoc query modes via `mask_mode`
+- Benchmark terminology appeared in runtime code
 - Benchmark called runtime with mode parameters
 - Documentation described runtime modes as features
 
-**Refactor Outcomes:**
+**Phase 2 outcomes:**
+- Removed `use_masking`; pre-embedding masking became mandatory by default
+- Removed the old `mask_mode`; answer-time masking was benchmark-only
+- Benchmark composed primitives directly and owned its configurations
+- Documentation corrected zero-leakage and phantom-flag claims
+
+**Phase 3 outcomes:**
 
 **Runtime:**
-- Removed `use_masking` — masking is now mandatory
-- Removed `mask_mode` — no answer-time masking in runtime
-- Simplified API to `build_rag(file_path, policy=None, detector_profile="medical")` and `rag_answer(query, vector_store, chunks, routed=False, k=None)`
-- No benchmark terminology remains in runtime code
-- Runtime is now a black box with single canonical pipeline
+- Added typed `mask_mode` (`pre_embedding`, `post_retrieval`, `raw`) and
+  `transform` (`redaction`, `pseudonymisation`)
+- Split `detectors/`, `masking/`, and `policies/` into separate layers
+- Made spaCy failures fail closed (`DetectorInitializationError`,
+  `DetectorRuntimeError`)
+- Added the contextual name detector; full-corpus masking probe reaches
+  0 residual present-PII records
+- Replaced two-stage masking with one detection pass and one transform pass
 
 **Benchmark:**
-- Removed runtime coupling — no longer calls `rag_answer(mask_mode=...)`
-- Implements raw and post baselines by composing primitives directly
-- Centralized configuration selection in `EVALUATION_CONFIGS` registry
-- Separated identity from presentation (stable IDs vs display names)
-- Uses approved research terminology (Baseline A, Baseline B, Secure RAG)
-- Results use stable identifiers: `baseline_a`, `baseline_b`, `secure_rag`
+- `_common.py` builds indices through `secure_rag.pipeline.index_records()`
+- `EVALUATION_CONFIGS` carries `mask_mode`/`index_mode` instead of lambdas
+- Privacy-path parity test compares library and benchmark chunks
+- Six retrieval runners still build their own indices (P3-08b follow-up)
 
 **Documentation:**
-- README updated to describe canonical pipeline
-- Removed "Privacy Modes" section
-- Updated Python API examples to use canonical signatures
-- Research evaluation section describes benchmark configurations
-- context.md updated to reflect mandatory masking and no runtime modes
+- README, `AGENTS.md`, `context.md`, tracker, and `benchmarks/README.md` synced
+- `docs/architecture.md` records the module map, modes, and failure modes
+- `reports/phase3_core_decoupling.md` records the verification evidence
 
 **Architecture:**
 - Clear separation: Runtime, Benchmark, Deployment
 - One-way dependency: Benchmark → Runtime
-- Runtime owns canonical pipeline
+- Runtime owns the canonical default and typed modes
 - Benchmark owns evaluation configurations
 - Deployment owns distribution infrastructure
 
-The repository now accurately reflects the approved architecture: a production runtime with mandatory pre-embedding masking, an independent research evaluation framework, and deployment infrastructure for distribution.
+The repository now reflects the approved architecture: a production runtime
+whose default is pre-embedding document-side masking, a small explicit mode
+surface for parity, an independent research evaluation framework, and
+deployment infrastructure for distribution.
 
 ---
 

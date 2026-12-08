@@ -1,4 +1,12 @@
 import abc
+from enum import Enum
+
+
+class Action(str, Enum):
+    """Policy decision for a detected entity."""
+
+    MASK = "mask"
+    KEEP = "keep"
 
 
 class MaskingPolicy(abc.ABC):
@@ -6,8 +14,12 @@ class MaskingPolicy(abc.ABC):
 
     The policy layer answers only "MASK or KEEP?" for entities that the
     detectors (regex rules / NER) have already found. How an entity is
-    masked (which placeholder) remains the masker's responsibility.
+    masked (redaction, pseudonymisation) remains the transformation
+    layer's responsibility.
     """
+
+    def decide(self, entity_label: str, entity_text: str) -> Action:
+        return Action.MASK if self.should_mask(entity_label, entity_text) else Action.KEEP
 
     @abc.abstractmethod
     def should_mask(self, entity_label: str, entity_text: str) -> bool:
