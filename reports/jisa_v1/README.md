@@ -30,6 +30,10 @@ PHI-in-answer is run when `HF_API_KEY` is configured. If the provider is
 unavailable, per-configuration failed counts and the completed traversal are
 recorded; no leakage rate is computed from failed answers. Without a live key,
 the JSON records zero traversed answer queries and the exact planned count.
+In this freeze, the provider returned no valid answers across 300 attempts, so
+the artifact reports the failed denominator and no answer-leakage rate. The
+reproduction helper now disables local Ollama generation and records a skip;
+future live answer runs should use a functioning remote provider.
 
 All measurements are corpus-specific. They support claims about
 pre-embedding, document-side protection and the measured privacy–utility

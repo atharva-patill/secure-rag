@@ -66,13 +66,23 @@ import subprocess
 root = Path("reports/jisa_v1")
 dataset = Path("data/sample_patient_data.txt")
 truth = Path("benchmarks/retrieval/ground_truth_v3.json")
-outputs = sorted(p for p in root.iterdir() if p.is_file() and p.name not in {"README.md", "seed_manifest.json", "SHA256SUMS"})
+outputs = sorted(p for p in root.rglob("*") if p.is_file() and p.name not in {"README.md", "seed_manifest.json", "SHA256SUMS"})
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 try:
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
 except Exception:
     commit = "unavailable"
+source_files = (
+    "benchmarks/jisa_eval.py", "benchmarks/threat_model_eval.py",
+    "benchmarks/privacy_eval.py", "benchmarks/phase3_ablation.py",
+    "secure_rag/pipeline.py", "benchmarks/_common.py",
+)
+input_files = (
+    "data/sample_patient_data.txt", "benchmarks/retrieval/ground_truth_v3.json",
+    "benchmarks/dataset.jsonl", "benchmarks/dataset_queries.json",
+    "benchmarks/train_test_split.json",
+)
 packages = {}
 for name in ("sentence-transformers", "transformers", "faiss-cpu", "spacy", "numpy"):
     try:
@@ -82,17 +92,20 @@ for name in ("sentence-transformers", "transformers", "faiss-cpu", "spacy", "num
 manifest = {
     "generated_at": datetime.now(timezone.utc).isoformat(),
     "source_commit": commit,
+    "source_files_sha256": {name: digest(Path(name)) for name in source_files},
     "python": platform.python_version(),
     "packages": packages,
     "dataset": {"path": str(dataset), "sha256": digest(dataset), "records": 120},
     "ground_truth": {"path": str(truth), "sha256": digest(truth), "queries": 605},
+    "input_sha256": {name: digest(Path(name)) for name in input_files if Path(name).exists()},
     "experiment_seeds": [42, 43, 44],
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-    "artifacts": {p.name: digest(p) for p in outputs},
+    "artifacts": {str(p.relative_to(root)): digest(p) for p in outputs},
 }
 (root / "seed_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-lines = [f"{digest(p)}  {p.name}" for p in outputs]
-lines.append(f"{digest(root / 'seed_manifest.json')}  seed_manifest.json")
+lines = [f"{digest(Path(name))}  {name}" for name in input_files if Path(name).exists()]
+lines.extend(f"{digest(p)}  {p.relative_to(root)}" for p in outputs)
+lines.append(f"{digest(root / 'seed_manifest.json')}  reports/jisa_v1/seed_manifest.json")
 (root / "SHA256SUMS").write_text("\n".join(lines) + "\n")
 print(f"Wrote JISA manifest and hashes for {len(outputs)} frozen artifacts")
 PY

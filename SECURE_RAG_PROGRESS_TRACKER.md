@@ -31,7 +31,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | Actual git remote | `https://github.com/AtharvaPatil2005/RAG.git` *(drift — see H-08)* |
 | Branch | `exp/jisa-threat-model-evaluation` (cut from updated `master` at `4051cf5`) |
 | HEAD at audit | `902f06b6f5ab40d28f5f01b66c6bcc01f986a8e4` (2026-09-26) |
-| Current HEAD | `4051cf5` (Phase 3 merge); Paper 1 changes are in the working tree pending commit |
+| Paper 1 implementation + artifact commit | `a0da66d` (`exp: freeze JISA threat model evaluation`) |
 | Active package version | `0.2.0a4` (`pyproject.toml:7`) — README and `secure_rag.__version__` match, guarded by `tests/test_packaging_metadata.py` |
 | Last audit date | **2026-12-09** (Paper 1 evaluation run) |
 | Audit report | Authored at `/Users/atharvapatil/.opencode/plan/SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` — **not yet in repo root** |
@@ -210,7 +210,7 @@ the JISA bundle and the updated run ledger below.
 | P4-03 | Attacker leakage | `benchmarks/threat_model_eval.py` | Persisted chunk/vector inspection, provider context exposure, nearest-neighbor targeted recovery. | 1,325 retrieval probes and per-mode surface counts recorded | `[x]` — probes measure retrieval, not vector inversion |
 | P4-04 | Utility and overhead | `benchmarks/jisa_eval.py` | Recall, precision, MRR, nDCG, index time/size, and vector-search latency. | Per-seed raw CSV and JSON emitted | `[x]` — query embedding time excluded and documented |
 | P4-05 | Failure taxonomy | `reports/jisa_v1/README.md` | Detector span P/R/FPR, residual record count, provider failure state, known measurement limits. | Run output records detector and answer-provider failure counts | `[x]` — answer provider yielded 0 valid of 300 attempts |
-| P4-06 | Reproducibility bundle | `scripts/reproduce_jisa.sh`; `reports/jisa_v1/` | Single-command runner, JSON/CSV, seed manifest, input hashes, artifact checksums. | Reproduction and wheel/sdist hygiene complete | `[x]` — DOI remains outside this repository task |
+| P4-06 | Reproducibility bundle | `scripts/reproduce_jisa.sh`; `reports/jisa_v1/` | Single-command runner, JSON/CSV, seed manifest, input hashes, artifact checksums. | Reproduction and wheel/sdist hygiene complete | `[~]` — frozen outputs and packaging hygiene verified; the final end-to-end invocation was stopped at the user's local-model instruction |
 | P4-07 | Manuscript + submission | `paper/` (new) | Draft, threat-model section from roadmap §6, limitations, JISA checklist. | Internal review; artifact link resolves; submission confirmation | `[ ]` |
 
 ---
@@ -224,7 +224,7 @@ the JISA bundle and the updated run ledger below.
 |---|---|---|---|---|---|---|---|---|---|
 | `LEGACY-001` | 2026-12-07 | `902f06b` | MRN v2 / seed 42 | Raw, Post, Pre (pre-fix harness) | `n/a` — not measured | Doc: raw 77.5%, pre 0.0% (20-record split); retrieval leakage not re-run | k=10: R 0.0888, MRR 0.0325 (chance-level); nDCG not implemented | PHI not run (`HF_API_KEY` absent) | `reports/retrieval/dense/depth_report.md`; roadmap §4 — **traceability only, do not cite** |
 | `P1-P3-all-42-20261208-01` | 2026-12-08 | `784a064` + Task 10 | MRN v3 / seed 42 | Raw, post_retrieval, pre_embedding + medical ablations | P 80.3 / R 100.0 / FPR 6.6 (test split) | Doc: raw 100%, post 100%, pre 0%; retrieval leakage @5: 100% / 100% / 0%; full-corpus masking probe 0/120 residual | Test split @5: raw Hit 100 / nDCG 0.959; post 100 / 0.959; pre 99.0 / 0.968 (saturated; not the full 605-query benchmark) | PHI skipped (`HF_API_KEY=dummy-for-test`) | `reports/phase3/ablations.json`; `reports/phase3/privacy_eval_dummy.log`; `reports/phase3_core_decoupling.md` |
-| `P1-JISA-v1-20261209` | 2026-12-09 | `4051cf5` base; implementation changes pending commit at run time | MRN v3 / seeds 42, 43, 44 | Raw, post, pre redaction/pseudonymisation; detector profiles; threat probes | Profiles in `reports/jisa_v1/detector_transform_ablations.json` | Storage: raw/post 120 records and 720 values; pre 0/120 and 0 values. Targeted recovery: raw 187/720; post/pre 0/720. | Raw/post at k=5 R/P/MRR/nDCG `0.837/0.176/0.577/0.642`; pre redaction `0.741/0.156/0.523/0.577`; pre pseudonym `0.726/0.153/0.508/0.562` | Answer provider: 0 valid / 300 attempts; no leakage rate reported | `reports/jisa_v1/` |
+| `P1-JISA-v1-20261209` | 2026-12-09 | `a0da66d` | MRN v3 / seeds 42, 43, 44 | Raw, post, pre redaction/pseudonymisation; detector profiles; threat probes | Profiles in `reports/jisa_v1/detector_transform_ablations.json` | Storage: raw/post 120 records and 720 values; pre 0/120 and 0 values. Targeted recovery: raw 187/720; post/pre 0/720. | Raw/post at k=5 R/P/MRR/nDCG `0.837/0.176/0.577/0.642`; pre redaction `0.741/0.156/0.523/0.577`; pre pseudonym `0.726/0.153/0.508/0.562` | Answer provider: 0 valid / 300 attempts; no leakage rate reported | `reports/jisa_v1/` |
 | `P1-P4-...` | 2027-01-__ | `<sha>` | `<v3> / <seed>` | `<config>` | `__ / __ / __` | `__% / __%` | `__ / __ / __` | `__ / __` | `benchmarks/results/p1/<run_id>/` |
 
 **Ledger notes**
@@ -234,7 +234,7 @@ the JISA bundle and the updated run ledger below.
 - `Recall@5 / MRR / nDCG@5` use the repaired task; nDCG requires graded labels or must be reported as `n/a` (do not fake binary nDCG).
 - `PHI Leak` is the answer-level rate; if the LLM is unavailable, write `skipped` and record why.
 
-**P1 follow-up note (2026-12-09).** The six retrieval entrypoints now share
+**P1 follow-up note (2026-12-09; commit `a0da66d`).** The six retrieval entrypoints now share
 `benchmarks._common.build_index_with_record_map()`, which calls
 `secure_rag.pipeline.index_records()`. The refreshed JISA bundle uses the full
 MRN corpus and records exact seed and input hashes. Three seeds shuffle only

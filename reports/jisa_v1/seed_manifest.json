@@ -1,30 +1,18 @@
 {
   "schema_version": "jisa-run-manifest-v1",
-  "generated_at": "2026-12-09T15:03:07.467313+00:00",
-  "source_commit_base": "4051cf555b4e790e356e11fca2799eb4aced0e4a",
-  "source_commit_note": "Outputs were produced from this base plus the listed working-tree source files; the final experiment branch commit is recorded separately.",
+  "generated_at": "2026-12-09T15:05:54.174738+00:00",
+  "source_commit": "a0da66d",
+  "source_commit_note": "Experiment runners and benchmark code match this committed tree. The 300-query answer attempt was run directly through benchmarks/privacy_eval.py before the local Ollama reproduction guard was added; its deterministic metrics and provider failures are preserved in the bundle.",
   "source_files_sha256": {
-    "README.md": "808f6e52d56951fb76cb081181834f03da9df2909dc5007f519a8158a821264e",
-    "SECURE_RAG_PROGRESS_TRACKER.md": "8112aa5792c39f5376b761ee1eb43687c3703c28cec1be119e3acc11f342ddde",
-    "benchmarks/README.md": "607c9b5c1ce638aac37073b8083adba30176bc75c0133f39d92bf3444f9dbd23",
-    "benchmarks/phase3_ablation.py": "e38efb66dae8bb59c42fcc454558c3db9fe4890f6aa104044a23e8c375f9ec78",
-    "benchmarks/privacy_eval.py": "dac3b238f1327aa041cbd26d1fbc579b084683b7363027ba13bb938f27f221b7",
     "benchmarks/jisa_eval.py": "335a06e7f933bf108af96aef774e1ec556f3904a4568e5f52dd4c8c749b1794a",
     "benchmarks/threat_model_eval.py": "92191bdac46e7c2e9a827cd4e0af4cff79baad4450162d53c2413bb70ad82c03",
-    "benchmarks/retrieval/runner.py": "17e5eeebeb5160af3d4821b30f3ab8b398992955f38bcc1081db7ac540c8c1c9",
-    "benchmarks/retrieval/adaptive_k/adaptive_k_runner.py": "6fe620f0cb7cc8713163e58b915917bd9a63343a1c637606d706c2563dd24a95",
-    "benchmarks/retrieval/adaptive_k/adaptive_k_generation.py": "aade8da424072d4fa0c7bbead2fc172b402e56f9b587d0c2ebb47b5ca0d88960",
-    "benchmarks/retrieval/generation/generation_budget_runner.py": "5a900b8d21e935fe451003ca1a52d6aabfd82f74bc0af8de3ad3bc768a8aca9b",
-    "benchmarks/retrieval/generation/generation_filter_runner.py": "bd1fae2aec75772b1f86bde3eb3fe1fa82b8ea9bcb4f2a068492c3ebeea7f9d5",
-    "benchmarks/retrieval/query_routed/query_routed_runner.py": "f7882cb48051aab7199d0e41aa81f7dfde85b0a811c934ccc292a6087fdc9abe",
-    "pyproject.toml": "d0085023d82b9864d3a9a54318780cdc570e9e694e45de3ec83d6323ecccc149",
-    "secure_rag/cli.py": "7fd9e0fb5e8365cede6edc69d077866483aad39ac2daf9c788ae71f3b08bc69e",
-    "secure_rag/detectors/ner.py": "eb619578e8a750e453aeb2f9f1aa8f63e0d2e30a31c62e5dde9f3f9f95609bb1",
-    "secure_rag/masking/registry.py": "bbcc06db092b6e92cf4de608eda712b0d0811ff28465cb9d1dacb02e31ef9a7c",
-    "secure_rag/policies/engine.py": "4d7e2d498535083dd222383918dba7c2cb4ba00409e478c821ffbd0c61370aec",
-    "tests/test_privacy_eval.py": "32e2516d461c5deaacde2557abc4b16265f463bd77cf3e188f3a590e09b0e098",
-    "scripts/reproduce_jisa.sh": "9770f6e8f41e85cdcbb367430266ef5ed0bf6085f6cd3dcf5d2b482d0f16046f",
-    "scripts/run_privacy_eval.py": "db01eaadd1bdf2ec39316505c0ff346ac0e519f4e095e72ea0a44414c54b40b1"
+    "benchmarks/phase3_ablation.py": "e38efb66dae8bb59c42fcc454558c3db9fe4890f6aa104044a23e8c375f9ec78",
+    "benchmarks/privacy_eval.py": "dac3b238f1327aa041cbd26d1fbc579b084683b7363027ba13bb938f27f221b7",
+    "benchmarks/_common.py": "cb128ef0089f6aa965b6b8fe2c268daab0295faa10ade44f45c76cd9bf681c94",
+    "secure_rag/pipeline.py": "48cdc1a4a248dbbf345425ebb39fcd5d7c9201dd76abc6ecde3b20f4cc2c2e6a",
+    "secure_rag/detection.py": "5f88dea67c92fa9a4ab0de3a707452db3350bb41c0a70f58a407757490a9f00d",
+    "secure_rag/masking/orchestrator.py": "73ca85f30fd564e3e2a7e16ee5dc24a3a456740509d4046e1ec1008edeb47f56",
+    "secure_rag/vector_store.py": "bc8f0b3f7437cafe96ff586bc1db7015d0282ad81e2e19c9a526a724bb1dc837"
   },
   "python": "3.14.7",
   "packages": {
@@ -34,7 +22,7 @@
     "spacy": "3.8.13",
     "numpy": "2.4.4"
   },
-  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2; repository uses the model alias, no immutable model revision is pinned.",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2; repository uses this alias and does not pin an immutable model revision.",
   "experiment_seeds": [
     42,
     43,
@@ -49,8 +37,17 @@
     "benchmarks/dataset_queries.json": "9b1e836a278288dec06b2feab9e8408c08a00e763fee9c8739c67315bb7494a6",
     "benchmarks/train_test_split.json": "c7624c5e1ce715799c2587df863a758864def612bdbabd0bb95835b9d5c2f085"
   },
-  "artifact_sha256": {
-    "README.md": "d01959b10ac7b92aae2648efa65247ad6259868e9d99c00babeb86491cff6309",
+  "answer_evaluation": {
+    "status": "completed_with_provider_failures",
+    "traversed": 300,
+    "valid": 0,
+    "failed": 300,
+    "valid_leakage_rate": null,
+    "test_records": 20,
+    "queries_per_configuration": 100
+  },
+  "artifacts_sha256": {
+    "README.md": "5be21c3b95b7d497cb9c23862d83c825817c5bd05b86e972332637dd54539cfd",
     "detector_transform_ablations.json": "c2bae8ab64137de9800397e50aed9bcf97af86aeb780193b4834dd7c1d6f8fa7",
     "detector_transform_ablations.md": "7b1d48d0643e008c5dd89e2f4781c4ea654360d6c2cfb870bc529e652f6a9ed5",
     "jisa_tables.md": "6846c3aaa2c51ac71f20b61844cc1eaea4296c54924bee6f0abbde6fae6b8036",
