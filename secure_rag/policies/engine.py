@@ -1,5 +1,5 @@
 import re
-from typing import Dict, Iterable, Mapping, Tuple
+from typing import Dict, Iterable, Mapping, Optional, Tuple
 
 from .base import MaskingPolicy
 
@@ -28,9 +28,9 @@ class ConfigurablePolicy(MaskingPolicy):
 
     def __init__(
         self,
-        entity_decisions: Mapping[str, str] = None,
-        preserved_terms: Iterable[str] = None,
-        preserved_categories: Iterable[str] = None,
+        entity_decisions: Optional[Mapping[str, str]] = None,
+        preserved_terms: Optional[Iterable[str]] = None,
+        preserved_categories: Optional[Iterable[str]] = None,
         name: str = "configurable",
     ):
         self.name = name

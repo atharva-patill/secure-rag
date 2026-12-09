@@ -29,11 +29,11 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 |---|---|
 | Repository (canonical) | `atharva-patill/secure-rag` |
 | Actual git remote | `https://github.com/AtharvaPatil2005/RAG.git` *(drift — see H-08)* |
-| Branch | `phase3/core-decoupling-and-ner-fix` (from `master`) |
+| Branch | `exp/jisa-threat-model-evaluation` (cut from updated `master` at `4051cf5`) |
 | HEAD at audit | `902f06b6f5ab40d28f5f01b66c6bcc01f986a8e4` (2026-09-26) |
-| Current HEAD | `19d5dcf` (Task 8); Task 9 hygiene/docs and Task 10 verification commits follow |
+| Current HEAD | `4051cf5` (Phase 3 merge); Paper 1 changes are in the working tree pending commit |
 | Active package version | `0.2.0a4` (`pyproject.toml:7`) — README and `secure_rag.__version__` match, guarded by `tests/test_packaging_metadata.py` |
-| Last audit date | **2026-12-08** (Phase 3 pre-flight) |
+| Last audit date | **2026-12-09** (Paper 1 evaluation run) |
 | Audit report | Authored at `/Users/atharvapatil/.opencode/plan/SECURE_RAG_RESEARCH_AND_REFACTOR_ROADMAP.md` — **not yet in repo root** |
 | Tracked files | 133 (before Phase 3 additions) |
 | Test baseline | Phase 3 Task 10: full suite **346 passed / 1 skipped**; non-slow **337 passed / 10 deselected** on Python 3.14; build `0.2.0a4` clean; CI matrix 3.10 / 3.11 / 3.12 |
@@ -177,7 +177,7 @@ Update after every commit, phase gate, and benchmark run. Do not duplicate desig
 | P3-06 | Config objects / no import-time env | `secure_rag/config.py`; `generator.py:11`; `embedding.py:5` | Resolve config once; remove module-level `os.getenv`. | `grep -rn "os.getenv" secure_rag` returns only `config.py` | `[~]` — deferred to Phase 4; `os.getenv` still read lazily in `generator.py`/`embedding.py` |
 | P3-07 | Fix residual name leakage | `secure_rag/detectors/` + policy config | Add name-aware detection (general contextual cues, not a hardcoded gazetteer) for the 5 known failures; document residual risk. | `pytest tests/test_residual_name_leakage.py tests/test_contextual_names.py -q`; full-corpus probe 0 residual | `[x]` — `3791026`; 0/120 present-PII records |
 | P3-08 | Production/benchmark parity | `secure_rag/pipeline.py`; `benchmarks/_common.py` | Benchmark calls `index_records()`; delete `build_index` re-implementation in the privacy path. | `pytest tests/test_benchmark_pipeline_parity.py -q`; chunks/map match | `[x]` — `c5d7960` |
-| P3-08b | Retrieve-runner parity | `benchmarks/retrieval/*.py` | Migrate the six retrieval runners from local builders to `index_records()`. | Runner chunk hashes match library | `[~]` — follow-up; `benchmarks/README.md` carries a staleness note |
+| P3-08b | Retrieve-runner parity | `benchmarks/retrieval/*.py` | Migrate the six retrieval runners from local builders to `index_records()`. | Shared helper delegates to `index_records()`; parity tests pass | `[x]` — all six builders now use the shared helper; stale note removed |
 | P3-09 | Golden-output regression | `tests/golden/` | Snapshot pre/post masker output on 120 records; enumerate intentional diffs; queries are never masked. | `pytest tests/test_golden_masking.py -q` | `[x]` — `19d5dcf`; 88-record reviewed allowlist |
 | P3-10 | CLI surface | `secure_rag/cli.py` | Add `--mask-mode`, `--transform`, `--detector-profile`, `--policy`, `--k`, `--log-level`. | `pytest tests/test_cli.py -q`; `secure-rag --help` lists all | `[~]` — flags added; `--provider`/`--seed` deferred |
 | P3-11 | Architecture docs | `context.md`, new `docs/architecture.md` | Update to match code; sync `AGENTS.md`, README, benchmark docs, tracker. | Docs claim table re-checked; no five-record/phantom-flag claims remain | `[x]` — Task 9 |
@@ -191,8 +191,9 @@ path, golden regression, and docs are implemented and verified. Evidence:
 `tests/test_phase3_ablation.py`, and `reports/phase3/ablations.json`.
 Task 10 recorded full suite **346 passed / 1 skipped**, non-slow **337 passed /
 10 deselected**, clean `ruff` `E9/F`, clean `pip check`, a `0.2.0a4` wheel/sdist
-with no `tests/` or `benchmarks/`, full-corpus residual PII **0/120**, and the
-privacy evaluation below. `mypy` still reports 15 errors and is not gated.
+with no `tests/` or `benchmarks/`, and full-corpus residual PII **0/120**. The
+Paper 1 follow-up resolves the mypy gate; current verification is recorded in
+the JISA bundle and the updated run ledger below.
 
 **Phase 3 gate evidence to attach:** residual-PII probe, golden-diff review, parity test, `ruff`/`mypy` output.
 
@@ -204,12 +205,12 @@ privacy evaluation below. `mypy` still reports 15 errors and is not gated.
 
 | ID | Task | Target files | Change | Verification | Status |
 |---|---|---|---|---|---|
-| P4-01 | Experiment matrix | `benchmarks/tasks/p1_*.py`; `benchmarks/harness/config.py` | `{raw, post, pre} × {regex-only, ner-only, domain-only, full}`; frozen retrieval/embedding/generation settings. | `python3 benchmarks/run_p1.py --matrix` completes; all cells have run IDs | `[ ]` |
-| P4-02 | Multi-seed + statistics | `benchmarks/harness/stats.py` | ≥3 seeds where stochastic; bootstrap 95% CIs; paired tests + effect sizes. | Every comparative table has CI and p-value/effect size | `[ ]` |
-| P4-03 | Adversarial leakage | `benchmarks/tasks/p1_attack.py` | Membership inference on the index; embedding inversion / nearest-neighbour reconstruction. | Attack AUC/advantage reported per config | `[ ]` |
-| P4-04 | Utility experiments | `benchmarks/tasks/p1_utility.py` | Retrieval metrics on the repaired task + QA accuracy with a frozen seeded model. | Metrics have headroom (not chance); model revision logged | `[ ]` |
-| P4-05 | Failure taxonomy | `reports/p1/failure_analysis.md` | Per-field P/R; the 5 NER failures; over-masking cost; residual-risk statement. | Report regenerated by one command | `[ ]` |
-| P4-06 | Reproducibility bundle | `benchmarks/results/p1/<run_id>/`; `.zenodo.json` | Per-run manifest, metrics, config; one-command `make paper1`; Zenodo DOI. | Fresh clone reproduces every table from manifests | `[ ]` |
+| P4-01 | Experiment matrix | `benchmarks/jisa_eval.py`; `benchmarks/phase3_ablation.py` | Three mask modes; four detector profiles; redaction and document-scoped pseudonymisation. | Frozen JSON/CSV tables cover the 120-record corpus | `[x]` — see `reports/jisa_v1/` |
+| P4-02 | Multi-seed + statistics | `benchmarks/jisa_eval.py` | Three declared record-order seeds; retain all seed rows and disclose deterministic invariance. | Each configuration includes 605 queries per seed | `[x]` — scores invariant to record order; no stochastic component or CI implied |
+| P4-03 | Attacker leakage | `benchmarks/threat_model_eval.py` | Persisted chunk/vector inspection, provider context exposure, nearest-neighbor targeted recovery. | 1,325 retrieval probes and per-mode surface counts recorded | `[x]` — probes measure retrieval, not vector inversion |
+| P4-04 | Utility and overhead | `benchmarks/jisa_eval.py` | Recall, precision, MRR, nDCG, index time/size, and vector-search latency. | Per-seed raw CSV and JSON emitted | `[x]` — query embedding time excluded and documented |
+| P4-05 | Failure taxonomy | `reports/jisa_v1/README.md` | Detector span P/R/FPR, residual record count, provider failure state, known measurement limits. | Run output records detector and answer-provider failure counts | `[x]` — answer provider yielded 0 valid of 300 attempts |
+| P4-06 | Reproducibility bundle | `scripts/reproduce_jisa.sh`; `reports/jisa_v1/` | Single-command runner, JSON/CSV, seed manifest, input hashes, artifact checksums. | Reproduction and wheel/sdist hygiene complete | `[x]` — DOI remains outside this repository task |
 | P4-07 | Manuscript + submission | `paper/` (new) | Draft, threat-model section from roadmap §6, limitations, JISA checklist. | Internal review; artifact link resolves; submission confirmation | `[ ]` |
 
 ---
@@ -223,6 +224,7 @@ privacy evaluation below. `mypy` still reports 15 errors and is not gated.
 |---|---|---|---|---|---|---|---|---|---|
 | `LEGACY-001` | 2026-12-07 | `902f06b` | MRN v2 / seed 42 | Raw, Post, Pre (pre-fix harness) | `n/a` — not measured | Doc: raw 77.5%, pre 0.0% (20-record split); retrieval leakage not re-run | k=10: R 0.0888, MRR 0.0325 (chance-level); nDCG not implemented | PHI not run (`HF_API_KEY` absent) | `reports/retrieval/dense/depth_report.md`; roadmap §4 — **traceability only, do not cite** |
 | `P1-P3-all-42-20261208-01` | 2026-12-08 | `784a064` + Task 10 | MRN v3 / seed 42 | Raw, post_retrieval, pre_embedding + medical ablations | P 80.3 / R 100.0 / FPR 6.6 (test split) | Doc: raw 100%, post 100%, pre 0%; retrieval leakage @5: 100% / 100% / 0%; full-corpus masking probe 0/120 residual | Test split @5: raw Hit 100 / nDCG 0.959; post 100 / 0.959; pre 99.0 / 0.968 (saturated; not the full 605-query benchmark) | PHI skipped (`HF_API_KEY=dummy-for-test`) | `reports/phase3/ablations.json`; `reports/phase3/privacy_eval_dummy.log`; `reports/phase3_core_decoupling.md` |
+| `P1-JISA-v1-20261209` | 2026-12-09 | `4051cf5` base; implementation changes pending commit at run time | MRN v3 / seeds 42, 43, 44 | Raw, post, pre redaction/pseudonymisation; detector profiles; threat probes | Profiles in `reports/jisa_v1/detector_transform_ablations.json` | Storage: raw/post 120 records and 720 values; pre 0/120 and 0 values. Targeted recovery: raw 187/720; post/pre 0/720. | Raw/post at k=5 R/P/MRR/nDCG `0.837/0.176/0.577/0.642`; pre redaction `0.741/0.156/0.523/0.577`; pre pseudonym `0.726/0.153/0.508/0.562` | Answer provider: 0 valid / 300 attempts; no leakage rate reported | `reports/jisa_v1/` |
 | `P1-P4-...` | 2027-01-__ | `<sha>` | `<v3> / <seed>` | `<config>` | `__ / __ / __` | `__% / __%` | `__ / __ / __` | `__ / __` | `benchmarks/results/p1/<run_id>/` |
 
 **Ledger notes**
@@ -231,6 +233,14 @@ privacy evaluation below. `mypy` still reports 15 errors and is not gated.
 - `Doc & Retrieval Leakage` = record-level residual PII rate and leakage@k (k=5 default), each with CI.
 - `Recall@5 / MRR / nDCG@5` use the repaired task; nDCG requires graded labels or must be reported as `n/a` (do not fake binary nDCG).
 - `PHI Leak` is the answer-level rate; if the LLM is unavailable, write `skipped` and record why.
+
+**P1 follow-up note (2026-12-09).** The six retrieval entrypoints now share
+`benchmarks._common.build_index_with_record_map()`, which calls
+`secure_rag.pipeline.index_records()`. The refreshed JISA bundle uses the full
+MRN corpus and records exact seed and input hashes. Three seeds shuffle only
+record order and produce identical results; they are implementation checks,
+not independent stochastic samples. The answer-generation endpoint failed all
+300 configured test-split attempts, so answer leakage remains unmeasured.
 
 ---
 

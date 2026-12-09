@@ -34,13 +34,8 @@ import numpy as np
 
 from benchmarks.retrieval.ground_truth import GROUND_TRUTH_PATH
 from benchmarks.retrieval.metrics import hit_rate_at_k, precision_at_k, recall_at_k, mrr_at_k
-from secure_rag.detection import load_detector_stack
 from secure_rag.embedding import embed_chunks
-from secure_rag.masker import mask_text
-from secure_rag.pdf_loader import chunk_text
-from secure_rag.policies import load_policy
 from secure_rag.query_router import AGGREGATE_K, DEFAULT_SINGLE_K, classify_query
-from secure_rag.vector_store import VectorStore
 
 RETRIEVAL_DIR = Path(__file__).parent
 PROJECT_DIR = Path(__file__).parent.parent.parent.parent
@@ -62,22 +57,9 @@ def _load_mrn_records_raw():
 
 
 def _build_masked_index(records):
-    policy = load_policy("medical")
-    detectors = load_detector_stack("medical")
-    texts_with_ids = []
-    for rid in sorted(records.keys()):
-        r = records[rid]
-        text = mask_text(r["text"], policy=policy, detectors=detectors)
-        texts_with_ids.append((rid, text))
-    chunks = []
-    chunk_record_map = []
-    for rid, text in texts_with_ids:
-        cs = chunk_text(text)
-        chunks.extend(cs)
-        chunk_record_map.extend([rid] * len(cs))
-    embeddings = embed_chunks(chunks)
-    vector_store = VectorStore(embeddings)
-    return vector_store, chunks, chunk_record_map
+    from benchmarks._common import build_index_with_record_map
+
+    return build_index_with_record_map(records, use_masking=True)
 
 
 def _retrieve_top_k(query, vector_store, k):

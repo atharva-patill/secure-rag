@@ -28,7 +28,6 @@ from typing import Dict, List
 import numpy as np
 
 from benchmarks.retrieval.ground_truth import AGGREGATE_QUERIES_V2
-from secure_rag.detection import load_detector_stack
 from secure_rag.generator import (
     LLM_PROVIDER,
     _build_hf_messages,
@@ -36,9 +35,6 @@ from secure_rag.generator import (
     generate_answer,
     get_last_ollama_metadata,
 )
-from secure_rag.masker import mask_text
-from secure_rag.pdf_loader import chunk_text
-from secure_rag.policies import load_policy
 from secure_rag.vector_store import VectorStore
 from secure_rag.embedding import embed_chunks
 
@@ -90,25 +86,9 @@ def _load_mrn_records_raw() -> Dict[str, dict]:
 
 
 def _build_masked_index(records: Dict[str, dict]):
-    """Build index using medical pre-embedding masking path (reuse production masking)."""
-    policy = load_policy("medical")
-    detectors = load_detector_stack("medical")
-    texts_with_ids = []
-    for rid in sorted(records.keys()):
-        r = records[rid]
-        text = mask_text(r["text"], policy=policy, detectors=detectors)
-        texts_with_ids.append((rid, text))
+    from benchmarks._common import build_index_with_record_map
 
-    chunks: List[str] = []
-    chunk_record_map: List[str] = []
-    for rid, text in texts_with_ids:
-        record_chunks = chunk_text(text)
-        chunks.extend(record_chunks)
-        chunk_record_map.extend([rid] * len(record_chunks))
-
-    embeddings = embed_chunks(chunks)
-    vector_store = VectorStore(embeddings)
-    return vector_store, chunks, chunk_record_map
+    return build_index_with_record_map(records, use_masking=True)
 
 
 def _retrieve_once(vector_store: VectorStore, chunk_record_map: List[str], query: str, k: int = 20):

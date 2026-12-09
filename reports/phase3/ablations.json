@@ -432,7 +432,101 @@
           }
         },
         "replacements": 608,
-        "elapsed_s": 0.031
+        "elapsed_s": 0.05,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 7582,
+            "fp_chars": 82,
+            "fn_chars": 1515,
+            "tn_chars": 34262,
+            "precision": 0.9893006263048016,
+            "recall": 0.8334615807409036,
+            "fpr": 0.0023876077335196833
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 43441,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 960,
+              "fn_chars": 0,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.022098938790543497
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1515,
+              "tn_chars": 41926,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
       },
       "pseudonymisation": {
         "records": 120,
@@ -849,7 +943,101 @@
           }
         },
         "replacements": 608,
-        "elapsed_s": 0.031
+        "elapsed_s": 0.041,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 7582,
+            "fp_chars": 82,
+            "fn_chars": 1515,
+            "tn_chars": 34262,
+            "precision": 0.9893006263048016,
+            "recall": 0.8334615807409036,
+            "fpr": 0.0023876077335196833
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 43441,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 960,
+              "fn_chars": 0,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.022098938790543497
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1515,
+              "tn_chars": 41926,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
       }
     },
     "ner": {
@@ -1625,7 +1813,101 @@
           }
         },
         "replacements": 555,
-        "elapsed_s": 1.828
+        "elapsed_s": 4.561,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 2759,
+            "fp_chars": 2981,
+            "fn_chars": 6338,
+            "tn_chars": 31363,
+            "precision": 0.48066202090592336,
+            "recall": 0.30328679784544355,
+            "fpr": 0.08679827626368507
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1246,
+              "tn_chars": 42195,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 161,
+              "fn_chars": 0,
+              "tn_chars": 43280,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0037061761929973987
+            },
+            "DOB": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 890,
+              "tn_chars": 42551,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 2586,
+              "tn_chars": 40855,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 3598,
+              "fn_chars": 0,
+              "tn_chars": 39843,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.08282498100872447
+            },
+            "PAN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1293,
+              "fp_chars": 688,
+              "fn_chars": 222,
+              "tn_chars": 41238,
+              "precision": 0.6527006562342251,
+              "recall": 0.8534653465346534,
+              "fpr": 0.016409865000238517
+            },
+            "PHONE": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            }
+          }
+        }
       },
       "pseudonymisation": {
         "records": 120,
@@ -2399,7 +2681,101 @@
           }
         },
         "replacements": 555,
-        "elapsed_s": 1.183
+        "elapsed_s": 2.289,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 2759,
+            "fp_chars": 2981,
+            "fn_chars": 6338,
+            "tn_chars": 31363,
+            "precision": 0.48066202090592336,
+            "recall": 0.30328679784544355,
+            "fpr": 0.08679827626368507
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1246,
+              "tn_chars": 42195,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 161,
+              "fn_chars": 0,
+              "tn_chars": 43280,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0037061761929973987
+            },
+            "DOB": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 890,
+              "tn_chars": 42551,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 2586,
+              "tn_chars": 40855,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 3598,
+              "fn_chars": 0,
+              "tn_chars": 39843,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.08282498100872447
+            },
+            "PAN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1293,
+              "fp_chars": 688,
+              "fn_chars": 222,
+              "tn_chars": 41238,
+              "precision": 0.6527006562342251,
+              "recall": 0.8534653465346534,
+              "fpr": 0.016409865000238517
+            },
+            "PHONE": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            }
+          }
+        }
       }
     },
     "hybrid": {
@@ -2457,7 +2833,101 @@
           }
         },
         "replacements": 1032,
-        "elapsed_s": 1.206
+        "elapsed_s": 5.232,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
       },
       "pseudonymisation": {
         "records": 120,
@@ -2513,7 +2983,101 @@
           }
         },
         "replacements": 1032,
-        "elapsed_s": 1.212
+        "elapsed_s": 1.781,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
       }
     },
     "medical": {
@@ -2571,7 +3135,101 @@
           }
         },
         "replacements": 1032,
-        "elapsed_s": 1.212
+        "elapsed_s": 1.593,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
       },
       "pseudonymisation": {
         "records": 120,
@@ -2627,7 +3285,101 @@
           }
         },
         "replacements": 1032,
-        "elapsed_s": 1.215
+        "elapsed_s": 1.553,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
       }
     }
   }

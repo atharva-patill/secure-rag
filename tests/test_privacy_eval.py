@@ -160,6 +160,28 @@ def test_phi_in_answer_explicit_bound_is_reported():
     assert results["baseline_a"]["_summary"]["total"] == 1
 
 
+def test_phi_in_answer_records_failure_threshold_and_continues_configs():
+    records = {"A": _record("A", "Alice Kumar", "9876543210")}
+    queries = {"A": [{"qid": "A_Q1", "question": "q1"}]}
+
+    def failed_answer(query, index, chunks, config_id):
+        raise RuntimeError("provider unavailable")
+
+    results, sample = run_phi_in_answer(
+        records,
+        ["A"],
+        queries,
+        lambda config_id: (object(), ["context"]),
+        [{"id": "baseline_a"}, {"id": "secure_rag"}],
+        failed_answer,
+    )
+    assert sample["num_queries_per_config"] == 1
+    assert results["baseline_a"]["_summary"]["status"] == "failed_failure_threshold"
+    assert results["secure_rag"]["_summary"]["status"] == "failed_failure_threshold"
+    assert results["baseline_a"]["_summary"]["failed"] == 1
+    assert results["secure_rag"]["_summary"]["failed"] == 1
+
+
 def test_detector_span_metrics_precision_recall_fpr():
     text = "Alice Kumar phone 9876543210"
     pii = {"name": "Alice Kumar", "phone": "9876543210"}

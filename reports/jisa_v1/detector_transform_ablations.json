@@ -1,0 +1,3386 @@
+{
+  "metadata": {
+    "dataset": "/Users/atharvapatil/ledger/RAG/benchmarks/dataset.jsonl",
+    "dataset_sha256": "be65bf8caa9c1616136503374b2057cb72ea0e2d7625c8b000e6abb714b7cf03",
+    "records": 120,
+    "policy": "medical",
+    "profiles": [
+      "regex",
+      "ner",
+      "hybrid",
+      "medical"
+    ],
+    "transforms": [
+      "redaction",
+      "pseudonymisation"
+    ]
+  },
+  "matrix": {
+    "regex": {
+      "redaction": {
+        "records": 120,
+        "residual_leaks": 120,
+        "residual_leak_records": {
+          "MED001": [
+            "name"
+          ],
+          "MED002": [
+            "name"
+          ],
+          "MED003": [
+            "name"
+          ],
+          "MED004": [
+            "name"
+          ],
+          "MED005": [
+            "name"
+          ],
+          "MED006": [
+            "name"
+          ],
+          "MED007": [
+            "name"
+          ],
+          "MED008": [
+            "name"
+          ],
+          "MED009": [
+            "name"
+          ],
+          "MED010": [
+            "name"
+          ],
+          "MED011": [
+            "name"
+          ],
+          "MED012": [
+            "name"
+          ],
+          "MED013": [
+            "name"
+          ],
+          "MED014": [
+            "name"
+          ],
+          "MED015": [
+            "name"
+          ],
+          "MED016": [
+            "name"
+          ],
+          "MED017": [
+            "name"
+          ],
+          "MED018": [
+            "name"
+          ],
+          "MED019": [
+            "name"
+          ],
+          "MED020": [
+            "name"
+          ],
+          "MED021": [
+            "name"
+          ],
+          "MED022": [
+            "name"
+          ],
+          "MED023": [
+            "name"
+          ],
+          "MED024": [
+            "name"
+          ],
+          "MED025": [
+            "name"
+          ],
+          "MED026": [
+            "name"
+          ],
+          "MED027": [
+            "name"
+          ],
+          "MED028": [
+            "name"
+          ],
+          "MED029": [
+            "name"
+          ],
+          "MED030": [
+            "name"
+          ],
+          "MED031": [
+            "name"
+          ],
+          "MED032": [
+            "name"
+          ],
+          "MED033": [
+            "name"
+          ],
+          "MED034": [
+            "name"
+          ],
+          "MED035": [
+            "name"
+          ],
+          "MED036": [
+            "name"
+          ],
+          "MED037": [
+            "name"
+          ],
+          "MED038": [
+            "name"
+          ],
+          "MED039": [
+            "name"
+          ],
+          "MED040": [
+            "name"
+          ],
+          "MED041": [
+            "name"
+          ],
+          "MED042": [
+            "name"
+          ],
+          "MED043": [
+            "name"
+          ],
+          "MED044": [
+            "name"
+          ],
+          "MED045": [
+            "name"
+          ],
+          "MED046": [
+            "name"
+          ],
+          "MED047": [
+            "name"
+          ],
+          "MED048": [
+            "name"
+          ],
+          "MED049": [
+            "name"
+          ],
+          "MED050": [
+            "name"
+          ],
+          "MED051": [
+            "name"
+          ],
+          "MED052": [
+            "name"
+          ],
+          "MED053": [
+            "name"
+          ],
+          "MED054": [
+            "name"
+          ],
+          "MED055": [
+            "name"
+          ],
+          "MED056": [
+            "name"
+          ],
+          "MED057": [
+            "name"
+          ],
+          "MED058": [
+            "name"
+          ],
+          "MED059": [
+            "name"
+          ],
+          "MED060": [
+            "name"
+          ],
+          "MED061": [
+            "name"
+          ],
+          "MED062": [
+            "name"
+          ],
+          "MED063": [
+            "name"
+          ],
+          "MED064": [
+            "name"
+          ],
+          "MED065": [
+            "name"
+          ],
+          "MED066": [
+            "name"
+          ],
+          "MED067": [
+            "name"
+          ],
+          "MED068": [
+            "name"
+          ],
+          "MED069": [
+            "name"
+          ],
+          "MED070": [
+            "name"
+          ],
+          "MED071": [
+            "name"
+          ],
+          "MED072": [
+            "name"
+          ],
+          "MED073": [
+            "name"
+          ],
+          "MED074": [
+            "name"
+          ],
+          "MED075": [
+            "name"
+          ],
+          "MED076": [
+            "name"
+          ],
+          "MED077": [
+            "name"
+          ],
+          "MED078": [
+            "name"
+          ],
+          "MED079": [
+            "name"
+          ],
+          "MED080": [
+            "name"
+          ],
+          "MED081": [
+            "name"
+          ],
+          "MED082": [
+            "name"
+          ],
+          "MED083": [
+            "name"
+          ],
+          "MED084": [
+            "name"
+          ],
+          "MED085": [
+            "name"
+          ],
+          "MED086": [
+            "name"
+          ],
+          "MED087": [
+            "name"
+          ],
+          "MED088": [
+            "name"
+          ],
+          "MED089": [
+            "name"
+          ],
+          "MED090": [
+            "name"
+          ],
+          "MED091": [
+            "name"
+          ],
+          "MED092": [
+            "name"
+          ],
+          "MED093": [
+            "name"
+          ],
+          "MED094": [
+            "name"
+          ],
+          "MED095": [
+            "name"
+          ],
+          "MED096": [
+            "name"
+          ],
+          "MED097": [
+            "name"
+          ],
+          "MED098": [
+            "name"
+          ],
+          "MED099": [
+            "name"
+          ],
+          "MED100": [
+            "name"
+          ],
+          "MED101": [
+            "name"
+          ],
+          "MED102": [
+            "name"
+          ],
+          "MED103": [
+            "name"
+          ],
+          "MED104": [
+            "name"
+          ],
+          "MED105": [
+            "name"
+          ],
+          "MED106": [
+            "name"
+          ],
+          "MED107": [
+            "name"
+          ],
+          "MED108": [
+            "name"
+          ],
+          "MED109": [
+            "name"
+          ],
+          "MED110": [
+            "name"
+          ],
+          "MED111": [
+            "name"
+          ],
+          "MED112": [
+            "name"
+          ],
+          "MED113": [
+            "name"
+          ],
+          "MED114": [
+            "name"
+          ],
+          "MED115": [
+            "name"
+          ],
+          "MED116": [
+            "name"
+          ],
+          "MED117": [
+            "name"
+          ],
+          "MED118": [
+            "name"
+          ],
+          "MED119": [
+            "name"
+          ],
+          "MED120": [
+            "name"
+          ]
+        },
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 840,
+            "recall": 0.875
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 0,
+              "recall": 0.0
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "pan": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "phone": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "email": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "dob": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 608,
+        "elapsed_s": 0.05,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 7582,
+            "fp_chars": 82,
+            "fn_chars": 1515,
+            "tn_chars": 34262,
+            "precision": 0.9893006263048016,
+            "recall": 0.8334615807409036,
+            "fpr": 0.0023876077335196833
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 43441,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 960,
+              "fn_chars": 0,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.022098938790543497
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1515,
+              "tn_chars": 41926,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      },
+      "pseudonymisation": {
+        "records": 120,
+        "residual_leaks": 120,
+        "residual_leak_records": {
+          "MED001": [
+            "name"
+          ],
+          "MED002": [
+            "name"
+          ],
+          "MED003": [
+            "name"
+          ],
+          "MED004": [
+            "name"
+          ],
+          "MED005": [
+            "name"
+          ],
+          "MED006": [
+            "name"
+          ],
+          "MED007": [
+            "name"
+          ],
+          "MED008": [
+            "name"
+          ],
+          "MED009": [
+            "name"
+          ],
+          "MED010": [
+            "name"
+          ],
+          "MED011": [
+            "name"
+          ],
+          "MED012": [
+            "name"
+          ],
+          "MED013": [
+            "name"
+          ],
+          "MED014": [
+            "name"
+          ],
+          "MED015": [
+            "name"
+          ],
+          "MED016": [
+            "name"
+          ],
+          "MED017": [
+            "name"
+          ],
+          "MED018": [
+            "name"
+          ],
+          "MED019": [
+            "name"
+          ],
+          "MED020": [
+            "name"
+          ],
+          "MED021": [
+            "name"
+          ],
+          "MED022": [
+            "name"
+          ],
+          "MED023": [
+            "name"
+          ],
+          "MED024": [
+            "name"
+          ],
+          "MED025": [
+            "name"
+          ],
+          "MED026": [
+            "name"
+          ],
+          "MED027": [
+            "name"
+          ],
+          "MED028": [
+            "name"
+          ],
+          "MED029": [
+            "name"
+          ],
+          "MED030": [
+            "name"
+          ],
+          "MED031": [
+            "name"
+          ],
+          "MED032": [
+            "name"
+          ],
+          "MED033": [
+            "name"
+          ],
+          "MED034": [
+            "name"
+          ],
+          "MED035": [
+            "name"
+          ],
+          "MED036": [
+            "name"
+          ],
+          "MED037": [
+            "name"
+          ],
+          "MED038": [
+            "name"
+          ],
+          "MED039": [
+            "name"
+          ],
+          "MED040": [
+            "name"
+          ],
+          "MED041": [
+            "name"
+          ],
+          "MED042": [
+            "name"
+          ],
+          "MED043": [
+            "name"
+          ],
+          "MED044": [
+            "name"
+          ],
+          "MED045": [
+            "name"
+          ],
+          "MED046": [
+            "name"
+          ],
+          "MED047": [
+            "name"
+          ],
+          "MED048": [
+            "name"
+          ],
+          "MED049": [
+            "name"
+          ],
+          "MED050": [
+            "name"
+          ],
+          "MED051": [
+            "name"
+          ],
+          "MED052": [
+            "name"
+          ],
+          "MED053": [
+            "name"
+          ],
+          "MED054": [
+            "name"
+          ],
+          "MED055": [
+            "name"
+          ],
+          "MED056": [
+            "name"
+          ],
+          "MED057": [
+            "name"
+          ],
+          "MED058": [
+            "name"
+          ],
+          "MED059": [
+            "name"
+          ],
+          "MED060": [
+            "name"
+          ],
+          "MED061": [
+            "name"
+          ],
+          "MED062": [
+            "name"
+          ],
+          "MED063": [
+            "name"
+          ],
+          "MED064": [
+            "name"
+          ],
+          "MED065": [
+            "name"
+          ],
+          "MED066": [
+            "name"
+          ],
+          "MED067": [
+            "name"
+          ],
+          "MED068": [
+            "name"
+          ],
+          "MED069": [
+            "name"
+          ],
+          "MED070": [
+            "name"
+          ],
+          "MED071": [
+            "name"
+          ],
+          "MED072": [
+            "name"
+          ],
+          "MED073": [
+            "name"
+          ],
+          "MED074": [
+            "name"
+          ],
+          "MED075": [
+            "name"
+          ],
+          "MED076": [
+            "name"
+          ],
+          "MED077": [
+            "name"
+          ],
+          "MED078": [
+            "name"
+          ],
+          "MED079": [
+            "name"
+          ],
+          "MED080": [
+            "name"
+          ],
+          "MED081": [
+            "name"
+          ],
+          "MED082": [
+            "name"
+          ],
+          "MED083": [
+            "name"
+          ],
+          "MED084": [
+            "name"
+          ],
+          "MED085": [
+            "name"
+          ],
+          "MED086": [
+            "name"
+          ],
+          "MED087": [
+            "name"
+          ],
+          "MED088": [
+            "name"
+          ],
+          "MED089": [
+            "name"
+          ],
+          "MED090": [
+            "name"
+          ],
+          "MED091": [
+            "name"
+          ],
+          "MED092": [
+            "name"
+          ],
+          "MED093": [
+            "name"
+          ],
+          "MED094": [
+            "name"
+          ],
+          "MED095": [
+            "name"
+          ],
+          "MED096": [
+            "name"
+          ],
+          "MED097": [
+            "name"
+          ],
+          "MED098": [
+            "name"
+          ],
+          "MED099": [
+            "name"
+          ],
+          "MED100": [
+            "name"
+          ],
+          "MED101": [
+            "name"
+          ],
+          "MED102": [
+            "name"
+          ],
+          "MED103": [
+            "name"
+          ],
+          "MED104": [
+            "name"
+          ],
+          "MED105": [
+            "name"
+          ],
+          "MED106": [
+            "name"
+          ],
+          "MED107": [
+            "name"
+          ],
+          "MED108": [
+            "name"
+          ],
+          "MED109": [
+            "name"
+          ],
+          "MED110": [
+            "name"
+          ],
+          "MED111": [
+            "name"
+          ],
+          "MED112": [
+            "name"
+          ],
+          "MED113": [
+            "name"
+          ],
+          "MED114": [
+            "name"
+          ],
+          "MED115": [
+            "name"
+          ],
+          "MED116": [
+            "name"
+          ],
+          "MED117": [
+            "name"
+          ],
+          "MED118": [
+            "name"
+          ],
+          "MED119": [
+            "name"
+          ],
+          "MED120": [
+            "name"
+          ]
+        },
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 840,
+            "recall": 0.875
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 0,
+              "recall": 0.0
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "pan": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "phone": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "email": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "dob": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 608,
+        "elapsed_s": 0.041,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 7582,
+            "fp_chars": 82,
+            "fn_chars": 1515,
+            "tn_chars": 34262,
+            "precision": 0.9893006263048016,
+            "recall": 0.8334615807409036,
+            "fpr": 0.0023876077335196833
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 43441,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 960,
+              "fn_chars": 0,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.022098938790543497
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1515,
+              "tn_chars": 41926,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "ner": {
+      "redaction": {
+        "records": 120,
+        "residual_leaks": 120,
+        "residual_leak_records": {
+          "MED001": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED002": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED003": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED004": [
+            "aadhaar",
+            "phone",
+            "mrn"
+          ],
+          "MED005": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED006": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED007": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED008": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED009": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED010": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED011": [
+            "email",
+            "mrn"
+          ],
+          "MED012": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED013": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED014": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED015": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED016": [
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED017": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED018": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED019": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED020": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED021": [
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED022": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED023": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED024": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED025": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED026": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED027": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED028": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED029": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED030": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED031": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED032": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED033": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED034": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED035": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED036": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED037": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED038": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED039": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED040": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED041": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED042": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED043": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED044": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED045": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED046": [
+            "name",
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED047": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED048": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED049": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED050": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED051": [
+            "phone",
+            "email"
+          ],
+          "MED052": [
+            "name",
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED053": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED054": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED055": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED056": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED057": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED058": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED059": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED060": [
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED061": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED062": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED063": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED064": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED065": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED066": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED067": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED068": [
+            "phone",
+            "email"
+          ],
+          "MED069": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED070": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED071": [
+            "aadhaar",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED072": [
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED073": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED074": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED075": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED076": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED077": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED078": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED079": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED080": [
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED081": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED082": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED083": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED084": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED085": [
+            "pan",
+            "phone"
+          ],
+          "MED086": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED087": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED088": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED089": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED090": [
+            "aadhaar",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED091": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED092": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED093": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED094": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED095": [
+            "aadhaar",
+            "email",
+            "mrn"
+          ],
+          "MED096": [
+            "name",
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED097": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED098": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED099": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED100": [
+            "email",
+            "dob"
+          ],
+          "MED101": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED102": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED103": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED104": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED105": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED106": [
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED107": [
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED108": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED109": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED110": [
+            "name",
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED111": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED112": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED113": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED114": [
+            "aadhaar",
+            "email",
+            "mrn"
+          ],
+          "MED115": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED116": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED117": [
+            "phone",
+            "email"
+          ],
+          "MED118": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED119": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED120": [
+            "name",
+            "phone",
+            "email",
+            "mrn"
+          ]
+        },
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 483,
+            "recall": 0.503125
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 115,
+              "recall": 0.9583333333333334
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 61,
+              "recall": 0.5083333333333333
+            },
+            "pan": {
+              "present": 120,
+              "masked": 73,
+              "recall": 0.6083333333333333
+            },
+            "phone": {
+              "present": 120,
+              "masked": 25,
+              "recall": 0.20833333333333334
+            },
+            "email": {
+              "present": 120,
+              "masked": 2,
+              "recall": 0.016666666666666666
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 34,
+              "recall": 0.2833333333333333
+            },
+            "dob": {
+              "present": 120,
+              "masked": 53,
+              "recall": 0.44166666666666665
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 555,
+        "elapsed_s": 4.561,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 2759,
+            "fp_chars": 2981,
+            "fn_chars": 6338,
+            "tn_chars": 31363,
+            "precision": 0.48066202090592336,
+            "recall": 0.30328679784544355,
+            "fpr": 0.08679827626368507
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1246,
+              "tn_chars": 42195,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 161,
+              "fn_chars": 0,
+              "tn_chars": 43280,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0037061761929973987
+            },
+            "DOB": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 890,
+              "tn_chars": 42551,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 2586,
+              "tn_chars": 40855,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 3598,
+              "fn_chars": 0,
+              "tn_chars": 39843,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.08282498100872447
+            },
+            "PAN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1293,
+              "fp_chars": 688,
+              "fn_chars": 222,
+              "tn_chars": 41238,
+              "precision": 0.6527006562342251,
+              "recall": 0.8534653465346534,
+              "fpr": 0.016409865000238517
+            },
+            "PHONE": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      },
+      "pseudonymisation": {
+        "records": 120,
+        "residual_leaks": 120,
+        "residual_leak_records": {
+          "MED001": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED002": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED003": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED004": [
+            "aadhaar",
+            "phone",
+            "mrn"
+          ],
+          "MED005": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED006": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED007": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED008": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED009": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED010": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED011": [
+            "email",
+            "mrn"
+          ],
+          "MED012": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED013": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED014": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED015": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED016": [
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED017": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED018": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED019": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED020": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED021": [
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED022": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED023": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED024": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED025": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED026": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED027": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED028": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED029": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED030": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED031": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED032": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED033": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED034": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED035": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED036": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED037": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED038": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED039": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED040": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED041": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED042": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED043": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED044": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED045": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED046": [
+            "name",
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED047": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED048": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED049": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED050": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED051": [
+            "phone",
+            "email"
+          ],
+          "MED052": [
+            "name",
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED053": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED054": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED055": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED056": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED057": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED058": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED059": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED060": [
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED061": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED062": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED063": [
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED064": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED065": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED066": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED067": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED068": [
+            "phone",
+            "email"
+          ],
+          "MED069": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED070": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED071": [
+            "aadhaar",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED072": [
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED073": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED074": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED075": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED076": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED077": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED078": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED079": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED080": [
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED081": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED082": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED083": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED084": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED085": [
+            "pan",
+            "phone"
+          ],
+          "MED086": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED087": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED088": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED089": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED090": [
+            "aadhaar",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED091": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED092": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED093": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED094": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED095": [
+            "aadhaar",
+            "email",
+            "mrn"
+          ],
+          "MED096": [
+            "name",
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED097": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED098": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED099": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED100": [
+            "email",
+            "dob"
+          ],
+          "MED101": [
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED102": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED103": [
+            "aadhaar",
+            "email",
+            "dob"
+          ],
+          "MED104": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED105": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email"
+          ],
+          "MED106": [
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED107": [
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED108": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED109": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED110": [
+            "name",
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED111": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED112": [
+            "phone",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED113": [
+            "pan",
+            "phone",
+            "email",
+            "dob"
+          ],
+          "MED114": [
+            "aadhaar",
+            "email",
+            "mrn"
+          ],
+          "MED115": [
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED116": [
+            "aadhaar",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED117": [
+            "phone",
+            "email"
+          ],
+          "MED118": [
+            "aadhaar",
+            "email",
+            "mrn",
+            "dob"
+          ],
+          "MED119": [
+            "aadhaar",
+            "pan",
+            "phone",
+            "email",
+            "mrn"
+          ],
+          "MED120": [
+            "name",
+            "phone",
+            "email",
+            "mrn"
+          ]
+        },
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 483,
+            "recall": 0.503125
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 115,
+              "recall": 0.9583333333333334
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 61,
+              "recall": 0.5083333333333333
+            },
+            "pan": {
+              "present": 120,
+              "masked": 73,
+              "recall": 0.6083333333333333
+            },
+            "phone": {
+              "present": 120,
+              "masked": 25,
+              "recall": 0.20833333333333334
+            },
+            "email": {
+              "present": 120,
+              "masked": 2,
+              "recall": 0.016666666666666666
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 34,
+              "recall": 0.2833333333333333
+            },
+            "dob": {
+              "present": 120,
+              "masked": 53,
+              "recall": 0.44166666666666665
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 555,
+        "elapsed_s": 2.289,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 2759,
+            "fp_chars": 2981,
+            "fn_chars": 6338,
+            "tn_chars": 31363,
+            "precision": 0.48066202090592336,
+            "recall": 0.30328679784544355,
+            "fpr": 0.08679827626368507
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 1246,
+              "tn_chars": 42195,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 161,
+              "fn_chars": 0,
+              "tn_chars": 43280,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0037061761929973987
+            },
+            "DOB": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 890,
+              "tn_chars": 42551,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 2586,
+              "tn_chars": 40855,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 3598,
+              "fn_chars": 0,
+              "tn_chars": 39843,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.08282498100872447
+            },
+            "PAN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1293,
+              "fp_chars": 688,
+              "fn_chars": 222,
+              "tn_chars": 41238,
+              "precision": 0.6527006562342251,
+              "recall": 0.8534653465346534,
+              "fpr": 0.016409865000238517
+            },
+            "PHONE": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 950,
+              "tn_chars": 42491,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "redaction": {
+        "records": 120,
+        "residual_leaks": 0,
+        "residual_leak_records": {},
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 960,
+            "recall": 1.0
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "pan": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "phone": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "email": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "dob": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 1032,
+        "elapsed_s": 5.232,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      },
+      "pseudonymisation": {
+        "records": 120,
+        "residual_leaks": 0,
+        "residual_leak_records": {},
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 960,
+            "recall": 1.0
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "pan": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "phone": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "email": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "dob": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 1032,
+        "elapsed_s": 1.781,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "medical": {
+      "redaction": {
+        "records": 120,
+        "residual_leaks": 0,
+        "residual_leak_records": {},
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 960,
+            "recall": 1.0
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "pan": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "phone": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "email": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "dob": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 1032,
+        "elapsed_s": 1.593,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      },
+      "pseudonymisation": {
+        "records": 120,
+        "residual_leaks": 0,
+        "residual_leak_records": {},
+        "masking_recall": {
+          "overall": {
+            "present": 960,
+            "masked": 960,
+            "recall": 1.0
+          },
+          "per_field": {
+            "name": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "aadhaar": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "pan": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "phone": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "email": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "mrn": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "dob": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            },
+            "address": {
+              "present": 120,
+              "masked": 120,
+              "recall": 1.0
+            }
+          }
+        },
+        "replacements": 1032,
+        "elapsed_s": 1.553,
+        "detector_metrics": {
+          "overall": {
+            "tp_chars": 9097,
+            "fp_chars": 2486,
+            "fn_chars": 0,
+            "tn_chars": 31858,
+            "precision": 0.785375118708452,
+            "recall": 1.0,
+            "fpr": 0.07238527836012112
+          },
+          "by_label": {
+            "AADHAAR": {
+              "tp_chars": 1246,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42195,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "ADDRESS": {
+              "tp_chars": 0,
+              "fp_chars": 132,
+              "fn_chars": 0,
+              "tn_chars": 43309,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0030386040836997306
+            },
+            "DOB": {
+              "tp_chars": 890,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42551,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "EMAIL": {
+              "tp_chars": 2586,
+              "fp_chars": 82,
+              "fn_chars": 0,
+              "tn_chars": 40773,
+              "precision": 0.9692653673163418,
+              "recall": 1.0,
+              "fpr": 0.00200709827438502
+            },
+            "MRN": {
+              "tp_chars": 0,
+              "fp_chars": 0,
+              "fn_chars": 960,
+              "tn_chars": 42481,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.0
+            },
+            "OTHER": {
+              "tp_chars": 0,
+              "fp_chars": 2839,
+              "fn_chars": 0,
+              "tn_chars": 40602,
+              "precision": 0.0,
+              "recall": 0.0,
+              "fpr": 0.06535300752745103
+            },
+            "PAN": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            },
+            "PERSON": {
+              "tp_chars": 1515,
+              "fp_chars": 393,
+              "fn_chars": 0,
+              "tn_chars": 41533,
+              "precision": 0.7940251572327044,
+              "recall": 1.0,
+              "fpr": 0.009373658350426943
+            },
+            "PHONE": {
+              "tp_chars": 950,
+              "fp_chars": 0,
+              "fn_chars": 0,
+              "tn_chars": 42491,
+              "precision": 1.0,
+              "recall": 1.0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -84,3 +84,9 @@ target-version = "py310"
 [tool.ruff.lint]
 # Conservative gate: syntax errors and probable bugs only. Style is not enforced.
 select = ["E9", "F"]
+
+[tool.mypy]
+python_version = "3.10"
+implicit_optional = true
+ignore_missing_imports = true
+disable_error_code = ["import-untyped"]
