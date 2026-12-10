@@ -76,13 +76,13 @@ class SpaCyDetector(EntityDetector):
             )
 
     def _model_name(self) -> str:
-        return self.model or os.getenv("SPACY_MODEL", "en_core_web_sm")
+        return self.model or os.getenv("SPACY_MODEL") or "en_core_web_sm"
 
 
 def _get_nlp(model: Optional[str] = None):
     global _nlp
     if _nlp is None:
-        model_name = model or os.getenv("SPACY_MODEL", "en_core_web_sm")
+        model_name = model or os.getenv("SPACY_MODEL") or "en_core_web_sm"
         try:
             import spacy
 

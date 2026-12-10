@@ -1,0 +1,66 @@
+{
+  "schema_version": "jisa-run-manifest-v1",
+  "generated_at": "2026-12-09T15:05:54.174738+00:00",
+  "source_commit": "a0da66d",
+  "source_commit_note": "Experiment runners and benchmark code match this committed tree. The 300-query answer attempt was run directly through benchmarks/privacy_eval.py before the local Ollama reproduction guard was added; its deterministic metrics and provider failures are preserved in the bundle.",
+  "source_files_sha256": {
+    "benchmarks/jisa_eval.py": "335a06e7f933bf108af96aef774e1ec556f3904a4568e5f52dd4c8c749b1794a",
+    "benchmarks/threat_model_eval.py": "92191bdac46e7c2e9a827cd4e0af4cff79baad4450162d53c2413bb70ad82c03",
+    "benchmarks/phase3_ablation.py": "e38efb66dae8bb59c42fcc454558c3db9fe4890f6aa104044a23e8c375f9ec78",
+    "benchmarks/privacy_eval.py": "dac3b238f1327aa041cbd26d1fbc579b084683b7363027ba13bb938f27f221b7",
+    "benchmarks/_common.py": "cb128ef0089f6aa965b6b8fe2c268daab0295faa10ade44f45c76cd9bf681c94",
+    "secure_rag/pipeline.py": "48cdc1a4a248dbbf345425ebb39fcd5d7c9201dd76abc6ecde3b20f4cc2c2e6a",
+    "secure_rag/detection.py": "5f88dea67c92fa9a4ab0de3a707452db3350bb41c0a70f58a407757490a9f00d",
+    "secure_rag/masking/orchestrator.py": "73ca85f30fd564e3e2a7e16ee5dc24a3a456740509d4046e1ec1008edeb47f56",
+    "secure_rag/vector_store.py": "bc8f0b3f7437cafe96ff586bc1db7015d0282ad81e2e19c9a526a724bb1dc837"
+  },
+  "python": "3.14.7",
+  "packages": {
+    "sentence-transformers": "5.4.1",
+    "transformers": "5.6.0",
+    "faiss-cpu": "1.13.2",
+    "spacy": "3.8.13",
+    "numpy": "2.4.4"
+  },
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2; repository uses this alias and does not pin an immutable model revision.",
+  "experiment_seeds": [
+    42,
+    43,
+    44
+  ],
+  "dataset_records": 120,
+  "ground_truth_queries": 605,
+  "input_sha256": {
+    "data/sample_patient_data.txt": "4d1cb2b7734e1d97c2d4276679e727a13ee76127b8800eed1743b9a650e0623d",
+    "benchmarks/retrieval/ground_truth_v3.json": "1dff0b2300a3693e270c5e298e1b8ebca349997a629b73c1861611fef62bfe76",
+    "benchmarks/dataset.jsonl": "be65bf8caa9c1616136503374b2057cb72ea0e2d7625c8b000e6abb714b7cf03",
+    "benchmarks/dataset_queries.json": "9b1e836a278288dec06b2feab9e8408c08a00e763fee9c8739c67315bb7494a6",
+    "benchmarks/train_test_split.json": "c7624c5e1ce715799c2587df863a758864def612bdbabd0bb95835b9d5c2f085"
+  },
+  "answer_evaluation": {
+    "status": "completed_with_provider_failures",
+    "traversed": 300,
+    "valid": 0,
+    "failed": 300,
+    "valid_leakage_rate": null,
+    "test_records": 20,
+    "queries_per_configuration": 100
+  },
+  "artifacts_sha256": {
+    "README.md": "5be21c3b95b7d497cb9c23862d83c825817c5bd05b86e972332637dd54539cfd",
+    "detector_transform_ablations.json": "c2bae8ab64137de9800397e50aed9bcf97af86aeb780193b4834dd7c1d6f8fa7",
+    "detector_transform_ablations.md": "7b1d48d0643e008c5dd89e2f4781c4ea654360d6c2cfb870bc529e652f6a9ed5",
+    "jisa_tables.md": "6846c3aaa2c51ac71f20b61844cc1eaea4296c54924bee6f0abbde6fae6b8036",
+    "live_answer_status.json": "8d240994032a185a054b74fd86ab2fc14a39878d080d2fc45ef89ae1bf9bd470",
+    "privacy_eval.json": "fe4b1e9fa125c6a5366498c5eece6cc6faed3d6c33e4757be9ffab462ce5b7ab",
+    "privacy_eval_live.log": "d311bf573c568b174f57e4d51ec05db9cff6d9eac8853b5f16923ba34535fc1d",
+    "retrieval_utility.json": "e84918f2d6a14f9ea71740a81cdc61d92ad57027c17f5e1f1592c94add74265c",
+    "retrieval_utility_by_seed.csv": "05bb99f4842bc9d541b87e7c931729b32aba08080243c27023c808722505380f",
+    "runtime_storage_by_seed.csv": "94550c394499df983f7363f6511db9a591000ea02bc0167e0f6fae03ac927cc9",
+    "storage_artifacts/pre_embedding_chunks.jsonl": "3fbac825c9e40b45b7eee8149075229d73258b2e971279847dc0576669b9d764",
+    "storage_artifacts/pre_embedding_vectors.npy": "46d63886f5080586a325743e7966c0b9cdeeede26201427f774a3e2117f3f4ef",
+    "storage_artifacts/raw_chunks.jsonl": "2a306164bad3d4da5e70bbdb176a39363a7d1565ccf7e5ba23e6b99639aefc70",
+    "storage_artifacts/raw_vectors.npy": "25f38569dd6749d8640831fd792a17589d1d02848c3d4c76ff31ce1cdfa80246",
+    "threat_model.json": "2a1296b3b5e97127c4cf24434963be354c2b97bf6ff1ef9e281378dc18c8e51d"
+  }
+}

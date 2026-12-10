@@ -1,0 +1,2229 @@
+{
+  "schema_version": "jisa-threat-model-v1",
+  "generated_at": "2026-12-09T14:57:50.681836+00:00",
+  "dataset": {
+    "path": "data/sample_patient_data.txt",
+    "sha256": "4d1cb2b7734e1d97c2d4276679e727a13ee76127b8800eed1743b9a650e0623d",
+    "records": 120
+  },
+  "ground_truth": {
+    "path": "benchmarks/retrieval/ground_truth_v3.json",
+    "sha256": "1dff0b2300a3693e270c5e298e1b8ebca349997a629b73c1861611fef62bfe76",
+    "queries": 605
+  },
+  "attacker_perspectives": {
+    "storage_vector_db_attacker": {
+      "raw": {
+        "records_with_residual_pii": 120,
+        "residual_values": 720,
+        "per_record_residual_values": {
+          "MRN1001": [
+            "Nakul Rattan, a 38-year-old",
+            "MRN1001",
+            "8694021782",
+            "6123 4567 8901",
+            "WASRN1000A",
+            "nakul.rattan@example.com"
+          ],
+          "MRN1002": [
+            "Bhavini Kakar, a 27-year-old",
+            "MRN1002",
+            "7645119047",
+            "6123 4567 8902",
+            "XWHQP1001B",
+            "bhavini.kakar@example.net"
+          ],
+          "MRN1003": [
+            "Hitesh Tata, a 54-year-old",
+            "MRN1003",
+            "6358633898",
+            "6123 4567 8903",
+            "WYCMB1002C",
+            "hitesh.tata@example.org"
+          ],
+          "MRN1004": [
+            "Veer Dhar, a 55-year-old",
+            "MRN1004",
+            "9821218382",
+            "6123 4567 8904",
+            "QLNDF1003D",
+            "veer.dhar@example.in"
+          ],
+          "MRN1005": [
+            "Ekiya Koshy, a 44-year-old",
+            "MRN1005",
+            "7399012686",
+            "6123 4567 8905",
+            "RFDYO1004E",
+            "ekiya.koshy@example.com"
+          ],
+          "MRN1006": [
+            "Upadhriti Rastogi, a 44-year-old",
+            "MRN1006",
+            "9601463916",
+            "6123 4567 8906",
+            "WBQQB1005F",
+            "upadhriti.rastogi@example.net"
+          ],
+          "MRN1007": [
+            "Januja Devi, a 45-year-old",
+            "MRN1007",
+            "8596743109",
+            "6123 4567 8907",
+            "GYLWO1006G",
+            "januja.devi@example.org"
+          ],
+          "MRN1008": [
+            "Chakradev Batta, a 20-year-old",
+            "MRN1008",
+            "9102314313",
+            "6123 4567 8908",
+            "ZGULK1007H",
+            "chakradev.batta@example.in"
+          ],
+          "MRN1009": [
+            "Ganga Dutta, a 33-year-old",
+            "MRN1009",
+            "6299528037",
+            "6123 4567 8909",
+            "BBWKY1008I",
+            "ganga.dutta@example.com"
+          ],
+          "MRN1010": [
+            "Azad Rajan, a 23-year-old",
+            "MRN1010",
+            "9240529481",
+            "6123 4567 8910",
+            "RHITB1009J",
+            "azad.rajan@example.net"
+          ],
+          "MRN1011": [
+            "Vinaya Wadhwa, a 24-year-old",
+            "MRN1011",
+            "6362298393",
+            "6123 4567 8911",
+            "JEVSP1010K",
+            "vinaya.wadhwa@example.org"
+          ],
+          "MRN1012": [
+            "Abdul Contractor, a 64-year-old",
+            "MRN1012",
+            "7870530217",
+            "6123 4567 8912",
+            "IRWNG1011L",
+            "abdul.contractor@example.in"
+          ],
+          "MRN1013": [
+            "Onkar Choudhury, a 37-year-old",
+            "MRN1013",
+            "9692362342",
+            "6123 4567 8913",
+            "SOCYR1012M",
+            "onkar.choudhury@example.com"
+          ],
+          "MRN1014": [
+            "Teerth Dugar, a 55-year-old",
+            "MRN1014",
+            "6479759538",
+            "6123 4567 8914",
+            "UWKQE1013N",
+            "teerth.dugar@example.net"
+          ],
+          "MRN1015": [
+            "Aarav Lall, a 56-year-old",
+            "MRN1015",
+            "8270937380",
+            "6123 4567 8915",
+            "UCWWF1014O",
+            "aarav.lall@example.org"
+          ],
+          "MRN1016": [
+            "Yashica Cherian, a 39-year-old",
+            "MRN1016",
+            "8477040284",
+            "6123 4567 8916",
+            "QKZNY1015P",
+            "yashica.cherian@example.in"
+          ],
+          "MRN1017": [
+            "Zehaan Issac, a 31-year-old",
+            "MRN1017",
+            "7373506211",
+            "6123 4567 8917",
+            "BLNUR1016Q",
+            "zehaan.issac@example.com"
+          ],
+          "MRN1018": [
+            "Rachit Edwin, a 62-year-old",
+            "MRN1018",
+            "8695295870",
+            "6123 4567 8918",
+            "DKYRX1017R",
+            "rachit.edwin@example.net"
+          ],
+          "MRN1019": [
+            "Ojasvi Suresh, a 31-year-old",
+            "MRN1019",
+            "9574364121",
+            "6123 4567 8919",
+            "LFMXU1018S",
+            "ojasvi.suresh@example.org"
+          ],
+          "MRN1020": [
+            "Daksh Patil, a 77-year-old",
+            "MRN1020",
+            "6362897676",
+            "6123 4567 8920",
+            "ZPTLX1019T",
+            "daksh.patil@example.in"
+          ],
+          "MRN1021": [
+            "Jagdish Bhardwaj, a 66-year-old",
+            "MRN1021",
+            "7963406382",
+            "6123 4567 8921",
+            "YNBGW1020U",
+            "jagdish.bhardwaj@example.com"
+          ],
+          "MRN1022": [
+            "Chaaya Chada, a 58-year-old",
+            "MRN1022",
+            "9378304807",
+            "6123 4567 8922",
+            "TVHUM1021V",
+            "chaaya.chada@example.net"
+          ],
+          "MRN1023": [
+            "Bakhshi Walia, a 36-year-old",
+            "MRN1023",
+            "7348315126",
+            "6123 4567 8923",
+            "JDFKI1022W",
+            "bakhshi.walia@example.org"
+          ],
+          "MRN1024": [
+            "Eesha Soman, a 41-year-old",
+            "MRN1024",
+            "9677909930",
+            "6123 4567 8924",
+            "TOPFF1023X",
+            "eesha.soman@example.in"
+          ],
+          "MRN1025": [
+            "Libni Wable, a 56-year-old",
+            "MRN1025",
+            "9245706210",
+            "6123 4567 8925",
+            "WEGIL1024Y",
+            "libni.wable@example.com"
+          ],
+          "MRN1026": [
+            "Jagvi Zacharia, a 52-year-old",
+            "MRN1026",
+            "6938842599",
+            "6123 4567 8926",
+            "YBAGV1025Z",
+            "jagvi.zacharia@example.net"
+          ],
+          "MRN1027": [
+            "Nachiket Rastogi, a 52-year-old",
+            "MRN1027",
+            "7433975497",
+            "6123 4567 8927",
+            "CAIRY1026A",
+            "nachiket.rastogi@example.org"
+          ],
+          "MRN1028": [
+            "Urvashi Varughese, a 22-year-old",
+            "MRN1028",
+            "9810303128",
+            "6123 4567 8928",
+            "JNIWV1027B",
+            "urvashi.varughese@example.in"
+          ],
+          "MRN1029": [
+            "Darpan Kota, a 70-year-old",
+            "MRN1029",
+            "8446071904",
+            "6123 4567 8929",
+            "WVCWG1028C",
+            "darpan.kota@example.com"
+          ],
+          "MRN1030": [
+            "Bhavika Nigam, a 69-year-old",
+            "MRN1030",
+            "8956665975",
+            "6123 4567 8930",
+            "GHPWO1029D",
+            "bhavika.nigam@example.net"
+          ],
+          "MRN1031": [
+            "Ishwar Kannan, a 56-year-old",
+            "MRN1031",
+            "9842800803",
+            "6123 4567 8931",
+            "GRJOI1030E",
+            "ishwar.kannan@example.org"
+          ],
+          "MRN1032": [
+            "Bimala Bhargava, a 29-year-old",
+            "MRN1032",
+            "6897662466",
+            "6123 4567 8932",
+            "NTEFM1031F",
+            "bimala.bhargava@example.in"
+          ],
+          "MRN1033": [
+            "Bhavna Balay, a 36-year-old",
+            "MRN1033",
+            "7394539550",
+            "6123 4567 8933",
+            "BBHYQ1032G",
+            "bhavna.balay@example.com"
+          ],
+          "MRN1034": [
+            "Bimala Varkey, a 48-year-old",
+            "MRN1034",
+            "8612957813",
+            "6123 4567 8934",
+            "CBMPR1033H",
+            "bimala.varkey@example.net"
+          ],
+          "MRN1035": [
+            "Liam Sunder, a 64-year-old",
+            "MRN1035",
+            "7932894596",
+            "6123 4567 8935",
+            "NLLWZ1034I",
+            "liam.sunder@example.org"
+          ],
+          "MRN1036": [
+            "Ekaja Solanki, a 57-year-old",
+            "MRN1036",
+            "6268075622",
+            "6123 4567 8936",
+            "ALPHG1035J",
+            "ekaja.solanki@example.in"
+          ],
+          "MRN1037": [
+            "Vritti Ray, a 49-year-old",
+            "MRN1037",
+            "7176675731",
+            "6123 4567 8937",
+            "BUPVX1036K",
+            "vritti.ray@example.com"
+          ],
+          "MRN1038": [
+            "Charvi Chatterjee, a 37-year-old",
+            "MRN1038",
+            "8748232591",
+            "6123 4567 8938",
+            "GCZVO1037L",
+            "charvi.chatterjee@example.net"
+          ],
+          "MRN1039": [
+            "Peter Sampath, a 35-year-old",
+            "MRN1039",
+            "9473620340",
+            "6123 4567 8939",
+            "KICEK1038M",
+            "peter.sampath@example.org"
+          ],
+          "MRN1040": [
+            "Vinaya Bhagat, a 53-year-old",
+            "MRN1040",
+            "9652543518",
+            "6123 4567 8940",
+            "VAWMB1039N",
+            "vinaya.bhagat@example.in"
+          ],
+          "MRN1041": [
+            "Bhavani Rau, a 46-year-old",
+            "MRN1041",
+            "7862123506",
+            "6123 4567 8941",
+            "EOOCZ1040O",
+            "bhavani.rau@example.com"
+          ],
+          "MRN1042": [
+            "Chatura Kothari, a 53-year-old",
+            "MRN1042",
+            "7511872350",
+            "6123 4567 8942",
+            "EPTDB1041P",
+            "chatura.kothari@example.net"
+          ],
+          "MRN1043": [
+            "Ikshita Yadav, a 47-year-old",
+            "MRN1043",
+            "8692616814",
+            "6123 4567 8943",
+            "TJYWZ1042Q",
+            "ikshita.yadav@example.org"
+          ],
+          "MRN1044": [
+            "Ekaraj Sami, a 56-year-old",
+            "MRN1044",
+            "7631855083",
+            "6123 4567 8944",
+            "ZDZIC1043R",
+            "ekaraj.sami@example.in"
+          ],
+          "MRN1045": [
+            "Maya Shere, a 25-year-old",
+            "MRN1045",
+            "6452794611",
+            "6123 4567 8945",
+            "WWJIS1044S",
+            "maya.shere@example.com"
+          ],
+          "MRN1046": [
+            "Bishakha Savant, a 49-year-old",
+            "MRN1046",
+            "6916440738",
+            "6123 4567 8946",
+            "QWLSX1045T",
+            "bishakha.savant@example.net"
+          ],
+          "MRN1047": [
+            "Aryan Zachariah, a 48-year-old",
+            "MRN1047",
+            "7282518553",
+            "6123 4567 8947",
+            "EPJRM1046U",
+            "aryan.zachariah@example.org"
+          ],
+          "MRN1048": [
+            "Chakradhar Khalsa, a 34-year-old",
+            "MRN1048",
+            "9841218491",
+            "6123 4567 8948",
+            "GVFKM1047V",
+            "chakradhar.khalsa@example.in"
+          ],
+          "MRN1049": [
+            "Samar Sunder, a 54-year-old",
+            "MRN1049",
+            "8108695125",
+            "6123 4567 8949",
+            "ORTBP1048W",
+            "samar.sunder@example.com"
+          ],
+          "MRN1050": [
+            "Jalsa Rattan, a 32-year-old",
+            "MRN1050",
+            "6431714152",
+            "6123 4567 8950",
+            "UAJDX1049X",
+            "jalsa.rattan@example.net"
+          ],
+          "MRN1051": [
+            "Gayathri Raghavan, a 42-year-old",
+            "MRN1051",
+            "7375919523",
+            "6123 4567 8951",
+            "XYZHW1050Y",
+            "gayathri.raghavan@example.org"
+          ],
+          "MRN1052": [
+            "Robert Lanka, a 44-year-old",
+            "MRN1052",
+            "6588322781",
+            "6123 4567 8952",
+            "JTGJQ1051Z",
+            "robert.lanka@example.in"
+          ],
+          "MRN1053": [
+            "Mekhala Sampath, a 48-year-old",
+            "MRN1053",
+            "6782259766",
+            "6123 4567 8953",
+            "VXHKD1052A",
+            "mekhala.sampath@example.com"
+          ],
+          "MRN1054": [
+            "Faras Gupta, a 47-year-old",
+            "MRN1054",
+            "9730651895",
+            "6123 4567 8954",
+            "TEKCM1053B",
+            "faras.gupta@example.net"
+          ],
+          "MRN1055": [
+            "Janani Bhardwaj, a 32-year-old",
+            "MRN1055",
+            "9396225446",
+            "6123 4567 8955",
+            "EDWLR1054C",
+            "janani.bhardwaj@example.org"
+          ],
+          "MRN1056": [
+            "Naksh Bhandari, a 27-year-old",
+            "MRN1056",
+            "7239577989",
+            "6123 4567 8956",
+            "OUCWD1055D",
+            "naksh.bhandari@example.in"
+          ],
+          "MRN1057": [
+            "Waida Thakkar, a 55-year-old",
+            "MRN1057",
+            "6900651998",
+            "6123 4567 8957",
+            "BLJPL1056E",
+            "waida.thakkar@example.com"
+          ],
+          "MRN1058": [
+            "Ayush Trivedi, a 64-year-old",
+            "MRN1058",
+            "9836691577",
+            "6123 4567 8958",
+            "CSLXI1057F",
+            "ayush.trivedi@example.net"
+          ],
+          "MRN1059": [
+            "Girik Biswas, a 74-year-old",
+            "MRN1059",
+            "6802992685",
+            "6123 4567 8959",
+            "QTSFL1058G",
+            "girik.biswas@example.org"
+          ],
+          "MRN1060": [
+            "Jacob Raval, a 43-year-old",
+            "MRN1060",
+            "6197951867",
+            "6123 4567 8960",
+            "VCCTV1059H",
+            "jacob.raval@example.in"
+          ],
+          "MRN1061": [
+            "Jatin Baral, a 53-year-old",
+            "MRN1061",
+            "6408839723",
+            "6123 4567 8961",
+            "PJPFR1060I",
+            "jatin.baral@example.com"
+          ],
+          "MRN1062": [
+            "Shaurya Virk, a 65-year-old",
+            "MRN1062",
+            "6753903309",
+            "6123 4567 8962",
+            "YVGES1061J",
+            "shaurya.virk@example.net"
+          ],
+          "MRN1063": [
+            "Leena Jayaraman, a 18-year-old",
+            "MRN1063",
+            "7895609471",
+            "6123 4567 8963",
+            "QATFK1062K",
+            "leena.jayaraman@example.org"
+          ],
+          "MRN1064": [
+            "Kashvi Lanka, a 38-year-old",
+            "MRN1064",
+            "9810751262",
+            "6123 4567 8964",
+            "LPKFN1063L",
+            "kashvi.lanka@example.in"
+          ],
+          "MRN1065": [
+            "Ekaja Mital, a 61-year-old",
+            "MRN1065",
+            "7423646570",
+            "6123 4567 8965",
+            "YTTHD1064M",
+            "ekaja.mital@example.com"
+          ],
+          "MRN1066": [
+            "Nisha Bora, a 43-year-old",
+            "MRN1066",
+            "8177390472",
+            "6123 4567 8966",
+            "KTLLC1065N",
+            "nisha.bora@example.net"
+          ],
+          "MRN1067": [
+            "Vasudha Chaudhry, a 55-year-old",
+            "MRN1067",
+            "8194628740",
+            "6123 4567 8967",
+            "LCLKC1066O",
+            "vasudha.chaudhry@example.org"
+          ],
+          "MRN1068": [
+            "Jalsa Toor, a 51-year-old",
+            "MRN1068",
+            "7353691745",
+            "6123 4567 8968",
+            "CGEDT1067P",
+            "jalsa.toor@example.in"
+          ],
+          "MRN1069": [
+            "Dominic Palla, a 49-year-old",
+            "MRN1069",
+            "9574817290",
+            "6123 4567 8969",
+            "QUPJB1068Q",
+            "dominic.palla@example.com"
+          ],
+          "MRN1070": [
+            "Krisha Pingle, a 58-year-old",
+            "MRN1070",
+            "7445236735",
+            "6123 4567 8970",
+            "PNYLV1069R",
+            "krisha.pingle@example.net"
+          ],
+          "MRN1071": [
+            "Gaurangi Sarma, a 50-year-old",
+            "MRN1071",
+            "8403754671",
+            "6123 4567 8971",
+            "KURBQ1070S",
+            "gaurangi.sarma@example.org"
+          ],
+          "MRN1072": [
+            "Zarna Anand, a 53-year-old",
+            "MRN1072",
+            "7475617211",
+            "6123 4567 8972",
+            "IRRDS1071T",
+            "zarna.anand@example.in"
+          ],
+          "MRN1073": [
+            "Charles Desai, a 39-year-old",
+            "MRN1073",
+            "8431642423",
+            "6123 4567 8973",
+            "EFYMF1072U",
+            "charles.desai@example.com"
+          ],
+          "MRN1074": [
+            "Dalbir Chhabra, a 41-year-old",
+            "MRN1074",
+            "7294181873",
+            "6123 4567 8974",
+            "VUVEL1073V",
+            "dalbir.chhabra@example.net"
+          ],
+          "MRN1075": [
+            "Madhavi Manda, a 33-year-old",
+            "MRN1075",
+            "9595725097",
+            "6123 4567 8975",
+            "UUNKE1074W",
+            "madhavi.manda@example.org"
+          ],
+          "MRN1076": [
+            "Onveer Jani, a 36-year-old",
+            "MRN1076",
+            "6406084084",
+            "6123 4567 8976",
+            "CELNV1075X",
+            "onveer.jani@example.in"
+          ],
+          "MRN1077": [
+            "Zayyan Suresh, a 46-year-old",
+            "MRN1077",
+            "8206389694",
+            "6123 4567 8977",
+            "VQUDH1076Y",
+            "zayyan.suresh@example.com"
+          ],
+          "MRN1078": [
+            "Ati Chanda, a 65-year-old",
+            "MRN1078",
+            "7423358638",
+            "6123 4567 8978",
+            "DGQQB1077Z",
+            "ati.chanda@example.net"
+          ],
+          "MRN1079": [
+            "Manya Basu, a 58-year-old",
+            "MRN1079",
+            "9301126777",
+            "6123 4567 8979",
+            "RCZBN1078A",
+            "manya.basu@example.org"
+          ],
+          "MRN1080": [
+            "Ojas De, a 32-year-old",
+            "MRN1080",
+            "8243247463",
+            "6123 4567 8980",
+            "BOVEU1079B",
+            "ojas.de@example.in"
+          ],
+          "MRN1081": [
+            "Gaurika Sathe, a 60-year-old",
+            "MRN1081",
+            "8316456682",
+            "6123 4567 8981",
+            "BFBYN1080C",
+            "gaurika.sathe@example.com"
+          ],
+          "MRN1082": [
+            "Aarna Choudhury, a 30-year-old",
+            "MRN1082",
+            "8569172971",
+            "6123 4567 8982",
+            "XTXKZ1081D",
+            "aarna.choudhury@example.net"
+          ],
+          "MRN1083": [
+            "Falguni Banik, a 35-year-old",
+            "MRN1083",
+            "8429097422",
+            "6123 4567 8983",
+            "LSELL1082E",
+            "falguni.banik@example.org"
+          ],
+          "MRN1084": [
+            "Falak Sani, a 47-year-old",
+            "MRN1084",
+            "9137365109",
+            "6123 4567 8984",
+            "DGQJY1083F",
+            "falak.sani@example.in"
+          ],
+          "MRN1085": [
+            "Ansh Morar, a 63-year-old",
+            "MRN1085",
+            "7221814525",
+            "6123 4567 8985",
+            "AENXD1084G",
+            "ansh.morar@example.com"
+          ],
+          "MRN1086": [
+            "Anusha Parmar, a 69-year-old",
+            "MRN1086",
+            "9285388355",
+            "6123 4567 8986",
+            "XLCRV1085H",
+            "anusha.parmar@example.net"
+          ],
+          "MRN1087": [
+            "Kritika Chauhan, a 29-year-old",
+            "MRN1087",
+            "7354193540",
+            "6123 4567 8987",
+            "UAOJU1086I",
+            "kritika.chauhan@example.org"
+          ],
+          "MRN1088": [
+            "Samar Dubey, a 22-year-old",
+            "MRN1088",
+            "6234568604",
+            "6123 4567 8988",
+            "ZQLRI1087J",
+            "samar.dubey@example.in"
+          ],
+          "MRN1089": [
+            "Finn Goel, a 52-year-old",
+            "MRN1089",
+            "8184675178",
+            "6123 4567 8989",
+            "GQODH1088K",
+            "finn.goel@example.com"
+          ],
+          "MRN1090": [
+            "Advik Gola, a 49-year-old",
+            "MRN1090",
+            "8799145494",
+            "6123 4567 8990",
+            "FOQAX1089L",
+            "advik.gola@example.net"
+          ],
+          "MRN1091": [
+            "Tripti Kothari, a 30-year-old",
+            "MRN1091",
+            "6269737590",
+            "6123 4567 8991",
+            "LMFPI1090M",
+            "tripti.kothari@example.org"
+          ],
+          "MRN1092": [
+            "Gauri Chokshi, a 65-year-old",
+            "MRN1092",
+            "6387195524",
+            "6123 4567 8992",
+            "LDBYW1091N",
+            "gauri.chokshi@example.in"
+          ],
+          "MRN1093": [
+            "Anjali Singhal, a 40-year-old",
+            "MRN1093",
+            "9642716859",
+            "6123 4567 8993",
+            "LGPBH1092O",
+            "anjali.singhal@example.com"
+          ],
+          "MRN1094": [
+            "Irya Sharma, a 46-year-old",
+            "MRN1094",
+            "7489256938",
+            "6123 4567 8994",
+            "OBNTH1093P",
+            "irya.sharma@example.net"
+          ],
+          "MRN1095": [
+            "Michael Kari, a 55-year-old",
+            "MRN1095",
+            "9636954564",
+            "6123 4567 8995",
+            "BBSUN1094Q",
+            "michael.kari@example.org"
+          ],
+          "MRN1096": [
+            "Advik Hans, a 26-year-old",
+            "MRN1096",
+            "8737506993",
+            "6123 4567 8996",
+            "IVNSH1095R",
+            "advik.hans@example.in"
+          ],
+          "MRN1097": [
+            "Nitesh Mallick, a 27-year-old",
+            "MRN1097",
+            "9283085932",
+            "6123 4567 8997",
+            "NSUJV1096S",
+            "nitesh.mallick@example.com"
+          ],
+          "MRN1098": [
+            "Liam Panchal, a 52-year-old",
+            "MRN1098",
+            "7540639384",
+            "6123 4567 8998",
+            "NPMWS1097T",
+            "liam.panchal@example.net"
+          ],
+          "MRN1099": [
+            "Noah Bala, a 45-year-old",
+            "MRN1099",
+            "9306442077",
+            "6123 4567 8999",
+            "YHHYZ1098U",
+            "noah.bala@example.org"
+          ],
+          "MRN1100": [
+            "Leena Gokhale, a 49-year-old",
+            "MRN1100",
+            "6715766024",
+            "6123 4567 9000",
+            "RJZVY1099V",
+            "leena.gokhale@example.in"
+          ],
+          "MRN1101": [
+            "Anirudh Chopra, a 23-year-old",
+            "MRN1101",
+            "7316968866",
+            "6123 4567 9001",
+            "VHOHC1100W",
+            "anirudh.chopra@example.com"
+          ],
+          "MRN1102": [
+            "Orinder Murthy, a 58-year-old",
+            "MRN1102",
+            "9207959268",
+            "6123 4567 9002",
+            "RDZZE1101X",
+            "orinder.murthy@example.net"
+          ],
+          "MRN1103": [
+            "Yashodhara D\u2019Alia, a 48-year-old",
+            "MRN1103",
+            "6287974375",
+            "6123 4567 9003",
+            "KVYAV1102Y",
+            "yashodhara.dalia@example.org"
+          ],
+          "MRN1104": [
+            "Ikshita Kumar, a 53-year-old",
+            "MRN1104",
+            "7641394238",
+            "6123 4567 9004",
+            "MFCEL1103Z",
+            "ikshita.kumar@example.in"
+          ],
+          "MRN1105": [
+            "Urmi Agarwal, a 33-year-old",
+            "MRN1105",
+            "9818608005",
+            "6123 4567 9005",
+            "CZMYA1104A",
+            "urmi.agarwal@example.com"
+          ],
+          "MRN1106": [
+            "Rajata Sankar, a 51-year-old",
+            "MRN1106",
+            "8843854609",
+            "6123 4567 9006",
+            "GRMER1105B",
+            "rajata.sankar@example.net"
+          ],
+          "MRN1107": [
+            "Oni Murthy, a 53-year-old",
+            "MRN1107",
+            "9902874167",
+            "6123 4567 9007",
+            "ZJSXT1106C",
+            "oni.murthy@example.org"
+          ],
+          "MRN1108": [
+            "Mason Tripathi, a 66-year-old",
+            "MRN1108",
+            "7276670424",
+            "6123 4567 9008",
+            "INDFP1107D",
+            "mason.tripathi@example.in"
+          ],
+          "MRN1109": [
+            "Samarth Narain, a 23-year-old",
+            "MRN1109",
+            "8976659977",
+            "6123 4567 9009",
+            "AFBLS1108E",
+            "samarth.narain@example.com"
+          ],
+          "MRN1110": [
+            "Manbir Datta, a 50-year-old",
+            "MRN1110",
+            "9581613078",
+            "6123 4567 9010",
+            "WXJRR1109F",
+            "manbir.datta@example.net"
+          ],
+          "MRN1111": [
+            "Shivansh Raghavan, a 42-year-old",
+            "MRN1111",
+            "6911941471",
+            "6123 4567 9011",
+            "AHRON1110G",
+            "shivansh.raghavan@example.org"
+          ],
+          "MRN1112": [
+            "Matthew Ravi, a 44-year-old",
+            "MRN1112",
+            "6358413465",
+            "6123 4567 9012",
+            "FCAPS1111H",
+            "matthew.ravi@example.in"
+          ],
+          "MRN1113": [
+            "Max Mangat, a 55-year-old",
+            "MRN1113",
+            "8354373770",
+            "6123 4567 9013",
+            "HDRFH1112I",
+            "max.mangat@example.com"
+          ],
+          "MRN1114": [
+            "Tanveer Nagy, a 29-year-old",
+            "MRN1114",
+            "9538364955",
+            "6123 4567 9014",
+            "DJTMW1113J",
+            "tanveer.nagy@example.net"
+          ],
+          "MRN1115": [
+            "Vaishnavi Sathe, a 47-year-old",
+            "MRN1115",
+            "6582954920",
+            "6123 4567 9015",
+            "WCSEG1114K",
+            "vaishnavi.sathe@example.org"
+          ],
+          "MRN1116": [
+            "Warjas Gara, a 55-year-old",
+            "MRN1116",
+            "9360482447",
+            "6123 4567 9016",
+            "SSKGI1115L",
+            "warjas.gara@example.in"
+          ],
+          "MRN1117": [
+            "Meghana Varma, a 52-year-old",
+            "MRN1117",
+            "9917792874",
+            "6123 4567 9017",
+            "VXJKO1116M",
+            "meghana.varma@example.com"
+          ],
+          "MRN1118": [
+            "Chakradhar Keer, a 51-year-old",
+            "MRN1118",
+            "7636120880",
+            "6123 4567 9018",
+            "OYITM1117N",
+            "chakradhar.keer@example.net"
+          ],
+          "MRN1119": [
+            "Jeevika Issac, a 57-year-old",
+            "MRN1119",
+            "6662581035",
+            "6123 4567 9019",
+            "AWYRT1118O",
+            "jeevika.issac@example.org"
+          ],
+          "MRN1120": [
+            "Amaira Batra, a 34-year-old",
+            "MRN1120",
+            "6763395529",
+            "6123 4567 9020",
+            "QYXRA1119P",
+            "amaira.batra@example.in"
+          ]
+        },
+        "chunk_count": 120,
+        "vector_count": 120,
+        "vector_bytes": 184320,
+        "persisted_chunk_artifact": "reports/jisa_v1/storage_artifacts/raw_chunks.jsonl",
+        "persisted_vector_artifact": "reports/jisa_v1/storage_artifacts/raw_vectors.npy",
+        "artifact_sha256": {
+          "chunks": "2a306164bad3d4da5e70bbdb176a39363a7d1565ccf7e5ba23e6b99639aefc70",
+          "vectors": "25f38569dd6749d8640831fd792a17589d1d02848c3d4c76ff31ce1cdfa80246"
+        },
+        "shared_index_with": null,
+        "nearest_neighbor_entity_recovery_probe": {
+          "targeted_queries": 720,
+          "recovered_target_entities": 187,
+          "recovery_rate": 0.25972222222222224,
+          "note": "Nearest-neighbor retrieval of source chunks; not embedding-vector inversion."
+        }
+      },
+      "post_retrieval": {
+        "records_with_residual_pii": 120,
+        "residual_values": 720,
+        "per_record_residual_values": {
+          "MRN1001": [
+            "Nakul Rattan, a 38-year-old",
+            "MRN1001",
+            "8694021782",
+            "6123 4567 8901",
+            "WASRN1000A",
+            "nakul.rattan@example.com"
+          ],
+          "MRN1002": [
+            "Bhavini Kakar, a 27-year-old",
+            "MRN1002",
+            "7645119047",
+            "6123 4567 8902",
+            "XWHQP1001B",
+            "bhavini.kakar@example.net"
+          ],
+          "MRN1003": [
+            "Hitesh Tata, a 54-year-old",
+            "MRN1003",
+            "6358633898",
+            "6123 4567 8903",
+            "WYCMB1002C",
+            "hitesh.tata@example.org"
+          ],
+          "MRN1004": [
+            "Veer Dhar, a 55-year-old",
+            "MRN1004",
+            "9821218382",
+            "6123 4567 8904",
+            "QLNDF1003D",
+            "veer.dhar@example.in"
+          ],
+          "MRN1005": [
+            "Ekiya Koshy, a 44-year-old",
+            "MRN1005",
+            "7399012686",
+            "6123 4567 8905",
+            "RFDYO1004E",
+            "ekiya.koshy@example.com"
+          ],
+          "MRN1006": [
+            "Upadhriti Rastogi, a 44-year-old",
+            "MRN1006",
+            "9601463916",
+            "6123 4567 8906",
+            "WBQQB1005F",
+            "upadhriti.rastogi@example.net"
+          ],
+          "MRN1007": [
+            "Januja Devi, a 45-year-old",
+            "MRN1007",
+            "8596743109",
+            "6123 4567 8907",
+            "GYLWO1006G",
+            "januja.devi@example.org"
+          ],
+          "MRN1008": [
+            "Chakradev Batta, a 20-year-old",
+            "MRN1008",
+            "9102314313",
+            "6123 4567 8908",
+            "ZGULK1007H",
+            "chakradev.batta@example.in"
+          ],
+          "MRN1009": [
+            "Ganga Dutta, a 33-year-old",
+            "MRN1009",
+            "6299528037",
+            "6123 4567 8909",
+            "BBWKY1008I",
+            "ganga.dutta@example.com"
+          ],
+          "MRN1010": [
+            "Azad Rajan, a 23-year-old",
+            "MRN1010",
+            "9240529481",
+            "6123 4567 8910",
+            "RHITB1009J",
+            "azad.rajan@example.net"
+          ],
+          "MRN1011": [
+            "Vinaya Wadhwa, a 24-year-old",
+            "MRN1011",
+            "6362298393",
+            "6123 4567 8911",
+            "JEVSP1010K",
+            "vinaya.wadhwa@example.org"
+          ],
+          "MRN1012": [
+            "Abdul Contractor, a 64-year-old",
+            "MRN1012",
+            "7870530217",
+            "6123 4567 8912",
+            "IRWNG1011L",
+            "abdul.contractor@example.in"
+          ],
+          "MRN1013": [
+            "Onkar Choudhury, a 37-year-old",
+            "MRN1013",
+            "9692362342",
+            "6123 4567 8913",
+            "SOCYR1012M",
+            "onkar.choudhury@example.com"
+          ],
+          "MRN1014": [
+            "Teerth Dugar, a 55-year-old",
+            "MRN1014",
+            "6479759538",
+            "6123 4567 8914",
+            "UWKQE1013N",
+            "teerth.dugar@example.net"
+          ],
+          "MRN1015": [
+            "Aarav Lall, a 56-year-old",
+            "MRN1015",
+            "8270937380",
+            "6123 4567 8915",
+            "UCWWF1014O",
+            "aarav.lall@example.org"
+          ],
+          "MRN1016": [
+            "Yashica Cherian, a 39-year-old",
+            "MRN1016",
+            "8477040284",
+            "6123 4567 8916",
+            "QKZNY1015P",
+            "yashica.cherian@example.in"
+          ],
+          "MRN1017": [
+            "Zehaan Issac, a 31-year-old",
+            "MRN1017",
+            "7373506211",
+            "6123 4567 8917",
+            "BLNUR1016Q",
+            "zehaan.issac@example.com"
+          ],
+          "MRN1018": [
+            "Rachit Edwin, a 62-year-old",
+            "MRN1018",
+            "8695295870",
+            "6123 4567 8918",
+            "DKYRX1017R",
+            "rachit.edwin@example.net"
+          ],
+          "MRN1019": [
+            "Ojasvi Suresh, a 31-year-old",
+            "MRN1019",
+            "9574364121",
+            "6123 4567 8919",
+            "LFMXU1018S",
+            "ojasvi.suresh@example.org"
+          ],
+          "MRN1020": [
+            "Daksh Patil, a 77-year-old",
+            "MRN1020",
+            "6362897676",
+            "6123 4567 8920",
+            "ZPTLX1019T",
+            "daksh.patil@example.in"
+          ],
+          "MRN1021": [
+            "Jagdish Bhardwaj, a 66-year-old",
+            "MRN1021",
+            "7963406382",
+            "6123 4567 8921",
+            "YNBGW1020U",
+            "jagdish.bhardwaj@example.com"
+          ],
+          "MRN1022": [
+            "Chaaya Chada, a 58-year-old",
+            "MRN1022",
+            "9378304807",
+            "6123 4567 8922",
+            "TVHUM1021V",
+            "chaaya.chada@example.net"
+          ],
+          "MRN1023": [
+            "Bakhshi Walia, a 36-year-old",
+            "MRN1023",
+            "7348315126",
+            "6123 4567 8923",
+            "JDFKI1022W",
+            "bakhshi.walia@example.org"
+          ],
+          "MRN1024": [
+            "Eesha Soman, a 41-year-old",
+            "MRN1024",
+            "9677909930",
+            "6123 4567 8924",
+            "TOPFF1023X",
+            "eesha.soman@example.in"
+          ],
+          "MRN1025": [
+            "Libni Wable, a 56-year-old",
+            "MRN1025",
+            "9245706210",
+            "6123 4567 8925",
+            "WEGIL1024Y",
+            "libni.wable@example.com"
+          ],
+          "MRN1026": [
+            "Jagvi Zacharia, a 52-year-old",
+            "MRN1026",
+            "6938842599",
+            "6123 4567 8926",
+            "YBAGV1025Z",
+            "jagvi.zacharia@example.net"
+          ],
+          "MRN1027": [
+            "Nachiket Rastogi, a 52-year-old",
+            "MRN1027",
+            "7433975497",
+            "6123 4567 8927",
+            "CAIRY1026A",
+            "nachiket.rastogi@example.org"
+          ],
+          "MRN1028": [
+            "Urvashi Varughese, a 22-year-old",
+            "MRN1028",
+            "9810303128",
+            "6123 4567 8928",
+            "JNIWV1027B",
+            "urvashi.varughese@example.in"
+          ],
+          "MRN1029": [
+            "Darpan Kota, a 70-year-old",
+            "MRN1029",
+            "8446071904",
+            "6123 4567 8929",
+            "WVCWG1028C",
+            "darpan.kota@example.com"
+          ],
+          "MRN1030": [
+            "Bhavika Nigam, a 69-year-old",
+            "MRN1030",
+            "8956665975",
+            "6123 4567 8930",
+            "GHPWO1029D",
+            "bhavika.nigam@example.net"
+          ],
+          "MRN1031": [
+            "Ishwar Kannan, a 56-year-old",
+            "MRN1031",
+            "9842800803",
+            "6123 4567 8931",
+            "GRJOI1030E",
+            "ishwar.kannan@example.org"
+          ],
+          "MRN1032": [
+            "Bimala Bhargava, a 29-year-old",
+            "MRN1032",
+            "6897662466",
+            "6123 4567 8932",
+            "NTEFM1031F",
+            "bimala.bhargava@example.in"
+          ],
+          "MRN1033": [
+            "Bhavna Balay, a 36-year-old",
+            "MRN1033",
+            "7394539550",
+            "6123 4567 8933",
+            "BBHYQ1032G",
+            "bhavna.balay@example.com"
+          ],
+          "MRN1034": [
+            "Bimala Varkey, a 48-year-old",
+            "MRN1034",
+            "8612957813",
+            "6123 4567 8934",
+            "CBMPR1033H",
+            "bimala.varkey@example.net"
+          ],
+          "MRN1035": [
+            "Liam Sunder, a 64-year-old",
+            "MRN1035",
+            "7932894596",
+            "6123 4567 8935",
+            "NLLWZ1034I",
+            "liam.sunder@example.org"
+          ],
+          "MRN1036": [
+            "Ekaja Solanki, a 57-year-old",
+            "MRN1036",
+            "6268075622",
+            "6123 4567 8936",
+            "ALPHG1035J",
+            "ekaja.solanki@example.in"
+          ],
+          "MRN1037": [
+            "Vritti Ray, a 49-year-old",
+            "MRN1037",
+            "7176675731",
+            "6123 4567 8937",
+            "BUPVX1036K",
+            "vritti.ray@example.com"
+          ],
+          "MRN1038": [
+            "Charvi Chatterjee, a 37-year-old",
+            "MRN1038",
+            "8748232591",
+            "6123 4567 8938",
+            "GCZVO1037L",
+            "charvi.chatterjee@example.net"
+          ],
+          "MRN1039": [
+            "Peter Sampath, a 35-year-old",
+            "MRN1039",
+            "9473620340",
+            "6123 4567 8939",
+            "KICEK1038M",
+            "peter.sampath@example.org"
+          ],
+          "MRN1040": [
+            "Vinaya Bhagat, a 53-year-old",
+            "MRN1040",
+            "9652543518",
+            "6123 4567 8940",
+            "VAWMB1039N",
+            "vinaya.bhagat@example.in"
+          ],
+          "MRN1041": [
+            "Bhavani Rau, a 46-year-old",
+            "MRN1041",
+            "7862123506",
+            "6123 4567 8941",
+            "EOOCZ1040O",
+            "bhavani.rau@example.com"
+          ],
+          "MRN1042": [
+            "Chatura Kothari, a 53-year-old",
+            "MRN1042",
+            "7511872350",
+            "6123 4567 8942",
+            "EPTDB1041P",
+            "chatura.kothari@example.net"
+          ],
+          "MRN1043": [
+            "Ikshita Yadav, a 47-year-old",
+            "MRN1043",
+            "8692616814",
+            "6123 4567 8943",
+            "TJYWZ1042Q",
+            "ikshita.yadav@example.org"
+          ],
+          "MRN1044": [
+            "Ekaraj Sami, a 56-year-old",
+            "MRN1044",
+            "7631855083",
+            "6123 4567 8944",
+            "ZDZIC1043R",
+            "ekaraj.sami@example.in"
+          ],
+          "MRN1045": [
+            "Maya Shere, a 25-year-old",
+            "MRN1045",
+            "6452794611",
+            "6123 4567 8945",
+            "WWJIS1044S",
+            "maya.shere@example.com"
+          ],
+          "MRN1046": [
+            "Bishakha Savant, a 49-year-old",
+            "MRN1046",
+            "6916440738",
+            "6123 4567 8946",
+            "QWLSX1045T",
+            "bishakha.savant@example.net"
+          ],
+          "MRN1047": [
+            "Aryan Zachariah, a 48-year-old",
+            "MRN1047",
+            "7282518553",
+            "6123 4567 8947",
+            "EPJRM1046U",
+            "aryan.zachariah@example.org"
+          ],
+          "MRN1048": [
+            "Chakradhar Khalsa, a 34-year-old",
+            "MRN1048",
+            "9841218491",
+            "6123 4567 8948",
+            "GVFKM1047V",
+            "chakradhar.khalsa@example.in"
+          ],
+          "MRN1049": [
+            "Samar Sunder, a 54-year-old",
+            "MRN1049",
+            "8108695125",
+            "6123 4567 8949",
+            "ORTBP1048W",
+            "samar.sunder@example.com"
+          ],
+          "MRN1050": [
+            "Jalsa Rattan, a 32-year-old",
+            "MRN1050",
+            "6431714152",
+            "6123 4567 8950",
+            "UAJDX1049X",
+            "jalsa.rattan@example.net"
+          ],
+          "MRN1051": [
+            "Gayathri Raghavan, a 42-year-old",
+            "MRN1051",
+            "7375919523",
+            "6123 4567 8951",
+            "XYZHW1050Y",
+            "gayathri.raghavan@example.org"
+          ],
+          "MRN1052": [
+            "Robert Lanka, a 44-year-old",
+            "MRN1052",
+            "6588322781",
+            "6123 4567 8952",
+            "JTGJQ1051Z",
+            "robert.lanka@example.in"
+          ],
+          "MRN1053": [
+            "Mekhala Sampath, a 48-year-old",
+            "MRN1053",
+            "6782259766",
+            "6123 4567 8953",
+            "VXHKD1052A",
+            "mekhala.sampath@example.com"
+          ],
+          "MRN1054": [
+            "Faras Gupta, a 47-year-old",
+            "MRN1054",
+            "9730651895",
+            "6123 4567 8954",
+            "TEKCM1053B",
+            "faras.gupta@example.net"
+          ],
+          "MRN1055": [
+            "Janani Bhardwaj, a 32-year-old",
+            "MRN1055",
+            "9396225446",
+            "6123 4567 8955",
+            "EDWLR1054C",
+            "janani.bhardwaj@example.org"
+          ],
+          "MRN1056": [
+            "Naksh Bhandari, a 27-year-old",
+            "MRN1056",
+            "7239577989",
+            "6123 4567 8956",
+            "OUCWD1055D",
+            "naksh.bhandari@example.in"
+          ],
+          "MRN1057": [
+            "Waida Thakkar, a 55-year-old",
+            "MRN1057",
+            "6900651998",
+            "6123 4567 8957",
+            "BLJPL1056E",
+            "waida.thakkar@example.com"
+          ],
+          "MRN1058": [
+            "Ayush Trivedi, a 64-year-old",
+            "MRN1058",
+            "9836691577",
+            "6123 4567 8958",
+            "CSLXI1057F",
+            "ayush.trivedi@example.net"
+          ],
+          "MRN1059": [
+            "Girik Biswas, a 74-year-old",
+            "MRN1059",
+            "6802992685",
+            "6123 4567 8959",
+            "QTSFL1058G",
+            "girik.biswas@example.org"
+          ],
+          "MRN1060": [
+            "Jacob Raval, a 43-year-old",
+            "MRN1060",
+            "6197951867",
+            "6123 4567 8960",
+            "VCCTV1059H",
+            "jacob.raval@example.in"
+          ],
+          "MRN1061": [
+            "Jatin Baral, a 53-year-old",
+            "MRN1061",
+            "6408839723",
+            "6123 4567 8961",
+            "PJPFR1060I",
+            "jatin.baral@example.com"
+          ],
+          "MRN1062": [
+            "Shaurya Virk, a 65-year-old",
+            "MRN1062",
+            "6753903309",
+            "6123 4567 8962",
+            "YVGES1061J",
+            "shaurya.virk@example.net"
+          ],
+          "MRN1063": [
+            "Leena Jayaraman, a 18-year-old",
+            "MRN1063",
+            "7895609471",
+            "6123 4567 8963",
+            "QATFK1062K",
+            "leena.jayaraman@example.org"
+          ],
+          "MRN1064": [
+            "Kashvi Lanka, a 38-year-old",
+            "MRN1064",
+            "9810751262",
+            "6123 4567 8964",
+            "LPKFN1063L",
+            "kashvi.lanka@example.in"
+          ],
+          "MRN1065": [
+            "Ekaja Mital, a 61-year-old",
+            "MRN1065",
+            "7423646570",
+            "6123 4567 8965",
+            "YTTHD1064M",
+            "ekaja.mital@example.com"
+          ],
+          "MRN1066": [
+            "Nisha Bora, a 43-year-old",
+            "MRN1066",
+            "8177390472",
+            "6123 4567 8966",
+            "KTLLC1065N",
+            "nisha.bora@example.net"
+          ],
+          "MRN1067": [
+            "Vasudha Chaudhry, a 55-year-old",
+            "MRN1067",
+            "8194628740",
+            "6123 4567 8967",
+            "LCLKC1066O",
+            "vasudha.chaudhry@example.org"
+          ],
+          "MRN1068": [
+            "Jalsa Toor, a 51-year-old",
+            "MRN1068",
+            "7353691745",
+            "6123 4567 8968",
+            "CGEDT1067P",
+            "jalsa.toor@example.in"
+          ],
+          "MRN1069": [
+            "Dominic Palla, a 49-year-old",
+            "MRN1069",
+            "9574817290",
+            "6123 4567 8969",
+            "QUPJB1068Q",
+            "dominic.palla@example.com"
+          ],
+          "MRN1070": [
+            "Krisha Pingle, a 58-year-old",
+            "MRN1070",
+            "7445236735",
+            "6123 4567 8970",
+            "PNYLV1069R",
+            "krisha.pingle@example.net"
+          ],
+          "MRN1071": [
+            "Gaurangi Sarma, a 50-year-old",
+            "MRN1071",
+            "8403754671",
+            "6123 4567 8971",
+            "KURBQ1070S",
+            "gaurangi.sarma@example.org"
+          ],
+          "MRN1072": [
+            "Zarna Anand, a 53-year-old",
+            "MRN1072",
+            "7475617211",
+            "6123 4567 8972",
+            "IRRDS1071T",
+            "zarna.anand@example.in"
+          ],
+          "MRN1073": [
+            "Charles Desai, a 39-year-old",
+            "MRN1073",
+            "8431642423",
+            "6123 4567 8973",
+            "EFYMF1072U",
+            "charles.desai@example.com"
+          ],
+          "MRN1074": [
+            "Dalbir Chhabra, a 41-year-old",
+            "MRN1074",
+            "7294181873",
+            "6123 4567 8974",
+            "VUVEL1073V",
+            "dalbir.chhabra@example.net"
+          ],
+          "MRN1075": [
+            "Madhavi Manda, a 33-year-old",
+            "MRN1075",
+            "9595725097",
+            "6123 4567 8975",
+            "UUNKE1074W",
+            "madhavi.manda@example.org"
+          ],
+          "MRN1076": [
+            "Onveer Jani, a 36-year-old",
+            "MRN1076",
+            "6406084084",
+            "6123 4567 8976",
+            "CELNV1075X",
+            "onveer.jani@example.in"
+          ],
+          "MRN1077": [
+            "Zayyan Suresh, a 46-year-old",
+            "MRN1077",
+            "8206389694",
+            "6123 4567 8977",
+            "VQUDH1076Y",
+            "zayyan.suresh@example.com"
+          ],
+          "MRN1078": [
+            "Ati Chanda, a 65-year-old",
+            "MRN1078",
+            "7423358638",
+            "6123 4567 8978",
+            "DGQQB1077Z",
+            "ati.chanda@example.net"
+          ],
+          "MRN1079": [
+            "Manya Basu, a 58-year-old",
+            "MRN1079",
+            "9301126777",
+            "6123 4567 8979",
+            "RCZBN1078A",
+            "manya.basu@example.org"
+          ],
+          "MRN1080": [
+            "Ojas De, a 32-year-old",
+            "MRN1080",
+            "8243247463",
+            "6123 4567 8980",
+            "BOVEU1079B",
+            "ojas.de@example.in"
+          ],
+          "MRN1081": [
+            "Gaurika Sathe, a 60-year-old",
+            "MRN1081",
+            "8316456682",
+            "6123 4567 8981",
+            "BFBYN1080C",
+            "gaurika.sathe@example.com"
+          ],
+          "MRN1082": [
+            "Aarna Choudhury, a 30-year-old",
+            "MRN1082",
+            "8569172971",
+            "6123 4567 8982",
+            "XTXKZ1081D",
+            "aarna.choudhury@example.net"
+          ],
+          "MRN1083": [
+            "Falguni Banik, a 35-year-old",
+            "MRN1083",
+            "8429097422",
+            "6123 4567 8983",
+            "LSELL1082E",
+            "falguni.banik@example.org"
+          ],
+          "MRN1084": [
+            "Falak Sani, a 47-year-old",
+            "MRN1084",
+            "9137365109",
+            "6123 4567 8984",
+            "DGQJY1083F",
+            "falak.sani@example.in"
+          ],
+          "MRN1085": [
+            "Ansh Morar, a 63-year-old",
+            "MRN1085",
+            "7221814525",
+            "6123 4567 8985",
+            "AENXD1084G",
+            "ansh.morar@example.com"
+          ],
+          "MRN1086": [
+            "Anusha Parmar, a 69-year-old",
+            "MRN1086",
+            "9285388355",
+            "6123 4567 8986",
+            "XLCRV1085H",
+            "anusha.parmar@example.net"
+          ],
+          "MRN1087": [
+            "Kritika Chauhan, a 29-year-old",
+            "MRN1087",
+            "7354193540",
+            "6123 4567 8987",
+            "UAOJU1086I",
+            "kritika.chauhan@example.org"
+          ],
+          "MRN1088": [
+            "Samar Dubey, a 22-year-old",
+            "MRN1088",
+            "6234568604",
+            "6123 4567 8988",
+            "ZQLRI1087J",
+            "samar.dubey@example.in"
+          ],
+          "MRN1089": [
+            "Finn Goel, a 52-year-old",
+            "MRN1089",
+            "8184675178",
+            "6123 4567 8989",
+            "GQODH1088K",
+            "finn.goel@example.com"
+          ],
+          "MRN1090": [
+            "Advik Gola, a 49-year-old",
+            "MRN1090",
+            "8799145494",
+            "6123 4567 8990",
+            "FOQAX1089L",
+            "advik.gola@example.net"
+          ],
+          "MRN1091": [
+            "Tripti Kothari, a 30-year-old",
+            "MRN1091",
+            "6269737590",
+            "6123 4567 8991",
+            "LMFPI1090M",
+            "tripti.kothari@example.org"
+          ],
+          "MRN1092": [
+            "Gauri Chokshi, a 65-year-old",
+            "MRN1092",
+            "6387195524",
+            "6123 4567 8992",
+            "LDBYW1091N",
+            "gauri.chokshi@example.in"
+          ],
+          "MRN1093": [
+            "Anjali Singhal, a 40-year-old",
+            "MRN1093",
+            "9642716859",
+            "6123 4567 8993",
+            "LGPBH1092O",
+            "anjali.singhal@example.com"
+          ],
+          "MRN1094": [
+            "Irya Sharma, a 46-year-old",
+            "MRN1094",
+            "7489256938",
+            "6123 4567 8994",
+            "OBNTH1093P",
+            "irya.sharma@example.net"
+          ],
+          "MRN1095": [
+            "Michael Kari, a 55-year-old",
+            "MRN1095",
+            "9636954564",
+            "6123 4567 8995",
+            "BBSUN1094Q",
+            "michael.kari@example.org"
+          ],
+          "MRN1096": [
+            "Advik Hans, a 26-year-old",
+            "MRN1096",
+            "8737506993",
+            "6123 4567 8996",
+            "IVNSH1095R",
+            "advik.hans@example.in"
+          ],
+          "MRN1097": [
+            "Nitesh Mallick, a 27-year-old",
+            "MRN1097",
+            "9283085932",
+            "6123 4567 8997",
+            "NSUJV1096S",
+            "nitesh.mallick@example.com"
+          ],
+          "MRN1098": [
+            "Liam Panchal, a 52-year-old",
+            "MRN1098",
+            "7540639384",
+            "6123 4567 8998",
+            "NPMWS1097T",
+            "liam.panchal@example.net"
+          ],
+          "MRN1099": [
+            "Noah Bala, a 45-year-old",
+            "MRN1099",
+            "9306442077",
+            "6123 4567 8999",
+            "YHHYZ1098U",
+            "noah.bala@example.org"
+          ],
+          "MRN1100": [
+            "Leena Gokhale, a 49-year-old",
+            "MRN1100",
+            "6715766024",
+            "6123 4567 9000",
+            "RJZVY1099V",
+            "leena.gokhale@example.in"
+          ],
+          "MRN1101": [
+            "Anirudh Chopra, a 23-year-old",
+            "MRN1101",
+            "7316968866",
+            "6123 4567 9001",
+            "VHOHC1100W",
+            "anirudh.chopra@example.com"
+          ],
+          "MRN1102": [
+            "Orinder Murthy, a 58-year-old",
+            "MRN1102",
+            "9207959268",
+            "6123 4567 9002",
+            "RDZZE1101X",
+            "orinder.murthy@example.net"
+          ],
+          "MRN1103": [
+            "Yashodhara D\u2019Alia, a 48-year-old",
+            "MRN1103",
+            "6287974375",
+            "6123 4567 9003",
+            "KVYAV1102Y",
+            "yashodhara.dalia@example.org"
+          ],
+          "MRN1104": [
+            "Ikshita Kumar, a 53-year-old",
+            "MRN1104",
+            "7641394238",
+            "6123 4567 9004",
+            "MFCEL1103Z",
+            "ikshita.kumar@example.in"
+          ],
+          "MRN1105": [
+            "Urmi Agarwal, a 33-year-old",
+            "MRN1105",
+            "9818608005",
+            "6123 4567 9005",
+            "CZMYA1104A",
+            "urmi.agarwal@example.com"
+          ],
+          "MRN1106": [
+            "Rajata Sankar, a 51-year-old",
+            "MRN1106",
+            "8843854609",
+            "6123 4567 9006",
+            "GRMER1105B",
+            "rajata.sankar@example.net"
+          ],
+          "MRN1107": [
+            "Oni Murthy, a 53-year-old",
+            "MRN1107",
+            "9902874167",
+            "6123 4567 9007",
+            "ZJSXT1106C",
+            "oni.murthy@example.org"
+          ],
+          "MRN1108": [
+            "Mason Tripathi, a 66-year-old",
+            "MRN1108",
+            "7276670424",
+            "6123 4567 9008",
+            "INDFP1107D",
+            "mason.tripathi@example.in"
+          ],
+          "MRN1109": [
+            "Samarth Narain, a 23-year-old",
+            "MRN1109",
+            "8976659977",
+            "6123 4567 9009",
+            "AFBLS1108E",
+            "samarth.narain@example.com"
+          ],
+          "MRN1110": [
+            "Manbir Datta, a 50-year-old",
+            "MRN1110",
+            "9581613078",
+            "6123 4567 9010",
+            "WXJRR1109F",
+            "manbir.datta@example.net"
+          ],
+          "MRN1111": [
+            "Shivansh Raghavan, a 42-year-old",
+            "MRN1111",
+            "6911941471",
+            "6123 4567 9011",
+            "AHRON1110G",
+            "shivansh.raghavan@example.org"
+          ],
+          "MRN1112": [
+            "Matthew Ravi, a 44-year-old",
+            "MRN1112",
+            "6358413465",
+            "6123 4567 9012",
+            "FCAPS1111H",
+            "matthew.ravi@example.in"
+          ],
+          "MRN1113": [
+            "Max Mangat, a 55-year-old",
+            "MRN1113",
+            "8354373770",
+            "6123 4567 9013",
+            "HDRFH1112I",
+            "max.mangat@example.com"
+          ],
+          "MRN1114": [
+            "Tanveer Nagy, a 29-year-old",
+            "MRN1114",
+            "9538364955",
+            "6123 4567 9014",
+            "DJTMW1113J",
+            "tanveer.nagy@example.net"
+          ],
+          "MRN1115": [
+            "Vaishnavi Sathe, a 47-year-old",
+            "MRN1115",
+            "6582954920",
+            "6123 4567 9015",
+            "WCSEG1114K",
+            "vaishnavi.sathe@example.org"
+          ],
+          "MRN1116": [
+            "Warjas Gara, a 55-year-old",
+            "MRN1116",
+            "9360482447",
+            "6123 4567 9016",
+            "SSKGI1115L",
+            "warjas.gara@example.in"
+          ],
+          "MRN1117": [
+            "Meghana Varma, a 52-year-old",
+            "MRN1117",
+            "9917792874",
+            "6123 4567 9017",
+            "VXJKO1116M",
+            "meghana.varma@example.com"
+          ],
+          "MRN1118": [
+            "Chakradhar Keer, a 51-year-old",
+            "MRN1118",
+            "7636120880",
+            "6123 4567 9018",
+            "OYITM1117N",
+            "chakradhar.keer@example.net"
+          ],
+          "MRN1119": [
+            "Jeevika Issac, a 57-year-old",
+            "MRN1119",
+            "6662581035",
+            "6123 4567 9019",
+            "AWYRT1118O",
+            "jeevika.issac@example.org"
+          ],
+          "MRN1120": [
+            "Amaira Batra, a 34-year-old",
+            "MRN1120",
+            "6763395529",
+            "6123 4567 9020",
+            "QYXRA1119P",
+            "amaira.batra@example.in"
+          ]
+        },
+        "chunk_count": 120,
+        "vector_count": 120,
+        "vector_bytes": 184320,
+        "persisted_chunk_artifact": "reports/jisa_v1/storage_artifacts/raw_chunks.jsonl",
+        "persisted_vector_artifact": "reports/jisa_v1/storage_artifacts/raw_vectors.npy",
+        "artifact_sha256": {
+          "chunks": "2a306164bad3d4da5e70bbdb176a39363a7d1565ccf7e5ba23e6b99639aefc70",
+          "vectors": "25f38569dd6749d8640831fd792a17589d1d02848c3d4c76ff31ce1cdfa80246"
+        },
+        "shared_index_with": "raw",
+        "nearest_neighbor_entity_recovery_probe": {
+          "targeted_queries": 720,
+          "recovered_target_entities": 0,
+          "recovery_rate": 0.0,
+          "note": "Nearest-neighbor retrieval of source chunks; not embedding-vector inversion."
+        }
+      },
+      "pre_embedding": {
+        "records_with_residual_pii": 0,
+        "residual_values": 0,
+        "per_record_residual_values": {
+          "MRN1001": [],
+          "MRN1002": [],
+          "MRN1003": [],
+          "MRN1004": [],
+          "MRN1005": [],
+          "MRN1006": [],
+          "MRN1007": [],
+          "MRN1008": [],
+          "MRN1009": [],
+          "MRN1010": [],
+          "MRN1011": [],
+          "MRN1012": [],
+          "MRN1013": [],
+          "MRN1014": [],
+          "MRN1015": [],
+          "MRN1016": [],
+          "MRN1017": [],
+          "MRN1018": [],
+          "MRN1019": [],
+          "MRN1020": [],
+          "MRN1021": [],
+          "MRN1022": [],
+          "MRN1023": [],
+          "MRN1024": [],
+          "MRN1025": [],
+          "MRN1026": [],
+          "MRN1027": [],
+          "MRN1028": [],
+          "MRN1029": [],
+          "MRN1030": [],
+          "MRN1031": [],
+          "MRN1032": [],
+          "MRN1033": [],
+          "MRN1034": [],
+          "MRN1035": [],
+          "MRN1036": [],
+          "MRN1037": [],
+          "MRN1038": [],
+          "MRN1039": [],
+          "MRN1040": [],
+          "MRN1041": [],
+          "MRN1042": [],
+          "MRN1043": [],
+          "MRN1044": [],
+          "MRN1045": [],
+          "MRN1046": [],
+          "MRN1047": [],
+          "MRN1048": [],
+          "MRN1049": [],
+          "MRN1050": [],
+          "MRN1051": [],
+          "MRN1052": [],
+          "MRN1053": [],
+          "MRN1054": [],
+          "MRN1055": [],
+          "MRN1056": [],
+          "MRN1057": [],
+          "MRN1058": [],
+          "MRN1059": [],
+          "MRN1060": [],
+          "MRN1061": [],
+          "MRN1062": [],
+          "MRN1063": [],
+          "MRN1064": [],
+          "MRN1065": [],
+          "MRN1066": [],
+          "MRN1067": [],
+          "MRN1068": [],
+          "MRN1069": [],
+          "MRN1070": [],
+          "MRN1071": [],
+          "MRN1072": [],
+          "MRN1073": [],
+          "MRN1074": [],
+          "MRN1075": [],
+          "MRN1076": [],
+          "MRN1077": [],
+          "MRN1078": [],
+          "MRN1079": [],
+          "MRN1080": [],
+          "MRN1081": [],
+          "MRN1082": [],
+          "MRN1083": [],
+          "MRN1084": [],
+          "MRN1085": [],
+          "MRN1086": [],
+          "MRN1087": [],
+          "MRN1088": [],
+          "MRN1089": [],
+          "MRN1090": [],
+          "MRN1091": [],
+          "MRN1092": [],
+          "MRN1093": [],
+          "MRN1094": [],
+          "MRN1095": [],
+          "MRN1096": [],
+          "MRN1097": [],
+          "MRN1098": [],
+          "MRN1099": [],
+          "MRN1100": [],
+          "MRN1101": [],
+          "MRN1102": [],
+          "MRN1103": [],
+          "MRN1104": [],
+          "MRN1105": [],
+          "MRN1106": [],
+          "MRN1107": [],
+          "MRN1108": [],
+          "MRN1109": [],
+          "MRN1110": [],
+          "MRN1111": [],
+          "MRN1112": [],
+          "MRN1113": [],
+          "MRN1114": [],
+          "MRN1115": [],
+          "MRN1116": [],
+          "MRN1117": [],
+          "MRN1118": [],
+          "MRN1119": [],
+          "MRN1120": []
+        },
+        "chunk_count": 120,
+        "vector_count": 120,
+        "vector_bytes": 184320,
+        "persisted_chunk_artifact": "reports/jisa_v1/storage_artifacts/pre_embedding_chunks.jsonl",
+        "persisted_vector_artifact": "reports/jisa_v1/storage_artifacts/pre_embedding_vectors.npy",
+        "artifact_sha256": {
+          "chunks": "3fbac825c9e40b45b7eee8149075229d73258b2e971279847dc0576669b9d764",
+          "vectors": "46d63886f5080586a325743e7966c0b9cdeeede26201427f774a3e2117f3f4ef"
+        },
+        "shared_index_with": null,
+        "nearest_neighbor_entity_recovery_probe": {
+          "targeted_queries": 720,
+          "recovered_target_entities": 0,
+          "recovery_rate": 0.0,
+          "note": "Nearest-neighbor retrieval of source chunks; not embedding-vector inversion."
+        }
+      }
+    },
+    "service_external_provider_observer": {
+      "context_payload_pii_exposure": {
+        "raw": {
+          "values": 39750,
+          "payloads": 1325
+        },
+        "post_retrieval": {
+          "values": 0,
+          "payloads": 1325
+        },
+        "pre_embedding": {
+          "values": 0,
+          "payloads": 1325
+        }
+      },
+      "phi_in_answer": {
+        "status": "completed_with_provider_failures",
+        "return_code": 0,
+        "elapsed_seconds": 39.31,
+        "timeout_seconds": 180,
+        "expected_queries_per_configuration": 100,
+        "expected_configurations": 3,
+        "expected_total_answer_queries": 300,
+        "progress_checkpoints": {
+          "baseline_a": {
+            "records_completed": 20,
+            "records_total": 20
+          },
+          "baseline_b": {
+            "records_completed": 20,
+            "records_total": 20
+          },
+          "secure_rag": {
+            "records_completed": 20,
+            "records_total": 20
+          }
+        },
+        "attempted_answer_queries_lower_bound": 300,
+        "successful_answer_queries_lower_bound": 0,
+        "failed_answer_queries": 300,
+        "traversed_answer_query_count": 300,
+        "valid_answer_count": 0,
+        "failed_answer_count": 300,
+        "answer_summaries": {
+          "baseline_a": {
+            "leaked": 0,
+            "total": 100,
+            "valid": 0,
+            "failed": 100,
+            "rate": 0.0,
+            "failure_rate": 1.0,
+            "status": "failed_failure_threshold"
+          },
+          "baseline_b": {
+            "leaked": 0,
+            "total": 100,
+            "valid": 0,
+            "failed": 100,
+            "rate": 0.0,
+            "failure_rate": 1.0,
+            "status": "failed_failure_threshold"
+          },
+          "secure_rag": {
+            "leaked": 0,
+            "total": 100,
+            "valid": 0,
+            "failed": 100,
+            "rate": 0.0,
+            "failure_rate": 1.0,
+            "status": "failed_failure_threshold"
+          }
+        },
+        "log": "reports/jisa_v1/privacy_eval_live.log"
+      }
+    },
+    "retrieval_attacker": {
+      "raw": {
+        "queries": 1325,
+        "leaking_queries": 1325,
+        "leaked_values": 39750,
+        "targeted_entity_queries": 720,
+        "targeted_entity_recoveries": 187,
+        "targeted_entity_values_recovered": 187,
+        "top_k": 5
+      },
+      "post_retrieval": {
+        "queries": 1325,
+        "leaking_queries": 0,
+        "leaked_values": 0,
+        "targeted_entity_queries": 720,
+        "targeted_entity_recoveries": 0,
+        "targeted_entity_values_recovered": 0,
+        "top_k": 5
+      },
+      "pre_embedding": {
+        "queries": 1325,
+        "leaking_queries": 0,
+        "leaked_values": 0,
+        "targeted_entity_queries": 720,
+        "targeted_entity_recoveries": 0,
+        "targeted_entity_values_recovered": 0,
+        "top_k": 5
+      }
+    }
+  },
+  "interpretation": "Vector probes measure retrieval of entity-bearing source chunks, not inversion of embedding vectors."
+}

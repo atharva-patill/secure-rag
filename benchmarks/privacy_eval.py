@@ -469,11 +469,6 @@ def run_phi_in_answer(
         if total_attempts == 0:
             total_attempts = total
         failure_rate = failed / total if total else 0.0
-        if failure_rate > MAX_LLM_FAILURE_RATE:
-            raise RuntimeError(
-                f"LLM failure rate too high for config={cid}: "
-                f"{failed}/{total} ({failure_rate:.1%})"
-            )
 
         results[cid] = {
             "_summary": {
@@ -482,6 +477,12 @@ def run_phi_in_answer(
                 "valid": valid,
                 "failed": failed,
                 "rate": leaked / valid if valid else 0.0,
+                "failure_rate": failure_rate,
+                "status": (
+                    "failed_failure_threshold"
+                    if failure_rate > MAX_LLM_FAILURE_RATE
+                    else "completed"
+                ),
             }
         }
 

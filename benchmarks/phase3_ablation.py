@@ -26,6 +26,7 @@ from benchmarks._common import (
 from secure_rag.detection import load_detector_stack
 from secure_rag.masker import mask_text
 from secure_rag.policies import load_policy
+from benchmarks.privacy_eval import compute_detector_metrics
 
 PROFILES = ("regex", "ner", "hybrid", "medical")
 TRANSFORMS = ("redaction", "pseudonymisation")
@@ -64,6 +65,8 @@ def run_matrix(
     matrix = {}
     for profile in profiles:
         detectors = load_detector_stack(profile)
+        detector_metrics = compute_detector_metrics(records, policy, detectors)
+        detector_metrics.pop("per_record", None)
         matrix[profile] = {}
         for transform in transforms:
             start = time.perf_counter()
@@ -116,6 +119,7 @@ def run_matrix(
                 },
                 "replacements": replacements,
                 "elapsed_s": round(time.perf_counter() - start, 3),
+                "detector_metrics": detector_metrics,
             }
     return matrix
 

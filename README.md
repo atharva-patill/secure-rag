@@ -316,45 +316,35 @@ the medical policy and 960 present PII values:
 These are masking-only measurements: they establish that detection removed the
 present PII values before embedding, not that the end-to-end system is private.
 
-### Phase 1 results (synthetic medical benchmark)
+### JISA Paper 1 evaluation (synthetic medical benchmark)
 
-| Measurement | Raw / Post | Pre (Secure RAG) |
-|---|---|---|
-| Document leakage, 20-record test split | 100% | 0% |
-| Retrieval leakage @5, all queries | 100% | 0% |
-| Masking recall, 124 present values | — | 100% |
-| Retrieval Hit@5, 120 records / 605 queries | 84.46% | 74.55% |
-| Retrieval nDCG@5 | 64.16% | 57.42% |
+The unified Phase 3 pipeline was re-measured on all 120 records and 605 v3
+queries over three declared record-order seeds. At `k=5`, mean retrieval
+metrics were:
 
-These are synthetic-dataset measurements, not a guarantee of the same rates on
-real records. They predate the Phase 3 single-pass masking refactor:
-placeholder text changed for 88 records because field labels such as `Aadhaar`,
-`PAN`, `DOB`, and `MRN` are no longer re-masked as `[ORG_MASKED]`. Re-measure
-retrieval utility in Phase 4 before citing the utility rows. Read the caveats
-before citing any number:
+| Configuration | Recall@5 | Precision@5 | MRR@5 | nDCG@5 |
+|---|---:|---:|---:|---:|
+| Raw | 0.837 | 0.176 | 0.577 | 0.642 |
+| Post-retrieval masking | 0.837 | 0.176 | 0.577 | 0.642 |
+| Pre-embedding redaction | 0.741 | 0.156 | 0.523 | 0.577 |
+| Pre-embedding document-scoped pseudonymisation | 0.726 | 0.153 | 0.508 | 0.562 |
 
-- **Lexical saturation at `@1`.** Anchored MED utility queries are close to the
-  source record, so every configuration scores `0.900` at `@1`; the masking gap
-  is only visible at `@3`–`@5` (nDCG@3 `0.9595 → 0.9553` for the 20-record test
-  split). Do not report `@1` as evidence that masking is free.
-- **Approximate per-label attribution.** Canonical labels collapse detector
-  labels, and a value detected under another label counts as a false negative
-  for its field. MRN consequently reports 0% per-label recall despite 100%
-  value-level masking recall.
-- **Policy-driven over-masking in FPR.** The overall detector FPR of 6.6%
-  includes masking of organizations and dates that are not in the synthetic
-  `pii` dictionary, so it mixes genuine errors with intentional conservatism.
-- **Test-split-only privacy utility.** The privacy harness evaluates the
-  20-record test split. The 0% pre-masking leakage on that split does not cover
-  the full-corpus masking probe reported above.
-- **PHI-in-answer needs a key.** The full traversal is implemented and tested,
-  but the live rate was not measured locally; do not report it without a
-  recorded run.
-- **Single-pass masking.** Detection and transformation now run in one pass on
-  the original text, so span metrics and masking recall share the same pass.
+The seeds yield identical scores because record order does not change the
+nearest-neighbor results for this corpus; all per-seed rows are retained. The
+attacker evaluation found 720 residual values across 120 raw-index records and
+none in the pre-embedding index. Across 1,325 canonical plus targeted retrieval
+probes, PII appeared in raw contexts and not in masked post-retrieval or
+pre-embedding contexts. These are corpus-specific measurements. The complete
+tables, JSON/CSV artifacts, data hashes, seed manifest, attack interpretation,
+and exact runtime/storage measures are in [`reports/jisa_v1/`](reports/jisa_v1/).
+Run `bash scripts/reproduce_jisa.sh` to regenerate them.
 
-See [`reports/phase1_eval_harness_repair.md`](reports/phase1_eval_harness_repair.md)
-for the full before/after comparison and reproduction commands.
+The corpus is synthetic. These measurements support claims about
+pre-embedding, document-side protection and the measured privacy–utility
+trade-off only. The configured answer provider failed its availability
+threshold during the live PHI-in-answer run, so no answer-leakage rate is
+reported. Its attempted, successful, and failed query counts are recorded in
+the bundle. See the bundle README for measurement limits and table mapping.
 
 ---
 

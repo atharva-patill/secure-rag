@@ -10,9 +10,9 @@ try:
     import termios
     import tty
 except ImportError:  # pragma: no cover - Windows fallback
-    select = None
-    termios = None
-    tty = None
+    select = None  # type: ignore[assignment]
+    termios = None  # type: ignore[assignment]
+    tty = None  # type: ignore[assignment]
 
 import typer
 from rich.console import Console
@@ -101,7 +101,7 @@ def _drain_escape_sequence():
 def _read_interactive_composer() -> str:
     fd = sys.stdin.fileno()
     old_settings = termios.tcgetattr(fd)
-    buffer = []
+    buffer: list[str] = []
 
     try:
         tty.setcbreak(fd)

@@ -133,68 +133,29 @@ python3 benchmarks/privacy_eval.py
 python3 benchmarks/phase3_ablation.py
 ```
 
-### Phase 1 measured results
+### JISA Paper 1 frozen evaluation
 
-On the 20-record MED test split (100 queries):
+The post-Phase 3 re-measurement covers 120 records and all 605 v3 queries over
+seeds 42, 43, and 44. At `k=5`:
 
-| Configuration | Document leakage | Retrieval leakage @5 | Masking recall |
-|---|---|---|---|
-| Baseline A (raw) | 100% | 100% | — |
-| Baseline B (post) | 100% | 100% | — |
-| Secure RAG (pre) | 0% | 0% | 100% (124 present values) |
+| Configuration | Recall@5 | Precision@5 | MRR@5 | nDCG@5 |
+|---|---:|---:|---:|---:|
+| Raw / post-retrieval | 0.837 | 0.176 | 0.577 | 0.642 |
+| Pre-embedding redaction | 0.741 | 0.156 | 0.523 | 0.577 |
+| Pre-embedding document-scoped pseudonymisation | 0.726 | 0.153 | 0.508 | 0.562 |
 
-On the full 120-record retrieval benchmark (605 anchored queries), Secure RAG
-trades utility against the raw baseline: Hit@5 `84.46% → 74.55%`, nDCG@5
-`64.16% → 57.42%`.
+All seed rows are identical because record-order changes do not alter nearest
+neighbors in this corpus. The saved artifacts retain those rows and the exact
+run configuration. The independent detector/transformation probe found
+0/120 residual-leak records for hybrid and medical, versus 120/120 for regex
+and NER. Per-profile precision, recall, and FPR are included in the bundle.
 
-These utility rows predate the Phase 3 single-pass masking refactor. Placeholder
-text changed for 88 records (field labels such as `Aadhaar`, `PAN`, `DOB`, and
-`MRN` are no longer re-masked as `[ORG_MASKED]`), so re-measure utility in Phase
-4 before citing them.
-
-### Phase 3 detector/transform ablation
-
-`benchmarks/phase3_ablation.py` masks all 120 records under each profile and
-transform and writes `reports/phase3/ablations.{json,md}`. With the medical
-policy and 960 present PII values:
-
-| Profile | Transform | Residual-leak records | Masking recall |
-|---|---|---|---|
-| `regex` | redaction / pseudonymisation | 120 | 87.5% |
-| `ner` | redaction / pseudonymisation | 120 | 50.3% |
-| `hybrid` | redaction / pseudonymisation | 0 | 100% |
-| `medical` | redaction / pseudonymisation | 0 | 100% |
-
-This is a masking-only probe, not an end-to-end privacy measurement.
-
-## Phase 1 caveats
-
-Cite these with the numbers above:
-
-1. **Lexical saturation at `@1`.** Anchored MED utility queries are close to
-   the source records, so all configurations score `0.900` at `@1`; the masking
-   gap appears only at `@3`–`@5`. Do not present `@1` as evidence that masking
-   is free.
-2. **Approximate per-label detector attribution.** Canonical labels collapse
-   detector labels (for example `GPE/LOC → ADDRESS`), and a value detected under
-   another label counts as a false negative for its field. MRN reports 0%
-   per-label recall even though value-level masking recall is 100%.
-3. **Policy-driven over-masking in FPR.** The overall detector FPR of 6.6%
-   includes organizations and dates that are not in the synthetic `pii`
-   dictionary. It mixes genuine errors with intentional conservatism.
-4. **Residual NER leakage (resolved in Phase 3).** Five records (`MED046`,
-   `MED052`, `MED096`, `MED110`, `MED120`) retained raw names because
-   `en_core_web_sm` does not tag them as `PERSON`. The Phase 3 contextual name
-   detector now masks them, and NER failures fail closed instead of returning
-   silently. The 0% pre-masking leakage above remains a test-split number; the
-   full-corpus masking probe is in `reports/phase3/ablations.json`.
-5. **Test-split-only privacy utility.** The privacy harness evaluates the
-   20-record test split; anchors are derived within that split.
-6. **PHI-in-answer needs a live key.** The full traversal is implemented and
-   unit-tested, but the local Phase 1 run used `HF_API_KEY=dummy-for-test` and
-   therefore skipped the real rate.
-7. **Single-pass masking.** Detection and transformation run in one pass on the
-   original text, so span metrics and masking recall share the same pass.
+See [`reports/jisa_v1/README.md`](../reports/jisa_v1/README.md) for the
+manuscript table map, full JSON/CSV results, threat-model matrix, runtime and
+storage measures, dataset hashes, and seed manifest. Regenerate with
+`bash scripts/reproduce_jisa.sh`. PHI-in-answer uses the configured provider
+when a live `HF_API_KEY` is available. Provider failures are recorded per
+configuration and do not discard the deterministic privacy tables.
 
 ## Scope of claims
 
@@ -223,10 +184,13 @@ Phase 1 replaced the template-collision v2 task with v3 and added nDCG support
 plus provenance metadata. v2 (`ground_truth_v2.json`) remains readable for
 compatibility and historical comparison.
 
-> **Staleness note (P3-08b).** The six retrieval runners still build their own
-> masked/raw indices rather than calling `secure_rag.pipeline.index_records()`.
-> Reports generated before Phase 3 also predate the contextual name detector.
-> Treat their masking-related deltas as historical until the runners are
-> migrated.
-
 Historical v1 artifacts are archived at `benchmarks/retrieval/_archive_v1/`.
+
+## JISA Paper 1 reproducibility bundle
+
+`python3 scripts/reproduce_jisa.sh` runs the full reproducibility workflow and
+writes frozen outputs under `reports/jisa_v1/`. The seeded utility evaluation
+uses all 120 records and 605 queries in v3, shares one raw index between `raw`
+and `post_retrieval`, and compares document-side redaction and
+document-scoped pseudonymisation. See the bundle README for artifact-to-table
+mapping. Live PHI-in-answer evaluation requires `HF_API_KEY`.
