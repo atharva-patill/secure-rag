@@ -82,10 +82,10 @@ Probes: 1325 retrieval probes (605 canonical queries + 720 targeted entity queri
 
 | Configuration | Residual PII records (storage) | Residual PII values | Retrieval probes with leakage / 1325 | Leaked values | Targeted entity recoveries / 720 |
 |---|---:|---:|---:|---:|---:|
-| Raw | 120 | 720 | 1325 / 1325 | 39750 | 187 / 720 |
+| Raw | 120 | 720 | 1325 / 1325 | 39750 | 188 / 720 |
 | Post-retrieval | 120 | 720 | 0 / 1325 | 0 | 0 / 720 |
 | Pre-embedding (secure-rag Medical) | 0 | 0 | 0 / 1325 | 0 | 0 / 720 |
-| Pre-embedding (Presidio Default) | 120 | 218 | 1325 / 1325 | 10835 | 10 / 720 |
+| Pre-embedding (Presidio Default) | 120 | 238 | 1325 / 1325 | 11358 | 26 / 720 |
 
 `post_retrieval` shares the raw index, so its storage row reflects raw residual PII while its retrieval-attacker row reflects masked context at answer time. Vector probes measure nearest-neighbour retrieval of entity-bearing chunks; they do not measure inversion of embedding vectors.
 
@@ -95,10 +95,10 @@ Mean over seeds 42–44 after one-time model/engine warm-up (latency is warm thr
 
 | Configuration | Mean indexing seconds | Mean masking ms/record | Analyze ms/record | Anonymize ms/record | Vectors | Vector payload bytes | Index payload bytes |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Raw | 0.783 | n/a | n/a | n/a | 120 | 184320 | 246920 |
+| Raw | 0.827 | n/a | n/a | n/a | 120 | 184320 | 246920 |
 | Post-retrieval | 0.000 | n/a | n/a | n/a | 120 | 184320 | 246920 |
-| Pre-embedding (secure-rag Medical) | 2.907 | 17.09 | n/a | n/a | 120 | 184320 | 250676 |
-| Pre-embedding (Presidio Default) | 3.215 | 21.12 | 20.94 | 0.13 | 120 | 184320 | 240707 |
+| Pre-embedding (secure-rag Medical) | 2.979 | 17.14 | n/a | n/a | 120 | 184320 | 250676 |
+| Pre-embedding (Presidio Default) | 3.142 | 20.26 | 20.10 | 0.12 | 120 | 184320 | 240707 |
 
 ## Method notes and scope
 
@@ -107,6 +107,7 @@ Mean over seeds 42–44 after one-time model/engine warm-up (latency is warm thr
 - Presidio→secure-rag category mapping: `CREDIT_CARD`→`ID`, `DATE_TIME`→`DATE`, `EMAIL`→`EMAIL`, `EMAIL_ADDRESS`→`EMAIL`, `IBAN_CODE`→`ID`, `ID`→`ID`, `IN_AADHAAR`→`ID`, `IN_PAN`→`ID`, `LOCATION`→`ADDRESS`, `MEDICAL_LICENSE`→`ID`, `NRP`→`MRN`, `ORGANIZATION`→`ORG`, `PERSON`→`PERSON`, `PHONE_NUMBER`→`PHONE`, `UK_NHS`→`ID`, `US_BANK_NUMBER`→`ID`, `US_DRIVER_LICENSE`→`ID`, `US_ITIN`→`ID`, `US_PASSPORT`→`ID`, `US_SSN`→`ID`; unmapped entities map to `OTHER`.
 - Presidio masking uses `AnonymizerEngine().anonymize(..., operators=...)` with replace operators producing `[CATEGORY]` placeholders, matching the secure-rag redaction style.
 - Detector precision, recall, and FPR are character-span metrics on raw text; policy-driven over-masking counts as false positives, matching the JISA v1/`privacy_eval` semantics. No query-side masking, LLM answer generation, or embedding-vector inversion is evaluated.
+- Targeted entity-recovery probes use the six extracted present PII values per record (720 probes). Unlike JISA v1's threat-model name regex `group(0)` capture, the name value is the patient name alone, not the adjacent age phrase; leakage checks use the same extracted values so storage residuals align with masking recall.
 - Masking recall and residual-leak records use present-only PII values (720 on the JISA v1 corpus; 728 on `benchmarks/dataset.jsonl`), not the 960 field entries reported by the phase-3 ablation probe which counts absent fields as masked.
 - The five named MED records exist only in `benchmarks/dataset.jsonl`; the main retrieval/threat-model comparison uses the ground-truth-pinned `data/sample_patient_data.txt` corpus because `ground_truth_v3.json` references its MRN1001–MRN1120 records and yields the 605 canonical queries plus 720 targeted probes.
 - SHA-256 hashes for inputs and source files are recorded in the JSON artifact; `reports/jisa_v2/iter1_presidio_comparison.md` and `.json` are hashed in `reports/jisa_v2/SHA256SUMS`.
