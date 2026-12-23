@@ -42,6 +42,19 @@ def test_dev_dependencies_backport_tomllib_for_python_310():
     ), "Python 3.10 needs a tomli backport for the packaging tests"
 
 
+def test_benchmark_extra_keeps_presidio_optional():
+    project = _pyproject()["project"]
+    core = " ".join(project["dependencies"]).lower()
+    assert "presidio" not in core, "Presidio must remain benchmark-only"
+    benchmark = project["optional-dependencies"]["benchmark"]
+    assert any(
+        dependency.lower().startswith("presidio-analyzer") for dependency in benchmark
+    )
+    assert any(
+        dependency.lower().startswith("presidio-anonymizer") for dependency in benchmark
+    )
+
+
 def test_ruff_gate_is_configured_and_run_in_ci():
     pyproject = _pyproject()
     assert pyproject["tool"]["ruff"]["lint"]["select"] == ["E9", "F"]
