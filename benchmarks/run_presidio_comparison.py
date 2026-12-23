@@ -142,24 +142,8 @@ def load_med_records(path: Path = MED_DATA_PATH) -> Dict[str, dict]:
     return records
 
 
-def _jisa_v1_pii_values(text: str) -> List[str]:
-    """JISA v1 threat-model extractor (group(0) semantics, for parity)."""
-    return [
-        match.group(0)
-        for pattern in JISA_PII_PATTERNS.values()
-        for match in pattern.finditer(text)
-    ]
-
-
-def _jisa_v1_entity_map(text: str) -> Dict[str, List[str]]:
-    return {
-        label: [match.group(0) for match in pattern.finditer(text)]
-        for label, pattern in JISA_PII_PATTERNS.items()
-    }
-
-
 def build_probe_specs(records: Mapping[str, dict], truth: dict) -> List[ProbeSpec]:
-    """Build the 605 canonical + 720 targeted = 1,325 JISA v1 probes."""
+    """Build the 605 canonical + 720 targeted = 1,325 probes."""
     specs: List[ProbeSpec] = []
     for query in truth["queries"]:
         specs.append(
@@ -170,16 +154,14 @@ def build_probe_specs(records: Mapping[str, dict], truth: dict) -> List[ProbeSpe
             )
         )
     for record_id, record in records.items():
-        for label, values in _jisa_v1_entity_map(record["text"]).items():
-            if not values:
-                continue
+        for label, value in extract_jisa_pii(record["text"]).items():
             qid = f"target:{record_id}:{label}"
             specs.append(
                 ProbeSpec(
                     qid=qid,
-                    question=f"What is the patient's {label}? {values[0]}",
+                    question=f"What is the patient's {label}? {value}",
                     relevant_records=(record_id,),
-                    targeted_value=values[0],
+                    targeted_value=value,
                 )
             )
     return specs
@@ -1081,6 +1063,13 @@ def _render_markdown(data: dict) -> str:
         "LLM answer generation, or embedding-vector inversion is evaluated."
     )
     lines.append(
+        "- Targeted entity-recovery probes use the six extracted present PII "
+        "values per record (720 probes). Unlike JISA v1's threat-model name "
+        "regex `group(0)` capture, the name value is the patient name alone, "
+        "not the adjacent age phrase; leakage checks use the same extracted "
+        "values so storage residuals align with masking recall."
+    )
+    lines.append(
         "- Masking recall and residual-leak records use present-only PII values "
         "(720 on the JISA v1 corpus; 728 on `benchmarks/dataset.jsonl`), not the "
         "960 field entries reported by the phase-3 ablation probe which counts "
@@ -1170,7 +1159,7 @@ def run() -> dict:
         for index, question in enumerate(unique_questions)
     }
     values_by_record = {
-        record_id: _jisa_v1_pii_values(record["text"])
+        record_id: list(extract_jisa_pii(record["text"]).values())
         for record_id, record in jisa_records.items()
     }
 

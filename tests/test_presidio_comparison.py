@@ -48,6 +48,9 @@ def test_build_probe_specs_has_1325_probes_and_720_targeted():
     assert len(targeted) == 720
     assert len({spec.qid for spec in specs}) == 1325
     assert all(spec.question for spec in specs)
+    name_probe = next(spec for spec in specs if spec.qid == "target:MRN1001:name")
+    assert name_probe.question == "What is the patient's name? Nakul Rattan"
+    assert name_probe.targeted_value == "Nakul Rattan"
 
 
 def test_masking_quality_counts_present_values_only_and_residual_records():
