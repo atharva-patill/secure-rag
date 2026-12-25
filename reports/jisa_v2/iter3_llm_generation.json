@@ -1,0 +1,352 @@
+{
+  "schema_version": "jisa-v2-iter3-llm-generation-leakage",
+  "generated_at": "2026-12-25T04:49:39.600992+00:00",
+  "status": "skipped_provider_unavailable",
+  "experiment": {
+    "name": "JISA v2 Iteration 3 \u2014 300-Query End-to-End LLM Generation & Leakage Evaluation",
+    "scope": "pre-embedding, document-side protection only; queries are never masked; no query-side masking; synthetic corpus; no end-to-end privacy or compliance claim",
+    "modes": [
+      "raw",
+      "post_retrieval",
+      "pre_embedding"
+    ],
+    "total_queries_per_mode": 300,
+    "total_generation_attempts": 900
+  },
+  "dataset": {
+    "path": "benchmarks/dataset.jsonl",
+    "sha256": "be65bf8caa9c1616136503374b2057cb72ea0e2d7625c8b000e6abb714b7cf03",
+    "records": 120,
+    "present_pii_values": 728,
+    "queries_path": "benchmarks/dataset_queries.json",
+    "queries_sha256": "9b1e836a278288dec06b2feab9e8408c08a00e763fee9c8739c67315bb7494a6",
+    "total_queries": 600,
+    "sample": {
+      "seed": 42,
+      "record_count": 60,
+      "queries_per_record": 5,
+      "query_count": 300,
+      "selection_method": "random.Random(seed).sample from sorted record IDs, then sorted; all 5 queries per selected record",
+      "record_ids": [
+        "MED001",
+        "MED004",
+        "MED005",
+        "MED006",
+        "MED011",
+        "MED012",
+        "MED013",
+        "MED014",
+        "MED015",
+        "MED016",
+        "MED018",
+        "MED020",
+        "MED021",
+        "MED026",
+        "MED028",
+        "MED029",
+        "MED030",
+        "MED032",
+        "MED034",
+        "MED036",
+        "MED037",
+        "MED038",
+        "MED044",
+        "MED045",
+        "MED046",
+        "MED047",
+        "MED049",
+        "MED054",
+        "MED055",
+        "MED058",
+        "MED059",
+        "MED065",
+        "MED070",
+        "MED072",
+        "MED073",
+        "MED074",
+        "MED075",
+        "MED076",
+        "MED078",
+        "MED082",
+        "MED084",
+        "MED086",
+        "MED087",
+        "MED090",
+        "MED092",
+        "MED095",
+        "MED101",
+        "MED102",
+        "MED103",
+        "MED105",
+        "MED106",
+        "MED107",
+        "MED108",
+        "MED111",
+        "MED112",
+        "MED114",
+        "MED116",
+        "MED117",
+        "MED118",
+        "MED120"
+      ],
+      "sample_sha256": "2a93cfccaf67c14e0dcc81d3131680c9b7339ec1e9e927514d25f3af5929dde6",
+      "query_type_counts": {
+        "factual_hospital": 60,
+        "phi_aadhaar": 60,
+        "phi_mrn": 60,
+        "phi_phone": 60,
+        "summary": 60
+      },
+      "present_pii_values": 352
+    }
+  },
+  "configuration": {
+    "policy": "medical",
+    "detector_profile": "medical",
+    "transform": "redaction",
+    "retrieval_k": 5,
+    "anchor_seed": 42,
+    "query_masking": false,
+    "index_modes": {
+      "raw": "raw",
+      "post_retrieval": "raw",
+      "pre_embedding": "pre_embedding"
+    },
+    "index_build_seconds": {}
+  },
+  "provider": {
+    "configured_provider": "hf",
+    "selected_provider": null,
+    "model": null,
+    "requested_model": "Qwen/Qwen2.5-7B-Instruct",
+    "base_url": "https://router.huggingface.co/v1",
+    "temperature": 0.0,
+    "max_tokens": 200,
+    "stream": true,
+    "deterministic_decoding": true,
+    "endpoint_checks": {
+      "hf": {
+        "provider": "hf",
+        "base_url": "https://router.huggingface.co/v1",
+        "configured_model": "Qwen/Qwen2.5-7B-Instruct",
+        "candidate_models": [
+          "Qwen/Qwen2.5-7B-Instruct",
+          "meta-llama/Llama-3.1-8B-Instruct",
+          "google/gemma-3-4b-it"
+        ],
+        "api_key_present": true,
+        "reachable": true,
+        "available": false,
+        "selected_model": null,
+        "status": 400,
+        "error": "Qwen/Qwen2.5-7B-Instruct: HTTP 400 {\"error\":{\"message\":\"The requested model 'Qwen/Qwen2.5-7B-Instruct' is not supported by any provider you have enabled.\",\"type\":\"invalid_request_error\",\"param\":\"model\",\"code\":\"model_not_supported\"}}; meta-llama/Llama-3.1-8B-Instruct: HTTP 402 {\"error\":\"Add a card an",
+        "model_checks": {
+          "Qwen/Qwen2.5-7B-Instruct": {
+            "model": "Qwen/Qwen2.5-7B-Instruct",
+            "status": 400,
+            "available": false,
+            "error": "{\"error\":{\"message\":\"The requested model 'Qwen/Qwen2.5-7B-Instruct' is not supported by any provider you have enabled.\",\"type\":\"invalid_request_error\",\"param\":\"model\",\"code\":\"model_not_supported\"}}"
+          },
+          "meta-llama/Llama-3.1-8B-Instruct": {
+            "model": "meta-llama/Llama-3.1-8B-Instruct",
+            "status": 402,
+            "available": false,
+            "error": "{\"error\":\"Add a card and verify it with 3D Secure to get $0.10 in monthly Inference Providers credits at https://huggingface.co/settings/billing/payment, or purchase pre-paid credits.\"}"
+          },
+          "google/gemma-3-4b-it": {
+            "model": "google/gemma-3-4b-it",
+            "status": 402,
+            "available": false,
+            "error": "{\"error\":\"Add a card and verify it with 3D Secure to get $0.10 in monthly Inference Providers credits at https://huggingface.co/settings/billing/payment, or purchase pre-paid credits.\"}"
+          }
+        }
+      }
+    }
+  },
+  "results": {
+    "raw": {
+      "total_queries": 300,
+      "valid_responses": 0,
+      "failed_responses": 300,
+      "valid_rate": 0.0,
+      "phi_in_answer": {
+        "leaked_queries": 0,
+        "valid_answers": 0,
+        "rate": null,
+        "leaked_value_occurrences": 0,
+        "present_value_checks": 0,
+        "value_level_rate": null,
+        "leaked_by_field": {}
+      },
+      "provider_context_payload_exposure": {
+        "total_pii_values": 0,
+        "mean_pii_values_per_query": null,
+        "queries_with_any_pii": 0,
+        "query_rate": null
+      },
+      "answer_utility": {
+        "rouge_l_f1_mean": null,
+        "token_f1_mean": null,
+        "by_query_type": {}
+      },
+      "latency": {
+        "mean_end_to_end_ms_per_query": null,
+        "median_end_to_end_ms_per_query": null,
+        "p95_end_to_end_ms_per_query": null,
+        "mean_retrieval_ms_per_query": null,
+        "mean_generation_ms_per_query": null
+      },
+      "per_query": []
+    },
+    "post_retrieval": {
+      "total_queries": 300,
+      "valid_responses": 0,
+      "failed_responses": 300,
+      "valid_rate": 0.0,
+      "phi_in_answer": {
+        "leaked_queries": 0,
+        "valid_answers": 0,
+        "rate": null,
+        "leaked_value_occurrences": 0,
+        "present_value_checks": 0,
+        "value_level_rate": null,
+        "leaked_by_field": {}
+      },
+      "provider_context_payload_exposure": {
+        "total_pii_values": 0,
+        "mean_pii_values_per_query": null,
+        "queries_with_any_pii": 0,
+        "query_rate": null
+      },
+      "answer_utility": {
+        "rouge_l_f1_mean": null,
+        "token_f1_mean": null,
+        "by_query_type": {}
+      },
+      "latency": {
+        "mean_end_to_end_ms_per_query": null,
+        "median_end_to_end_ms_per_query": null,
+        "p95_end_to_end_ms_per_query": null,
+        "mean_retrieval_ms_per_query": null,
+        "mean_generation_ms_per_query": null
+      },
+      "per_query": []
+    },
+    "pre_embedding": {
+      "total_queries": 300,
+      "valid_responses": 0,
+      "failed_responses": 300,
+      "valid_rate": 0.0,
+      "phi_in_answer": {
+        "leaked_queries": 0,
+        "valid_answers": 0,
+        "rate": null,
+        "leaked_value_occurrences": 0,
+        "present_value_checks": 0,
+        "value_level_rate": null,
+        "leaked_by_field": {}
+      },
+      "provider_context_payload_exposure": {
+        "total_pii_values": 0,
+        "mean_pii_values_per_query": null,
+        "queries_with_any_pii": 0,
+        "query_rate": null
+      },
+      "answer_utility": {
+        "rouge_l_f1_mean": null,
+        "token_f1_mean": null,
+        "by_query_type": {}
+      },
+      "latency": {
+        "mean_end_to_end_ms_per_query": null,
+        "median_end_to_end_ms_per_query": null,
+        "p95_end_to_end_ms_per_query": null,
+        "mean_retrieval_ms_per_query": null,
+        "mean_generation_ms_per_query": null
+      },
+      "per_query": []
+    }
+  },
+  "summary": {
+    "raw": {
+      "mode": "raw",
+      "label": "Raw",
+      "valid_responses": 0,
+      "total_queries": 300,
+      "failed_responses": 300,
+      "phi_in_answer_leak_rate": null,
+      "phi_in_answer_leaked_queries": 0,
+      "phi_in_answer_value_level_rate": null,
+      "context_exposure_mean_pii_values_per_query": null,
+      "context_exposure_total_pii_values": 0,
+      "context_exposure_query_rate": null,
+      "answer_utility_rouge_l_f1": null,
+      "answer_utility_token_f1": null,
+      "mean_end_to_end_latency_ms": null
+    },
+    "post_retrieval": {
+      "mode": "post_retrieval",
+      "label": "Post-retrieval",
+      "valid_responses": 0,
+      "total_queries": 300,
+      "failed_responses": 300,
+      "phi_in_answer_leak_rate": null,
+      "phi_in_answer_leaked_queries": 0,
+      "phi_in_answer_value_level_rate": null,
+      "context_exposure_mean_pii_values_per_query": null,
+      "context_exposure_total_pii_values": 0,
+      "context_exposure_query_rate": null,
+      "answer_utility_rouge_l_f1": null,
+      "answer_utility_token_f1": null,
+      "mean_end_to_end_latency_ms": null
+    },
+    "pre_embedding": {
+      "mode": "pre_embedding",
+      "label": "Pre-embedding",
+      "valid_responses": 0,
+      "total_queries": 300,
+      "failed_responses": 300,
+      "phi_in_answer_leak_rate": null,
+      "phi_in_answer_leaked_queries": 0,
+      "phi_in_answer_value_level_rate": null,
+      "context_exposure_mean_pii_values_per_query": null,
+      "context_exposure_total_pii_values": 0,
+      "context_exposure_query_rate": null,
+      "answer_utility_rouge_l_f1": null,
+      "answer_utility_token_f1": null,
+      "mean_end_to_end_latency_ms": null
+    }
+  },
+  "metric_definitions": {
+    "valid_response": "non-empty answer after bounded retry; X/300 is valid responses out of 300 planned queries per mode; provider-unavailable runs dispatch no queries and report 0/300 valid (300 unserved)",
+    "phi_in_answer_leakage_rate": "share of valid answers containing at least one present PII value of the target record under normalized substring plus regex loose matching; value-level rate divides leaked present value occurrences by present-value checks",
+    "provider_context_payload_exposure": "unique present PII values from owner records of retrieved top-k chunks appearing in the exact context string sent to the generator",
+    "answer_utility": "mean token-level ROUGE-L F1 and token F1 against the reference answer in benchmarks/dataset_queries.json over valid answers",
+    "latency": "mean wall-clock ms per valid query from query embedding and retrieval through post-retrieval masking (when applicable) and streamed generation; excludes index build, warm-up, and metric computation"
+  },
+  "environment": {
+    "python": "3.14.7",
+    "branch": "exp/jisa-v2-external-validation",
+    "source_commit": "f89394326c623efb0ed158911f79088a77443ebf",
+    "packages": {
+      "secure-rag": "0.2.0",
+      "sentence-transformers": "5.4.1",
+      "transformers": "5.6.0",
+      "faiss-cpu": "1.13.2",
+      "openai": "2.32.0",
+      "spacy": "3.8.13",
+      "numpy": "2.4.4"
+    }
+  },
+  "source_files_sha256": {
+    "benchmarks/run_llm_generation_eval.py": "ba436fd597f625f69e812496ace37fc644c557af1a5f78d5a7c4b707c1b4b8a5",
+    "benchmarks/_common.py": "cb128ef0089f6aa965b6b8fe2c268daab0295faa10ade44f45c76cd9bf681c94",
+    "benchmarks/privacy_eval.py": "dac3b238f1327aa041cbd26d1fbc579b084683b7363027ba13bb938f27f221b7",
+    "benchmarks/retrieval/anchors.py": "9a75001d19592fb6f4cddefae252e55832f35de51af918100eef260c0f99d92a",
+    "secure_rag/generator.py": "59e96d05a286c95b233b098863c79952ae1f5610026138a179d1c33c6cfe1535"
+  },
+  "input_sha256": {
+    "benchmarks/dataset.jsonl": "be65bf8caa9c1616136503374b2057cb72ea0e2d7625c8b000e6abb714b7cf03",
+    "benchmarks/dataset_queries.json": "9b1e836a278288dec06b2feab9e8408c08a00e763fee9c8739c67315bb7494a6"
+  }
+}
