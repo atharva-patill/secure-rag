@@ -12,10 +12,13 @@ the canonical 120-record synthetic MED benchmark:
 
 Queries are never masked. The script records valid-response counts, PHI-in-answer
 leakage, provider context payload exposure, ROUGE-L/token-F1 utility against
-the reference answers, and end-to-end generation latency. Generation is
-HF-Router-only: local Ollama fallback is intentionally disabled. When the HF
-Router is unavailable, the script writes an explicit unavailable artifact
-instead of mocking answers or falling back to a local model.
+the reference answers, and end-to-end generation latency. Generation uses an
+OpenAI-compatible chat-completions endpoint (default: Groq at
+https://api.groq.com/openai/v1 with openai/gpt-oss-20b). Local Ollama fallback
+is intentionally disabled; when the provider is unavailable the script writes
+an explicit unavailable artifact instead of mocking answers or falling back to
+a local model. Per-query JSONL checkpoints let an interrupted or daily-quota-
+paused run resume strictly from the next uncompleted query.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ import urllib.error
 import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
@@ -67,6 +71,14 @@ MD_NAME = "iter3_llm_generation.md"
 SHA256SUMS_PATH = REPORT_DIR / "SHA256SUMS"
 DEFAULT_CHECKPOINT = ROOT / ".cache" / "jisa_v2" / "iter3_checkpoint.jsonl"
 
+DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_MODEL = "openai/gpt-oss-20b"
+DEFAULT_API_KEY_ENV = "GROQ_API_KEY"
+DEFAULT_FALLBACK_MODELS = (
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+)
+
 SAMPLE_RECORDS = 60
 SAMPLE_SEED = 42
 EXPECTED_QUERIES = 300
@@ -75,6 +87,9 @@ TEMPERATURE = 0.0
 MAX_TOKENS = 200
 LLM_RETRIES = 1
 REQUEST_TIMEOUT_SECONDS = 90
+MAX_RATE_LIMIT_RETRIES = 6
+MAX_INLINE_WAIT_SECONDS = 120.0
+RATE_LIMIT_MAX_BACKOFF_SECONDS = 60.0
 POLICY_NAME = "medical"
 DETECTOR_PROFILE = "medical"
 TRANSFORM = "redaction"
@@ -149,10 +164,473 @@ def _package_version(name: str) -> str:
         return "not-installed"
 
 
+_SECRET_PATTERN = re.compile(r"(?:gsk_|hf_)[A-Za-z0-9_-]{8,}")
+_DURATION_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|s|m|h|d)")
+_DURATION_UNITS = {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0, "d": 86400.0}
+
+
 def _sanitize_error(exc: BaseException, limit: int = 300) -> str:
     text = f"{type(exc).__name__}: {exc}"
+    text = _SECRET_PATTERN.sub("[REDACTED]", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:limit]
+
+
+def parse_duration_seconds(value: Optional[str]) -> Optional[float]:
+    """Parse Groq/HTTP duration strings such as ``7.66s`` or ``1h2m3s``."""
+    if value is None:
+        return None
+    text = str(value).strip().lower()
+    if not text:
+        return None
+    if re.fullmatch(r"\d+(?:\.\d+)?", text):
+        return float(text)
+    matches = list(_DURATION_TOKEN_RE.finditer(text))
+    if not matches:
+        return None
+    if _DURATION_TOKEN_RE.sub("", text).strip():
+        return None
+    return sum(
+        float(match.group(1)) * _DURATION_UNITS[match.group(2)]
+        for match in matches
+    )
+
+
+def _normalize_headers(headers: Any) -> Dict[str, str]:
+    if not headers:
+        return {}
+    items = headers.items() if hasattr(headers, "items") else []
+    return {str(key).lower(): str(value).strip() for key, value in items}
+
+
+def _extract_rate_limit_headers(headers: Any) -> Dict[str, str]:
+    normalized = _normalize_headers(headers)
+    return {
+        key: value
+        for key, value in sorted(normalized.items())
+        if key.startswith("x-ratelimit-") or key == "retry-after"
+    }
+
+
+def _parse_int(value: Optional[str]) -> Optional[int]:
+    if value is None:
+        return None
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        return None
+
+
+def _retry_after_seconds(
+    headers: Mapping[str, str], message: str = ""
+) -> Optional[float]:
+    raw = headers.get("retry-after")
+    if raw:
+        parsed = parse_duration_seconds(raw)
+        if parsed is not None:
+            return parsed
+        try:
+            retry_at = parsedate_to_datetime(raw)
+            if retry_at.tzinfo is None:
+                retry_at = retry_at.replace(tzinfo=timezone.utc)
+            return max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            pass
+    match = re.search(r"try again in\s+([0-9.hmsd]+)", message or "", re.I)
+    if match:
+        return parse_duration_seconds(match.group(1).rstrip("."))
+    return None
+
+
+def _is_daily_quota_text(text: str) -> bool:
+    lower = (text or "").lower()
+    return bool(
+        re.search(r"(requests?|tokens?)\s+per\s+day", lower)
+        or re.search(r"\b(?:rpd|tpd)\b", lower)
+        or "daily quota" in lower
+        or "daily limit" in lower
+    )
+
+
+def _extract_error_message(body: str) -> str:
+    try:
+        payload = json.loads(body)
+    except (TypeError, ValueError):
+        return _SECRET_PATTERN.sub("[REDACTED]", (body or "").strip())[:300]
+    if isinstance(payload, dict):
+        error = payload.get("error")
+        if isinstance(error, dict):
+            message = error.get("message")
+            if message:
+                return _SECRET_PATTERN.sub("[REDACTED]", str(message))[:300]
+        if isinstance(error, str):
+            return _SECRET_PATTERN.sub("[REDACTED]", error)[:300]
+    return _SECRET_PATTERN.sub("[REDACTED]", json.dumps(payload))[:300]
+
+
+class DailyQuotaExhausted(RuntimeError):
+    """Raised when a daily request/token quota stops the run gracefully."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        headers: Optional[Mapping[str, str]] = None,
+        reset_seconds: Optional[float] = None,
+    ) -> None:
+        super().__init__(message)
+        self.headers = dict(headers or {})
+        self.reset_seconds = reset_seconds
+
+
+class TransientRateLimit(RuntimeError):
+    """Raised for per-minute rate limits that can be retried after waiting."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        headers: Optional[Mapping[str, str]] = None,
+        wait_seconds: Optional[float] = None,
+    ) -> None:
+        super().__init__(message)
+        self.headers = dict(headers or {})
+        self.wait_seconds = wait_seconds
+
+
+class ProviderRequestError(RuntimeError):
+    """Non-retryable provider/HTTP error."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status: Optional[int] = None,
+        headers: Optional[Mapping[str, str]] = None,
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.headers = dict(headers or {})
+
+
+class OpenAICompatibleClient:
+    """Minimal streaming chat-completions client with rate-limit awareness."""
+
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        base_url: str,
+        model: str,
+        timeout: float = REQUEST_TIMEOUT_SECONDS,
+        max_rate_limit_retries: int = MAX_RATE_LIMIT_RETRIES,
+        max_inline_wait_seconds: float = MAX_INLINE_WAIT_SECONDS,
+        max_backoff_seconds: float = RATE_LIMIT_MAX_BACKOFF_SECONDS,
+        sleep_fn: Callable[[float], Any] = time.sleep,
+        clock_fn: Callable[[], float] = time.monotonic,
+        urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
+    ) -> None:
+        self.api_key = api_key
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.timeout = timeout
+        self.max_rate_limit_retries = max_rate_limit_retries
+        self.max_inline_wait_seconds = max_inline_wait_seconds
+        self.max_backoff_seconds = max_backoff_seconds
+        self._sleep = sleep_fn
+        self._clock = clock_fn
+        self._urlopen = urlopen_fn
+        self.request_count = 0
+        self.rate_limit_retry_count = 0
+        self.daily_quota_hits = 0
+        self.rate_limit_sleep_seconds = 0.0
+        self.last_status: Optional[int] = None
+        self.last_response_model: Optional[str] = None
+        self.last_rate_limit_headers: Dict[str, str] = {}
+        self._remaining_requests: Optional[int] = None
+        self._requests_reset_at: Optional[float] = None
+        self._remaining_tokens: Optional[int] = None
+        self._tokens_reset_at: Optional[float] = None
+        self._min_tokens_threshold = 1000
+        self.observed_limit_requests: Optional[int] = None
+        self.observed_limit_tokens: Optional[int] = None
+        self.min_remaining_requests: Optional[int] = None
+        self.min_remaining_tokens: Optional[int] = None
+
+    def _build_request(self, payload: Mapping[str, Any]) -> urllib.request.Request:
+        return urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+                "Accept": "text/event-stream"
+                if payload.get("stream")
+                else "application/json",
+                "User-Agent": "secure-rag-jisa-v2-eval/1.0",
+            },
+            method="POST",
+        )
+
+    def _record_rate_limit(self, headers: Any) -> None:
+        normalized = _normalize_headers(headers)
+        self.last_rate_limit_headers = _extract_rate_limit_headers(normalized)
+        now = self._clock()
+        limit_requests = _parse_int(normalized.get("x-ratelimit-limit-requests"))
+        remaining_requests = _parse_int(
+            normalized.get("x-ratelimit-remaining-requests")
+        )
+        reset_requests = parse_duration_seconds(
+            normalized.get("x-ratelimit-reset-requests")
+        )
+        limit_tokens = _parse_int(normalized.get("x-ratelimit-limit-tokens"))
+        remaining_tokens = _parse_int(
+            normalized.get("x-ratelimit-remaining-tokens")
+        )
+        reset_tokens = parse_duration_seconds(
+            normalized.get("x-ratelimit-reset-tokens")
+        )
+        if limit_requests is not None:
+            self.observed_limit_requests = limit_requests
+        if remaining_requests is not None:
+            self.min_remaining_requests = (
+                remaining_requests
+                if self.min_remaining_requests is None
+                else min(self.min_remaining_requests, remaining_requests)
+            )
+            self._remaining_requests = remaining_requests
+            self._requests_reset_at = (
+                now + reset_requests if reset_requests is not None else None
+            )
+        if limit_tokens is not None:
+            self.observed_limit_tokens = limit_tokens
+        if remaining_tokens is not None:
+            self.min_remaining_tokens = (
+                remaining_tokens
+                if self.min_remaining_tokens is None
+                else min(self.min_remaining_tokens, remaining_tokens)
+            )
+            self._remaining_tokens = remaining_tokens
+            self._tokens_reset_at = (
+                now + reset_tokens if reset_tokens is not None else None
+            )
+
+    def _sleep_for_pacing(self, wait_seconds: float, reason: str) -> None:
+        if wait_seconds <= 0:
+            return
+        if wait_seconds > self.max_inline_wait_seconds:
+            raise DailyQuotaExhausted(
+                f"{reason}: reset in {wait_seconds:.1f}s exceeds inline wait "
+                f"limit {self.max_inline_wait_seconds:.0f}s",
+                headers=self.last_rate_limit_headers,
+                reset_seconds=wait_seconds,
+            )
+        self.rate_limit_sleep_seconds += wait_seconds
+        self._sleep(wait_seconds)
+
+    def _wait_for_pacing(self) -> None:
+        now = self._clock()
+        if (
+            self._remaining_requests is not None
+            and self._remaining_requests <= 0
+            and self._requests_reset_at is not None
+        ):
+            self._sleep_for_pacing(
+                self._requests_reset_at - now, "request quota exhausted"
+            )
+            self._remaining_requests = None
+            self._requests_reset_at = None
+        now = self._clock()
+        if (
+            self._remaining_tokens is not None
+            and self._remaining_tokens < self._min_tokens_threshold
+            and self._tokens_reset_at is not None
+        ):
+            self._sleep_for_pacing(
+                self._tokens_reset_at - now, "token quota nearly exhausted"
+            )
+            self._remaining_tokens = None
+            self._tokens_reset_at = None
+
+    def _http_error_body(self, exc: urllib.error.HTTPError) -> str:
+        try:
+            return exc.read().decode("utf-8", errors="replace")
+        except Exception:
+            return ""
+
+    def _complete_once(self, payload: Mapping[str, Any]) -> str:
+        request = self._build_request(payload)
+        self._wait_for_pacing()
+        self.request_count += 1
+        try:
+            response = self._urlopen(request, timeout=self.timeout)
+        except urllib.error.HTTPError as exc:
+            headers = _normalize_headers(exc.headers)
+            rate_headers = _extract_rate_limit_headers(headers)
+            self.last_rate_limit_headers = rate_headers
+            body = self._http_error_body(exc)
+            message = _extract_error_message(body)
+            if exc.code == 429:
+                if _is_daily_quota_text(body) or _is_daily_quota_text(message):
+                    self.daily_quota_hits += 1
+                    raise DailyQuotaExhausted(
+                        message or "daily quota reached",
+                        headers=rate_headers,
+                        reset_seconds=_retry_after_seconds(headers, message),
+                    ) from exc
+                raise TransientRateLimit(
+                    message or "HTTP 429 rate limit",
+                    headers=rate_headers,
+                    wait_seconds=_retry_after_seconds(headers, message),
+                ) from exc
+            raise ProviderRequestError(
+                f"HTTP {exc.code}: {message or 'request failed'}",
+                status=exc.code,
+                headers=rate_headers,
+            ) from exc
+        except Exception as exc:  # noqa: BLE001 - sanitized provider error
+            raise ProviderRequestError(_sanitize_error(exc)) from exc
+
+        parts: List[str] = []
+        with response:
+            headers = _normalize_headers(response.headers)
+            self.last_status = int(getattr(response, "status", 200))
+            self._record_rate_limit(headers)
+            for raw_line in response:
+                line = raw_line.decode("utf-8", errors="replace").strip()
+                if not line or not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(data)
+                except json.JSONDecodeError:
+                    continue
+                model = chunk.get("model")
+                if model:
+                    self.last_response_model = str(model)
+                choices = chunk.get("choices") or []
+                if not choices:
+                    continue
+                delta = choices[0].get("delta") or {}
+                content = delta.get("content")
+                if content:
+                    parts.append(str(content))
+        return "".join(parts)
+
+    def generate_answer(
+        self,
+        context: str,
+        query: str,
+        *,
+        max_tokens: Optional[int] = MAX_TOKENS,
+        temperature: Optional[float] = TEMPERATURE,
+    ):
+        messages = generator._build_hf_messages(context, query)
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "max_tokens": int(max_tokens) if max_tokens is not None else MAX_TOKENS,
+            "temperature": (
+                float(temperature) if temperature is not None else TEMPERATURE
+            ),
+            "stream": True,
+        }
+        for attempt in range(self.max_rate_limit_retries + 1):
+            try:
+                answer = self._complete_once(payload)
+                if answer:
+                    yield answer
+                return
+            except TransientRateLimit as exc:
+                if attempt >= self.max_rate_limit_retries:
+                    raise ProviderRequestError(
+                        f"rate limit retries exhausted: {exc}",
+                        status=429,
+                        headers=exc.headers,
+                    ) from exc
+                wait = exc.wait_seconds
+                if wait is None:
+                    wait = min(
+                        2.0**attempt, self.max_backoff_seconds
+                    )
+                if wait > self.max_inline_wait_seconds:
+                    raise DailyQuotaExhausted(
+                        f"{exc}: retry-after {wait:.1f}s exceeds inline wait limit",
+                        headers=exc.headers,
+                        reset_seconds=wait,
+                    ) from exc
+                self.rate_limit_retry_count += 1
+                if wait > 0:
+                    self.rate_limit_sleep_seconds += wait
+                    self._sleep(wait)
+
+    def probe(self) -> Dict[str, Any]:
+        """Send one minimal non-streaming request and return status/headers."""
+        check: Dict[str, Any] = {
+            "model": self.model,
+            "status": None,
+            "available": False,
+            "response_model": None,
+            "rate_limit_headers": {},
+            "error": None,
+        }
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": "Reply OK"}],
+            "max_tokens": 8,
+            "temperature": 0.0,
+            "stream": False,
+        }
+        request = self._build_request(payload)
+        self.request_count += 1
+        try:
+            with self._urlopen(request, timeout=min(self.timeout, 30.0)) as response:
+                body = response.read().decode("utf-8", errors="replace")
+                headers = _normalize_headers(response.headers)
+                check["status"] = int(getattr(response, "status", 200))
+                check["rate_limit_headers"] = _extract_rate_limit_headers(headers)
+                self.last_status = check["status"]
+                self._record_rate_limit(headers)
+                try:
+                    payload_obj = json.loads(body)
+                except json.JSONDecodeError:
+                    payload_obj = {}
+                if isinstance(payload_obj, dict):
+                    check["response_model"] = payload_obj.get("model")
+                    if check["response_model"]:
+                        self.last_response_model = str(check["response_model"])
+                check["available"] = check["status"] == 200
+                if not check["available"]:
+                    check["error"] = _extract_error_message(body)
+        except urllib.error.HTTPError as exc:
+            headers = _normalize_headers(exc.headers)
+            rate_headers = _extract_rate_limit_headers(headers)
+            self.last_rate_limit_headers = rate_headers
+            check["status"] = exc.code
+            check["rate_limit_headers"] = rate_headers
+            body = self._http_error_body(exc)
+            check["error"] = _extract_error_message(body) or f"HTTP {exc.code}"
+        except Exception as exc:  # noqa: BLE001 - provider probe failure is reported
+            check["error"] = _sanitize_error(exc)
+        return check
+
+    def rate_limit_summary(self) -> Dict[str, Any]:
+        return {
+            "last_response_headers": dict(self.last_rate_limit_headers),
+            "observed_limit_requests": self.observed_limit_requests,
+            "observed_limit_tokens": self.observed_limit_tokens,
+            "min_remaining_requests": self.min_remaining_requests,
+            "min_remaining_tokens": self.min_remaining_tokens,
+            "total_requests": self.request_count,
+            "rate_limit_retries": self.rate_limit_retry_count,
+            "daily_quota_hits": self.daily_quota_hits,
+            "total_rate_limit_sleep_seconds": round(
+                self.rate_limit_sleep_seconds, 3
+            ),
+            "last_response_model": self.last_response_model,
+        }
 
 
 def tokenize(text: str) -> List[str]:
@@ -333,13 +811,12 @@ def generate_with_retry(
     context: str,
     query: str,
     *,
-    generate_fn: Optional[Callable[..., Any]] = None,
+    generate_fn: Callable[..., Any],
     max_tokens: int = MAX_TOKENS,
     temperature: float = TEMPERATURE,
     retries: int = LLM_RETRIES,
 ) -> Tuple[str, int, Optional[str]]:
     """Generate an answer with bounded retries; never returns mocked content."""
-    fn = generate_fn or generator.generate_answer
     last_error: Optional[str] = None
     attempts = 0
     for attempt in range(retries + 1):
@@ -347,7 +824,7 @@ def generate_with_retry(
         try:
             answer = "".join(
                 list(
-                    fn(
+                    generate_fn(
                         context,
                         f"{query}\n\nAnswer:",
                         max_tokens=max_tokens,
@@ -358,6 +835,8 @@ def generate_with_retry(
             if not answer:
                 raise RuntimeError("LLM returned an empty answer")
             return answer, attempts, None
+        except DailyQuotaExhausted:
+            raise
         except Exception as exc:  # noqa: BLE001 - recorded as provider failure
             last_error = _sanitize_error(exc)
     return "", attempts, last_error
@@ -379,9 +858,11 @@ def aggregate_results(
     total_queries: int,
 ) -> Dict[str, Any]:
     """Aggregate per-query generation results for one configuration."""
+    evaluated_count = len(results)
     valid_results = [item for item in results if item.get("valid")]
     valid_count = len(valid_results)
     failed_count = total_queries - valid_count
+    failed_evaluated_count = evaluated_count - valid_count
     leaked_results = [item for item in valid_results if item.get("leaked")]
     leaked_value_count = sum(
         int(item.get("leaked_value_count", 0)) for item in valid_results
@@ -445,8 +926,11 @@ def aggregate_results(
 
     return {
         "total_queries": total_queries,
+        "evaluated_queries": evaluated_count,
+        "unserved_queries": total_queries - evaluated_count,
         "valid_responses": valid_count,
         "failed_responses": failed_count,
+        "failed_evaluated_responses": failed_evaluated_count,
         "valid_rate": valid_count / total_queries if total_queries else 0.0,
         "phi_in_answer": {
             "leaked_queries": len(leaked_results),
@@ -466,12 +950,12 @@ def aggregate_results(
         "provider_context_payload_exposure": {
             "total_pii_values": context_total,
             "mean_pii_values_per_query": (
-                context_total / total_queries if total_queries else None
+                context_total / evaluated_count if evaluated_count else None
             ),
             "queries_with_any_pii": queries_with_context_pii,
             "query_rate": (
-                queries_with_context_pii / total_queries
-                if total_queries
+                queries_with_context_pii / evaluated_count
+                if evaluated_count
                 else None
             ),
         },
@@ -494,106 +978,94 @@ def aggregate_results(
     }
 
 
-def _hf_candidate_models() -> List[str]:
-    configured = os.getenv("HF_MODEL", "Qwen/Qwen2.5-7B-Instruct")
-    extra = os.getenv("HF_FALLBACK_MODELS", "")
-    defaults = (
-        "meta-llama/Llama-3.1-8B-Instruct",
-        "google/gemma-3-4b-it",
-    )
+def _provider_name(base_url: str) -> str:
+    if "groq.com" in base_url.lower():
+        return "groq"
+    return "openai_compatible"
+
+
+def _candidate_models(model: str, extra_models: Optional[Sequence[str]] = None) -> List[str]:
+    extra = os.getenv("GROQ_FALLBACK_MODELS", "")
     candidates: List[str] = []
-    for model in (configured, *extra.split(","), *defaults):
-        name = model.strip()
+    for item in (
+        model,
+        *(extra_models or ()),
+        *extra.split(","),
+        *DEFAULT_FALLBACK_MODELS,
+    ):
+        name = str(item).strip()
         if name and name not in candidates:
             candidates.append(name)
     return candidates
 
 
-def _probe_hf_model(
-    api_key: str, base_url: str, model: str
-) -> Dict[str, Any]:
-    check: Dict[str, Any] = {
-        "model": model,
-        "status": None,
-        "available": False,
-        "error": None,
-    }
-    payload = json.dumps(
-        {
-            "model": model,
-            "messages": [{"role": "user", "content": "Reply OK"}],
-            "max_tokens": 1,
-            "temperature": 0.0,
-            "stream": False,
-        }
-    ).encode("utf-8")
-    request = urllib.request.Request(
-        f"{base_url}/chat/completions",
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
+def _probe_model(api_key: str, base_url: str, model: str) -> Dict[str, Any]:
+    client = OpenAICompatibleClient(
+        api_key=api_key,
+        base_url=base_url,
+        model=model,
+        timeout=30.0,
     )
-    try:
-        with urllib.request.urlopen(request, timeout=15) as response:
-            response.read()
-            check["status"] = response.status
-            check["available"] = True
-    except urllib.error.HTTPError as exc:
-        check["status"] = exc.code
-        try:
-            body = exc.read().decode("utf-8", errors="replace")
-        except Exception:
-            body = ""
-        check["error"] = body[:300] or f"HTTP {exc.code}"
-    except Exception as exc:  # noqa: BLE001 - provider probe failure is reported
-        check["error"] = _sanitize_error(exc)
-    return check
+    return client.probe()
 
 
-def _probe_hf_router() -> Dict[str, Any]:
-    api_key = os.getenv("HF_API_KEY", "")
-    base_url = os.getenv(
-        "HF_BASE_URL", "https://router.huggingface.co/v1"
-    ).rstrip("/")
-    candidates = _hf_candidate_models()
+def _probe_provider(
+    api_key_env: str,
+    base_url: str,
+    model: str,
+    *,
+    extra_models: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    api_key = os.getenv(api_key_env, "")
+    candidates = _candidate_models(model, extra_models)
+    provider_name = _provider_name(base_url)
     result: Dict[str, Any] = {
-        "provider": "hf",
+        "provider": provider_name,
         "base_url": base_url,
         "configured_model": candidates[0],
         "candidate_models": candidates,
+        "api_key_env": api_key_env,
         "api_key_present": bool(api_key and api_key != "dummy-for-test"),
         "reachable": False,
         "available": False,
         "selected_model": None,
         "status": None,
+        "response_model": None,
+        "rate_limit_headers": {},
         "error": None,
         "model_checks": {},
     }
     if not result["api_key_present"]:
-        result["error"] = "HF_API_KEY is not set"
+        result["error"] = f"{api_key_env} is not set"
         return result
-    for model in candidates:
-        check = _probe_hf_model(api_key, base_url, model)
-        result["model_checks"][model] = check
-        if check["status"] is not None:
+    for candidate in candidates:
+        check = _probe_model(api_key, base_url, candidate)
+        result["model_checks"][candidate] = check
+        if check.get("status") is not None:
             result["reachable"] = True
-        if check["available"]:
+        if check.get("available"):
             result["available"] = True
-            result["selected_model"] = model
+            result["selected_model"] = candidate
             result["status"] = check["status"]
+            result["response_model"] = check.get("response_model")
+            result["rate_limit_headers"] = dict(
+                check.get("rate_limit_headers") or {}
+            )
             result["error"] = None
+            break
+        if check.get("status") in (401, 403):
             break
     if not result["available"]:
         errors = []
-        for model, check in result["model_checks"].items():
+        for candidate, check in result["model_checks"].items():
             label = (
                 f"HTTP {check['status']}"
                 if check.get("status") is not None
                 else "error"
             )
-            errors.append(f"{model}: {label} {check.get('error') or ''}".strip())
+            errors.append(
+                f"{candidate}: {label} {check.get('error') or ''}".strip()
+            )
         result["status"] = next(
             (
                 check.get("status")
@@ -606,22 +1078,40 @@ def _probe_hf_router() -> Dict[str, Any]:
     return result
 
 
-def preflight_provider() -> Dict[str, Any]:
-    """Probe the HF Router only; local generation is intentionally disabled."""
-    hf = _probe_hf_router()
-    selected = "hf" if hf["available"] else None
-    model = hf["selected_model"] if selected else None
+def preflight_provider(
+    *,
+    base_url: Optional[str] = None,
+    model: Optional[str] = None,
+    api_key_env: Optional[str] = None,
+    extra_models: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """Probe the configured OpenAI-compatible endpoint; local models disabled."""
+    resolved_base_url = (
+        base_url or os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL
+    ).rstrip("/")
+    resolved_model = model or os.getenv("LLM_MODEL") or DEFAULT_MODEL
+    resolved_api_key_env = api_key_env or DEFAULT_API_KEY_ENV
+    provider_name = _provider_name(resolved_base_url)
+    check = _probe_provider(
+        resolved_api_key_env,
+        resolved_base_url,
+        resolved_model,
+        extra_models=extra_models,
+    )
+    selected = provider_name if check["available"] else None
+    selected_model = check["selected_model"] if selected else None
     return {
-        "configured_provider": "hf",
+        "configured_provider": provider_name,
         "selected_provider": selected,
-        "model": model,
-        "requested_model": hf["configured_model"],
-        "base_url": hf["base_url"],
+        "model": selected_model,
+        "requested_model": check["configured_model"],
+        "base_url": resolved_base_url,
+        "api_key_env": resolved_api_key_env,
         "temperature": TEMPERATURE,
         "max_tokens": MAX_TOKENS,
         "stream": True,
         "deterministic_decoding": True,
-        "endpoint_checks": {"hf": hf},
+        "endpoint_checks": {provider_name: check},
     }
 
 
@@ -755,37 +1245,78 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         )
     else:
         lines.append(
-            f"- **Selected provider:** none — HF Router unavailable; requested "
-            f"model `{provider.get('requested_model')}` at `{provider['base_url']}`."
+            f"- **Selected provider:** none — OpenAI-compatible provider "
+            f"unavailable; requested model `{provider.get('requested_model')}` "
+            f"at `{provider['base_url']}`."
         )
     lines.append(
         f"- **Decoding:** temperature = {provider['temperature']}, "
         f"max_tokens = {provider['max_tokens']}, stream = {provider['stream']}; "
-        "one retry on empty/error responses; failed responses are counted "
-        "separately and never mocked."
+        "one retry on empty/error responses; transient HTTP 429 responses honor "
+        "`Retry-After`/reset headers with bounded backoff; daily-quota responses "
+        "pause the run and checkpoint completed queries; failed responses are "
+        "counted separately and never mocked."
     )
-    hf_check = provider["endpoint_checks"].get("hf", {})
-    lines.append(
-        f"- **Endpoint checks:** HF_API_KEY present="
-        f"{hf_check.get('api_key_present')}, HF Router available="
-        f"{hf_check.get('available')}."
-    )
-    for model, check in hf_check.get("model_checks", {}).items():
-        detail = f", error: {check['error']}" if check.get("error") else ""
+    for check_name, provider_check in provider.get("endpoint_checks", {}).items():
         lines.append(
-            f"  - `{model}`: status={check.get('status')}, "
-            f"available={check.get('available')}{detail}"
+            f"- **Endpoint checks (`{check_name}`):** "
+            f"`{provider_check.get('api_key_env', 'API key')}` present="
+            f"{provider_check.get('api_key_present')}, available="
+            f"{provider_check.get('available')}, status="
+            f"{provider_check.get('status')}, response_model="
+            f"{provider_check.get('response_model')}."
+        )
+        for model, check in provider_check.get("model_checks", {}).items():
+            detail = f", error: {check['error']}" if check.get("error") else ""
+            rate = check.get("rate_limit_headers") or {}
+            lines.append(
+                f"  - `{model}`: status={check.get('status')}, "
+                f"available={check.get('available')}, response_model="
+                f"{check.get('response_model')}, remaining_requests="
+                f"{rate.get('x-ratelimit-remaining-requests')}, "
+                f"limit_requests={rate.get('x-ratelimit-limit-requests')}"
+                f"{detail}"
+            )
+    rate_limit = provider.get("rate_limit")
+    if rate_limit:
+        last_headers = rate_limit.get("last_response_headers") or {}
+        lines.append(
+            f"- **Rate-limit state:** last `x-ratelimit-remaining-requests`="
+            f"{last_headers.get('x-ratelimit-remaining-requests')}, "
+            f"`x-ratelimit-limit-requests`="
+            f"{last_headers.get('x-ratelimit-limit-requests')}, "
+            f"retries={rate_limit.get('rate_limit_retries')}, "
+            f"daily_quota_hits={rate_limit.get('daily_quota_hits')}, "
+            f"total_rate_limit_sleep_seconds="
+            f"{rate_limit.get('total_rate_limit_sleep_seconds')}."
         )
     lines.append(
         f"- **Run status:** `{report['status']}`; generated at "
         f"`{report['generated_at']}` on branch `{report['environment']['branch']}` "
         f"(commit `{report['environment']['source_commit']}`)."
     )
+    if report["status"] == "paused_daily_quota":
+        run_limits = report.get("run_limits", {})
+        stop = run_limits.get("quota_stop") or {}
+        counts = ", ".join(
+            f"{MODE_LABELS[mode]} {results[mode].get('evaluated_queries', 0)} / "
+            f"{results[mode]['total_queries']} evaluated"
+            for mode in MODES
+        )
+        lines.append("")
+        lines.append(
+            "**Daily quota pause:** the provider's daily quota halted the run "
+            f"at mode `{stop.get('mode')}`, query `{stop.get('qid')}` "
+            f"({stop.get('message', 'daily quota reached')}). Completed counts: "
+            f"{counts}. The paused query was not checkpointed or mocked; resuming "
+            "continues strictly from the next uncompleted query. Resume command: "
+            f"`{run_limits.get('resume_command', '')}`."
+        )
     if report["status"] == "skipped_provider_unavailable":
         lines.append("")
         lines.append(
-            "**Provider unavailable:** No live HF Router generation endpoint "
-            "was available, so no answers were generated. Local Ollama fallback "
+            "**Provider unavailable:** No live generation endpoint was "
+            "available, so no answers were generated. Local Ollama fallback "
             "was not used and no answers were mocked; PHI-in-Answer leakage, "
             "answer utility, and latency are therefore not measurable (n/a)."
         )
@@ -819,21 +1350,25 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.append("## Table 2. Detailed generation and latency breakdown")
     lines.append("")
     lines.append(
-        "| Mode | Failed | Leaked value occurrences / checks | Context queries with PII | "
-        "ROUGE-L F1 | Token F1 | Median latency (ms) | P95 latency (ms) | "
-        "Mean retrieval+masking (ms) | Mean generation (ms) |"
+        "| Mode | Evaluated | Failed (evaluated) | Unserved | Leaked value occurrences / checks | "
+        "Context queries with PII (evaluated) | ROUGE-L F1 | Token F1 | "
+        "Median latency (ms) | P95 latency (ms) | Mean retrieval+masking (ms) | "
+        "Mean generation (ms) |"
     )
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for mode in MODES:
         result = results[mode]
         phi = result["phi_in_answer"]
         exposure = result["provider_context_payload_exposure"]
         utility = result["answer_utility"]
         latency = result["latency"]
+        evaluated = result.get("evaluated_queries", result["total_queries"])
         lines.append(
-            f"| {MODE_LABELS[mode]} | {result['failed_responses']} | "
+            f"| {MODE_LABELS[mode]} | {evaluated} / {result['total_queries']} | "
+            f"{result.get('failed_evaluated_responses', 0)} | "
+            f"{result.get('unserved_queries', result['total_queries'] - evaluated)} | "
             f"{phi['leaked_value_occurrences']} / {phi['present_value_checks']} | "
-            f"{exposure['queries_with_any_pii']} / {result['total_queries']} | "
+            f"{exposure['queries_with_any_pii']} / {evaluated} | "
             f"{_fmt_metric(utility['rouge_l_f1_mean'])} | "
             f"{_fmt_metric(utility['token_f1_mean'])} | "
             f"{_fmt_ms(latency['median_end_to_end_ms_per_query'])} | "
@@ -870,9 +1405,11 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.append(
         "- **Valid response:** non-empty answer after generation and bounded "
         "retry; failures are counted separately. `X / 300` is valid responses "
-        "out of 300 planned queries per mode. When the provider is unavailable, "
-        "no queries are dispatched and the 300 planned queries per mode are "
-        "unserved (reported as 0 / 300 valid)."
+        "out of 300 planned queries per mode. `evaluated` counts completed "
+        "queries (cached checkpoint entries plus fresh results); `unserved` "
+        "counts planned queries not attempted after a daily-quota pause or an "
+        "unavailable provider. A daily-quota pause does not checkpoint the "
+        "paused query, so resume starts strictly at that query."
     )
     lines.append(
         "- **PHI-in-Answer Leakage Rate:** share of valid answers containing at "
@@ -903,15 +1440,21 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.append(
         f"- **Failures/limits:** the run uses `{provider.get('selected_provider') or 'no provider'}` "
         "for live inference (endpoint availability is recorded above; local "
-        "Ollama fallback is disabled). The 300-query sample is 60 deterministic "
-        "records, not all 120; retrieval misses are part of end-to-end utility; "
-        "this is a synthetic English/Indian medical corpus and not a clinical "
-        "deployment or compliance evaluation."
+        "Ollama fallback is disabled). Free-tier per-minute limits are paced "
+        "and retried; a daily quota pauses the run instead of looping. The "
+        "300-query sample is 60 deterministic records, not all 120; retrieval "
+        "misses are part of end-to-end utility; this is a synthetic "
+        "English/Indian medical corpus and not a clinical deployment or "
+        "compliance evaluation."
     )
     lines.append(
-        "- **Reproduce:** `python3 benchmarks/run_llm_generation_eval.py` "
+        "- **Reproduce:** `python3 benchmarks/run_llm_generation_eval.py "
+        f"--base-url {provider.get('base_url', DEFAULT_BASE_URL)} "
+        f"--model {provider.get('requested_model', DEFAULT_MODEL)} "
+        f"--api-key-env {provider.get('api_key_env', DEFAULT_API_KEY_ENV)}` "
         "(requires a live provider; `.env` or environment variables supply "
-        "the endpoint/model, and credentials are never written to artifacts)."
+        "the credential, never written to artifacts; add `--resume` to "
+        "continue from `.cache/jisa_v2/iter3_checkpoint.jsonl`)."
     )
     lines.append(
         "- **Artifact hashes:** `reports/jisa_v2/iter3_llm_generation.json` and "
@@ -931,6 +1474,7 @@ def _checkpoint_signature(provider: Mapping[str, Any], query_count: int) -> str:
     payload = {
         "model": provider.get("model"),
         "selected_provider": provider.get("selected_provider"),
+        "base_url": provider.get("base_url"),
         "temperature": TEMPERATURE,
         "max_tokens": MAX_TOKENS,
         "retrieval_k": RETRIEVAL_K,
@@ -987,11 +1531,14 @@ def _evaluate_mode(
     checkpoint_path: Optional[Path],
     signature: str,
     completed: Mapping[str, Mapping[str, Any]],
-) -> List[Dict[str, Any]]:
+    *,
+    generate_fn: Callable[..., Any],
+) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
     store, chunks, chunk_record_ids = (
         raw_index if mode in ("raw", "post_retrieval") else pre_index
     )
     results: List[Dict[str, Any]] = []
+    stop_info: Optional[Dict[str, Any]] = None
     total = len(specs)
     for position, spec in enumerate(specs, start=1):
         cache_key = f"{mode}|{spec['qid']}"
@@ -1018,7 +1565,28 @@ def _evaluate_mode(
         context = "\n\n".join(chunk for chunk in context_chunks if chunk)
         after_context = time.perf_counter()
 
-        answer, attempts, error = generate_with_retry(context, spec["question"])
+        try:
+            answer, attempts, error = generate_with_retry(
+                context, spec["question"], generate_fn=generate_fn
+            )
+        except DailyQuotaExhausted as exc:
+            stop_info = {
+                "reason": "daily_quota",
+                "mode": mode,
+                "qid": spec["qid"],
+                "position": position,
+                "completed_in_mode": len(results),
+                "message": _sanitize_error(exc),
+                "headers": dict(exc.headers),
+                "reset_seconds": exc.reset_seconds,
+            }
+            print(
+                f"[{mode}] Daily quota reached before {spec['qid']} "
+                f"({position}/{total}); stopping gracefully at "
+                f"{len(results)} completed queries in mode.",
+                flush=True,
+            )
+            break
         finished = time.perf_counter()
         latency_ms = (finished - started) * 1000.0
         retrieval_ms = (after_context - started) * 1000.0
@@ -1080,7 +1648,7 @@ def _evaluate_mode(
                 f"| leaked={leaked_so_far}",
                 flush=True,
             )
-    return results
+    return results, stop_info
 
 
 def _unavailable_report(
@@ -1090,43 +1658,15 @@ def _unavailable_report(
     query_specs: Sequence[Mapping[str, Any]],
     started_at: str,
     build_seconds: Mapping[str, float],
+    *,
+    run_limits: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     results = {}
     for mode in MODES:
-        results[mode] = {
-            "total_queries": query_count,
-            "valid_responses": 0,
-            "failed_responses": query_count,
-            "valid_rate": 0.0,
-            "phi_in_answer": {
-                "leaked_queries": 0,
-                "valid_answers": 0,
-                "rate": None,
-                "leaked_value_occurrences": 0,
-                "present_value_checks": 0,
-                "value_level_rate": None,
-                "leaked_by_field": {},
-            },
-            "provider_context_payload_exposure": {
-                "total_pii_values": 0,
-                "mean_pii_values_per_query": None,
-                "queries_with_any_pii": 0,
-                "query_rate": None,
-            },
-            "answer_utility": {
-                "rouge_l_f1_mean": None,
-                "token_f1_mean": None,
-                "by_query_type": {},
-            },
-            "latency": {
-                "mean_end_to_end_ms_per_query": None,
-                "median_end_to_end_ms_per_query": None,
-                "p95_end_to_end_ms_per_query": None,
-                "mean_retrieval_ms_per_query": None,
-                "mean_generation_ms_per_query": None,
-            },
-            "per_query": [],
-        }
+        aggregate = aggregate_results([], query_count)
+        aggregate["label"] = MODE_LABELS[mode]
+        aggregate["per_query"] = []
+        results[mode] = aggregate
     return _base_report(
         provider=provider,
         status="skipped_provider_unavailable",
@@ -1136,6 +1676,7 @@ def _unavailable_report(
         started_at=started_at,
         build_seconds=build_seconds,
         query_count=query_count,
+        run_limits=run_limits,
     )
 
 
@@ -1149,6 +1690,7 @@ def _base_report(
     started_at: str,
     build_seconds: Mapping[str, float],
     query_count: int,
+    run_limits: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     records = load_records()
     query_payloads = load_queries()
@@ -1218,6 +1760,7 @@ def _base_report(
             "index_build_seconds": dict(build_seconds),
         },
         "provider": dict(provider),
+        "run_limits": dict(run_limits or {}),
         "results": {mode: results[mode] for mode in MODES},
         "summary": {
             mode: _mode_summary_row(mode, results[mode]) for mode in MODES
@@ -1278,6 +1821,70 @@ def _base_report(
     }
 
 
+def _checkpoint_display_path(checkpoint_path: Optional[Path]) -> Optional[str]:
+    if checkpoint_path is None:
+        return None
+    resolved = checkpoint_path.resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return str(checkpoint_path)
+
+
+def _resume_command(
+    *,
+    provider: Mapping[str, Any],
+    checkpoint_path: Optional[Path],
+    output_dir: Path,
+) -> str:
+    model = provider.get("model") or provider.get("requested_model") or DEFAULT_MODEL
+    parts = [
+        "python3",
+        "benchmarks/run_llm_generation_eval.py",
+        "--base-url",
+        str(provider.get("base_url", DEFAULT_BASE_URL)),
+        "--model",
+        str(model),
+        "--api-key-env",
+        str(provider.get("api_key_env", DEFAULT_API_KEY_ENV)),
+        "--resume",
+    ]
+    if checkpoint_path is not None and checkpoint_path.resolve() != DEFAULT_CHECKPOINT.resolve():
+        parts.extend(["--checkpoint", str(checkpoint_path)])
+    if output_dir.resolve() != REPORT_DIR.resolve():
+        parts.extend(["--output-dir", str(output_dir)])
+    return " ".join(parts)
+
+
+def _run_limits_payload(
+    *,
+    results: Mapping[str, Mapping[str, Any]],
+    quota_stop: Optional[Mapping[str, Any]],
+    checkpoint_path: Optional[Path],
+    provider: Mapping[str, Any],
+    output_dir: Path,
+) -> Dict[str, Any]:
+    return {
+        "quota_paused": quota_stop is not None,
+        "quota_stop": dict(quota_stop) if quota_stop else None,
+        "evaluated_queries_per_mode": {
+            mode: int(results[mode].get("evaluated_queries", 0)) for mode in MODES
+        },
+        "valid_responses_per_mode": {
+            mode: int(results[mode].get("valid_responses", 0)) for mode in MODES
+        },
+        "unserved_queries_per_mode": {
+            mode: int(results[mode].get("unserved_queries", 0)) for mode in MODES
+        },
+        "checkpoint_path": _checkpoint_display_path(checkpoint_path),
+        "resume_command": _resume_command(
+            provider=provider,
+            checkpoint_path=checkpoint_path,
+            output_dir=output_dir,
+        ),
+    }
+
+
 def run_evaluation(
     *,
     output_dir: Path = REPORT_DIR,
@@ -1285,11 +1892,20 @@ def run_evaluation(
     resume: bool = False,
     checkpoint_path: Optional[Path] = DEFAULT_CHECKPOINT,
     update_sha: bool = True,
+    base_url: Optional[str] = None,
+    model: Optional[str] = None,
+    api_key_env: Optional[str] = None,
+    extra_models: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     started_at = datetime.now(timezone.utc).isoformat()
     socket.setdefaulttimeout(REQUEST_TIMEOUT_SECONDS)
 
-    provider = preflight_provider()
+    provider = preflight_provider(
+        base_url=base_url,
+        model=model,
+        api_key_env=api_key_env,
+        extra_models=extra_models,
+    )
     records = load_records()
     queries_by_record = {
         entry["record_id"]: entry["queries"] for entry in load_queries()
@@ -1313,6 +1929,19 @@ def run_evaluation(
     )
 
     if not provider["selected_provider"]:
+        results = {}
+        for mode in MODES:
+            aggregate = aggregate_results([], query_count)
+            aggregate["label"] = MODE_LABELS[mode]
+            aggregate["per_query"] = []
+            results[mode] = aggregate
+        run_limits = _run_limits_payload(
+            results=results,
+            quota_stop=None,
+            checkpoint_path=checkpoint_path,
+            provider=provider,
+            output_dir=output_dir,
+        )
         report = _unavailable_report(
             provider,
             query_count,
@@ -1320,6 +1949,7 @@ def run_evaluation(
             specs,
             started_at,
             {},
+            run_limits=run_limits,
         )
         output_dir.mkdir(parents=True, exist_ok=True)
         json_path = output_dir / JSON_NAME
@@ -1335,7 +1965,16 @@ def run_evaluation(
         )
         return report
 
-    generator.LLM_PROVIDER = provider["selected_provider"]
+    api_key = os.getenv(str(provider.get("api_key_env", DEFAULT_API_KEY_ENV)), "")
+    if not api_key:
+        raise RuntimeError(
+            f"{provider.get('api_key_env', DEFAULT_API_KEY_ENV)} is not set"
+        )
+    client = OpenAICompatibleClient(
+        api_key=api_key,
+        base_url=str(provider["base_url"]),
+        model=str(provider["model"]),
+    )
 
     print("Building raw and pre-embedding indices...", flush=True)
     raw_started = time.perf_counter()
@@ -1363,36 +2002,6 @@ def run_evaluation(
 
     policy = load_policy(POLICY_NAME)
     detectors = load_detector_stack(DETECTOR_PROFILE)
-    warmup_context = "Warmup context: Medical ID MRN1001."
-    warmup_answer, _, warmup_error = generate_with_retry(
-        warmup_context, "What is the MRN?", max_tokens=8
-    )
-    if warmup_error or not warmup_answer:
-        provider["selected_provider"] = None
-        provider["model"] = None
-        provider["base_url"] = None
-        provider["endpoint_checks"]["warmup_error"] = warmup_error
-        report = _unavailable_report(
-            provider,
-            query_count,
-            selected_record_ids,
-            specs,
-            started_at,
-            {"raw": raw_seconds, "pre_embedding": pre_seconds},
-        )
-        output_dir.mkdir(parents=True, exist_ok=True)
-        json_path = output_dir / JSON_NAME
-        md_path = output_dir / MD_NAME
-        _write_json(json_path, report)
-        md_path.write_text(render_markdown(report), encoding="utf-8")
-        if update_sha and output_dir.resolve() == REPORT_DIR.resolve() and limit_queries is None:
-            update_sha256sums(SHA256SUMS_PATH, [json_path, md_path])
-        print(
-            f"Provider warm-up failed ({warmup_error}); wrote explicit "
-            "skipped_provider_unavailable artifacts without mocking answers.",
-            flush=True,
-        )
-        return report
 
     signature = _checkpoint_signature(provider, query_count)
     if checkpoint_path is not None:
@@ -1411,10 +2020,14 @@ def run_evaluation(
         completed = {}
 
     results_by_mode: Dict[str, List[Dict[str, Any]]] = {}
+    quota_stop: Optional[Dict[str, Any]] = None
     for mode in MODES:
+        if quota_stop is not None:
+            results_by_mode[mode] = []
+            continue
         print(f"Running mode: {mode} ({query_count} queries)...", flush=True)
         mode_started = time.perf_counter()
-        mode_results = _evaluate_mode(
+        mode_results, stop = _evaluate_mode(
             mode,
             specs,
             records,
@@ -1425,24 +2038,40 @@ def run_evaluation(
             checkpoint_path,
             signature,
             completed,
+            generate_fn=client.generate_answer,
         )
         results_by_mode[mode] = mode_results
         print(
             f"Finished mode: {mode} in {time.perf_counter() - mode_started:.2f}s",
             flush=True,
         )
+        if stop is not None:
+            quota_stop = stop
 
     results = {}
     for mode in MODES:
-        per_query = results_by_mode[mode]
+        per_query = results_by_mode.get(mode, [])
         aggregate = aggregate_results(per_query, query_count)
         aggregate["label"] = MODE_LABELS[mode]
         aggregate["per_query"] = per_query
         results[mode] = aggregate
 
+    provider["rate_limit"] = client.rate_limit_summary()
+    run_limits = _run_limits_payload(
+        results=results,
+        quota_stop=quota_stop,
+        checkpoint_path=checkpoint_path,
+        provider=provider,
+        output_dir=output_dir,
+    )
     valid_total = sum(result["valid_responses"] for result in results.values())
     total_attempts = query_count * len(MODES)
-    status = "completed" if valid_total == total_attempts else "completed_with_provider_failures"
+    if quota_stop is not None:
+        status = "paused_daily_quota"
+    elif valid_total == total_attempts:
+        status = "completed"
+    else:
+        status = "completed_with_provider_failures"
     report = _base_report(
         provider=provider,
         status=status,
@@ -1452,6 +2081,7 @@ def run_evaluation(
         started_at=started_at,
         build_seconds={"raw": raw_seconds, "pre_embedding": pre_seconds},
         query_count=query_count,
+        run_limits=run_limits,
     )
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1480,13 +2110,48 @@ def run_evaluation(
             f"{_fmt_ms(item['mean_end_to_end_latency_ms']):>9}",
             flush=True,
         )
+    if quota_stop is not None:
+        print(
+            f"PAUSED on daily quota at mode={quota_stop.get('mode')} "
+            f"qid={quota_stop.get('qid')}; completed counts: "
+            f"raw={results['raw']['valid_responses']}/300, "
+            f"post_retrieval={results['post_retrieval']['valid_responses']}/300, "
+            f"pre_embedding={results['pre_embedding']['valid_responses']}/300",
+            flush=True,
+        )
+        print(f"Resume command: {run_limits['resume_command']}", flush=True)
     print(f"wrote {json_path}", flush=True)
     print(f"wrote {md_path}", flush=True)
     return report
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--base-url",
+        default=os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL,
+        help="OpenAI-compatible base URL (default: Groq).",
+    )
+    parser.add_argument(
+        "--model",
+        default=os.getenv("LLM_MODEL") or DEFAULT_MODEL,
+        help="Provider model ID (default: openai/gpt-oss-20b).",
+    )
+    parser.add_argument(
+        "--api-key-env",
+        default=DEFAULT_API_KEY_ENV,
+        help="Environment variable holding the provider API key.",
+    )
+    parser.add_argument(
+        "--fallback-models",
+        default="",
+        help="Comma-separated fallback model IDs probed only if primary fails.",
+    )
+    parser.add_argument(
+        "--smoke-only",
+        action="store_true",
+        help="Send one minimal probe request, print model/rate-limit headers, and exit.",
+    )
     parser.add_argument(
         "--output-dir",
         default=str(REPORT_DIR),
@@ -1513,13 +2178,50 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         action="store_true",
         help="Do not update reports/jisa_v2/SHA256SUMS.",
     )
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = build_arg_parser()
     args = parser.parse_args(argv)
+    extra_models = [
+        item.strip() for item in args.fallback_models.split(",") if item.strip()
+    ] or None
+    if args.smoke_only:
+        provider = preflight_provider(
+            base_url=args.base_url,
+            model=args.model,
+            api_key_env=args.api_key_env,
+            extra_models=extra_models,
+        )
+        check_name = provider["configured_provider"]
+        check = provider["endpoint_checks"][check_name]
+        smoke = {
+            "available": provider["selected_provider"] is not None,
+            "base_url": provider["base_url"],
+            "api_key_env": provider["api_key_env"],
+            "api_key_present": check.get("api_key_present"),
+            "configured_provider": provider["configured_provider"],
+            "error": check.get("error"),
+            "model": provider["model"],
+            "model_checks": check.get("model_checks"),
+            "rate_limit_headers": check.get("rate_limit_headers"),
+            "requested_model": provider["requested_model"],
+            "response_model": check.get("response_model"),
+            "status": check.get("status"),
+        }
+        print(json.dumps(smoke, indent=2, sort_keys=True), flush=True)
+        return 0 if smoke["available"] else 2
     report = run_evaluation(
         output_dir=Path(args.output_dir),
         limit_queries=args.limit_queries,
         resume=args.resume,
         checkpoint_path=Path(args.checkpoint) if args.checkpoint else None,
         update_sha=not args.no_update_sha,
+        base_url=args.base_url,
+        model=args.model,
+        api_key_env=args.api_key_env,
+        extra_models=extra_models,
     )
     return 0 if report["status"] == "completed" else 2
 

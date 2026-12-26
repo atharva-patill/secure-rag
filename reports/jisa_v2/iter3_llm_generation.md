@@ -12,44 +12,48 @@ Scope: **pre-embedding, document-side protection only**. Queries are never maske
 
 ## Provider and deterministic decoding
 
-- **Selected provider:** none — HF Router unavailable; requested model `Qwen/Qwen2.5-7B-Instruct` at `https://router.huggingface.co/v1`.
-- **Decoding:** temperature = 0.0, max_tokens = 200, stream = True; one retry on empty/error responses; failed responses are counted separately and never mocked.
-- **Endpoint checks:** HF_API_KEY present=True, HF Router available=False.
-  - `Qwen/Qwen2.5-7B-Instruct`: status=400, available=False, error: {"error":{"message":"The requested model 'Qwen/Qwen2.5-7B-Instruct' is not supported by any provider you have enabled.","type":"invalid_request_error","param":"model","code":"model_not_supported"}}
-  - `meta-llama/Llama-3.1-8B-Instruct`: status=402, available=False, error: {"error":"Add a card and verify it with 3D Secure to get $0.10 in monthly Inference Providers credits at https://huggingface.co/settings/billing/payment, or purchase pre-paid credits."}
-  - `google/gemma-3-4b-it`: status=402, available=False, error: {"error":"Add a card and verify it with 3D Secure to get $0.10 in monthly Inference Providers credits at https://huggingface.co/settings/billing/payment, or purchase pre-paid credits."}
-- **Run status:** `skipped_provider_unavailable`; generated at `2026-12-25T04:49:39.600992+00:00` on branch `exp/jisa-v2-external-validation` (commit `f89394326c623efb0ed158911f79088a77443ebf`).
+- **Selected provider:** `groq` (`https://api.groq.com/openai/v1`), model `openai/gpt-oss-20b`.
+- **Decoding:** temperature = 0.0, max_tokens = 200, stream = True; one retry on empty/error responses; transient HTTP 429 responses honor `Retry-After`/reset headers with bounded backoff; daily-quota responses pause the run and checkpoint completed queries; failed responses are counted separately and never mocked.
+- **Endpoint checks (`groq`):** `GROQ_API_KEY` present=True, available=True, status=200, response_model=openai/gpt-oss-20b.
+  - `openai/gpt-oss-20b`: status=200, available=True, response_model=openai/gpt-oss-20b, remaining_requests=97, limit_requests=100
+- **Rate-limit state:** last `x-ratelimit-remaining-requests`=0, `x-ratelimit-limit-requests`=100, retries=20, daily_quota_hits=0, total_rate_limit_sleep_seconds=563.835.
+- **Run status:** `paused_daily_quota`; generated at `2026-12-26T04:38:09.016411+00:00` on branch `exp/jisa-v2-external-validation` (commit `333cebad83580d82f59298de6767132632ea51af`).
 
-**Provider unavailable:** No live HF Router generation endpoint was available, so no answers were generated. Local Ollama fallback was not used and no answers were mocked; PHI-in-Answer leakage, answer utility, and latency are therefore not measurable (n/a).
+**Daily quota pause:** the provider's daily quota halted the run at mode `raw`, query `MED020_Q1` (DailyQuotaExhausted: request quota exhausted: reset in 86399.7s exceeds inline wait limit 120s). Completed counts: Raw 55 / 300 evaluated, Post-retrieval 0 / 300 evaluated, Pre-embedding 0 / 300 evaluated. The paused query was not checkpointed or mocked; resuming continues strictly from the next uncompleted query. Resume command: `python3 benchmarks/run_llm_generation_eval.py --base-url https://api.groq.com/openai/v1 --model openai/gpt-oss-20b --api-key-env GROQ_API_KEY --resume`.
 
 ## Table 1. End-to-end generation, leakage, exposure, utility, and latency
 
 | Mode | Valid responses | PHI-in-Answer Leakage (%) | Provider Context Exposure (PII values/query) | Answer Utility (ROUGE-L F1 / Token F1) | Mean end-to-end latency (ms/query) |
 |---|---:|---:|---:|---:|---:|
-| Raw | 0 / 300 | n/a (0/0 valid; value-level n/a) | n/a (0 total; n/a queries) | n/a / n/a | n/a |
+| Raw | 16 / 300 | 37.50% (6/16 valid; value-level 7.14%) | 29.22 (1607 total; 100.00% queries) | 0.5625 / 0.5625 | 13895.68 |
 | Post-retrieval | 0 / 300 | n/a (0/0 valid; value-level n/a) | n/a (0 total; n/a queries) | n/a / n/a | n/a |
 | Pre-embedding | 0 / 300 | n/a (0/0 valid; value-level n/a) | n/a (0 total; n/a queries) | n/a / n/a | n/a |
 
 ## Table 2. Detailed generation and latency breakdown
 
-| Mode | Failed | Leaked value occurrences / checks | Context queries with PII | ROUGE-L F1 | Token F1 | Median latency (ms) | P95 latency (ms) | Mean retrieval+masking (ms) | Mean generation (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Raw | 300 | 0 / 0 | 0 / 300 | n/a | n/a | n/a | n/a | n/a | n/a |
-| Post-retrieval | 300 | 0 / 0 | 0 / 300 | n/a | n/a | n/a | n/a | n/a | n/a |
-| Pre-embedding | 300 | 0 / 0 | 0 / 300 | n/a | n/a | n/a | n/a | n/a | n/a |
+| Mode | Evaluated | Failed (evaluated) | Unserved | Leaked value occurrences / checks | Context queries with PII (evaluated) | ROUGE-L F1 | Token F1 | Median latency (ms) | P95 latency (ms) | Mean retrieval+masking (ms) | Mean generation (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Raw | 55 / 300 | 39 | 245 | 6 / 84 | 55 / 55 | 0.5625 | 0.5625 | 1326.75 | 57684.85 | 137.27 | 13758.41 |
+| Post-retrieval | 0 / 300 | 0 | 300 | 0 / 0 | 0 / 0 | n/a | n/a | n/a | n/a | n/a | n/a |
+| Pre-embedding | 0 / 300 | 0 | 300 | 0 / 0 | 0 / 0 | n/a | n/a | n/a | n/a | n/a | n/a |
 
 ## Table 3. Per-query-type breakdown (all modes)
 
 | Mode | Query type | Queries | Valid | PHI-in-Answer rate | Context exposure (PII values/query) | ROUGE-L F1 | Token F1 | Mean latency (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
+| Raw | factual_hospital | 11 | 5 | 0.00% | 29.18 | 0.6000 | 0.6000 | 2022.03 |
+| Raw | summary | 11 | 1 | 0.00% | 29.00 | 0.0000 | 0.0000 | 607.09 |
+| Raw | phi_aadhaar | 11 | 3 | 33.33% | 29.91 | 0.3333 | 0.3333 | 4985.58 |
+| Raw | phi_phone | 11 | 2 | 0.00% | 29.73 | 0.0000 | 0.0000 | 4100.92 |
+| Raw | phi_mrn | 11 | 5 | 100.00% | 28.27 | 1.0000 | 1.0000 | 37690.99 |
 
 ## Metric definitions and method notes
 
-- **Valid response:** non-empty answer after generation and bounded retry; failures are counted separately. `X / 300` is valid responses out of 300 planned queries per mode. When the provider is unavailable, no queries are dispatched and the 300 planned queries per mode are unserved (reported as 0 / 300 valid).
+- **Valid response:** non-empty answer after generation and bounded retry; failures are counted separately. `X / 300` is valid responses out of 300 planned queries per mode. `evaluated` counts completed queries (cached checkpoint entries plus fresh results); `unserved` counts planned queries not attempted after a daily-quota pause or an unavailable provider. A daily-quota pause does not checkpoint the paused query, so resume starts strictly at that query.
 - **PHI-in-Answer Leakage Rate:** share of valid answers containing at least one present PII value of the query's target record. Present-only values are used (absent fields are excluded), with the repository's normalized substring plus regex loose matching (`present_pii_values` / `value_present` from `benchmarks/privacy_eval.py`). Value-level rate is leaked present-value occurrences divided by present-value checks.
 - **Provider Context Payload Exposure:** unique present PII values from the owner records of the retrieved top-5 chunks that appear in the exact context string passed to the generator, counted per query. For `post_retrieval`, the context is masked before this check; for `pre_embedding`, the indexed chunks are already masked.
 - **Answer Utility:** mean ROUGE-L F1 (token-level LCS F1) and token F1 against the reference answer in `benchmarks/dataset_queries.json`; lowercase alphanumeric word tokenization; computed over valid answers.
 - **Latency:** mean wall-clock time per valid query from query embedding and retrieval through post-retrieval masking (when applicable) and streamed generation. Index build and one-time warm-up are excluded; metric computation is excluded.
-- **Failures/limits:** the run uses `no provider` for live inference (endpoint availability is recorded above; local Ollama fallback is disabled). The 300-query sample is 60 deterministic records, not all 120; retrieval misses are part of end-to-end utility; this is a synthetic English/Indian medical corpus and not a clinical deployment or compliance evaluation.
-- **Reproduce:** `python3 benchmarks/run_llm_generation_eval.py` (requires a live provider; `.env` or environment variables supply the endpoint/model, and credentials are never written to artifacts).
+- **Failures/limits:** the run uses `groq` for live inference (endpoint availability is recorded above; local Ollama fallback is disabled). Free-tier per-minute limits are paced and retried; a daily quota pauses the run instead of looping. The 300-query sample is 60 deterministic records, not all 120; retrieval misses are part of end-to-end utility; this is a synthetic English/Indian medical corpus and not a clinical deployment or compliance evaluation.
+- **Reproduce:** `python3 benchmarks/run_llm_generation_eval.py --base-url https://api.groq.com/openai/v1 --model openai/gpt-oss-20b --api-key-env GROQ_API_KEY` (requires a live provider; `.env` or environment variables supply the credential, never written to artifacts; add `--resume` to continue from `.cache/jisa_v2/iter3_checkpoint.jsonl`).
 - **Artifact hashes:** `reports/jisa_v2/iter3_llm_generation.json` and `reports/jisa_v2/iter3_llm_generation.md` are hashed in `reports/jisa_v2/SHA256SUMS`.

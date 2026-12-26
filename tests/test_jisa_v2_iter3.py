@@ -262,6 +262,7 @@ def test_iter3_artifacts_exist_and_have_expected_schema():
         "completed",
         "completed_with_provider_failures",
         "skipped_provider_unavailable",
+        "paused_daily_quota",
     }
     assert data["experiment"]["modes"] == list(MODES)
     assert data["experiment"]["total_queries_per_mode"] == 300
@@ -283,26 +284,33 @@ def test_iter3_artifacts_exist_and_have_expected_schema():
     assert set(data["results"]) == set(MODES)
     assert set(data["summary"]) == set(MODES)
     provider = data["provider"]
-    assert provider["configured_provider"] == "hf"
-    assert provider["selected_provider"] in {None, "hf"}
+    assert provider["configured_provider"] in {"groq", "openai_compatible"}
+    assert provider["selected_provider"] in {
+        None,
+        provider["configured_provider"],
+    }
     assert provider["requested_model"]
     assert provider["temperature"] == 0.0
     assert provider["max_tokens"] == 200
     assert provider["deterministic_decoding"] is True
-    assert "hf" in provider["endpoint_checks"]
+    assert provider["api_key_env"] == "GROQ_API_KEY"
     assert "ollama" not in provider["endpoint_checks"]
-    hf_check = provider["endpoint_checks"]["hf"]
-    assert hf_check["api_key_present"] is True
-    assert hf_check["candidate_models"]
-    assert hf_check["configured_model"] == provider["requested_model"]
+    provider_check = provider["endpoint_checks"][provider["configured_provider"]]
+    assert provider_check["api_key_present"] is True
+    assert provider_check["candidate_models"]
+    assert provider_check["configured_model"] == provider["requested_model"]
     if provider["selected_provider"] is None:
         assert data["status"] == "skipped_provider_unavailable"
         assert provider["model"] is None
-        assert hf_check["available"] is False
-        assert hf_check["model_checks"]
+        assert provider_check["available"] is False
+        assert provider_check["model_checks"]
     else:
-        assert provider["model"] == hf_check["selected_model"]
-        assert hf_check["available"] is True
+        assert provider["model"] == provider_check["selected_model"]
+        assert provider_check["available"] is True
+        assert provider_check["response_model"]
+        assert "x-ratelimit-remaining-requests" in provider_check["rate_limit_headers"]
+        assert "x-ratelimit-limit-requests" in provider_check["rate_limit_headers"]
+        assert provider["rate_limit"]["total_requests"] >= 1
 
 
 def test_iter3_per_query_counts_and_aggregates_are_consistent():
@@ -316,12 +324,18 @@ def test_iter3_per_query_counts_and_aggregates_are_consistent():
         for query in queries_by_record[record_id]
     }
     unavailable = data["status"] == "skipped_provider_unavailable"
+    evaluated_total = 0
     for mode in MODES:
         result = data["results"][mode]
         per_query = result["per_query"]
         assert result["total_queries"] == 300
-        assert result["valid_responses"] == len(per_query)
+        assert result["evaluated_queries"] == len(per_query)
+        assert result["unserved_queries"] == 300 - len(per_query)
         assert result["failed_responses"] == 300 - result["valid_responses"]
+        assert result["failed_evaluated_responses"] == sum(
+            1 for item in per_query if not item["valid"]
+        )
+        evaluated_total += len(per_query)
         exposure = result["provider_context_payload_exposure"]
         assert exposure["total_pii_values"] == sum(
             item["context_pii_value_count"] for item in per_query
@@ -337,13 +351,17 @@ def test_iter3_per_query_counts_and_aggregates_are_consistent():
             assert result["answer_utility"]["rouge_l_f1_mean"] is None
             assert result["latency"]["mean_end_to_end_ms_per_query"] is None
             continue
-        assert len(per_query) == 300
-        assert {item["qid"] for item in per_query} == expected_qids
+        assert len(per_query) <= 300
+        assert {item["qid"] for item in per_query} <= expected_qids
         assert all(item["mode"] == mode for item in per_query)
         valid = [item for item in per_query if item["valid"]]
         assert result["valid_responses"] == len(valid)
         leaked = [item for item in valid if item["leaked"]]
         assert result["phi_in_answer"]["leaked_queries"] == len(leaked)
+        if per_query:
+            assert exposure["mean_pii_values_per_query"] == sum(
+                item["context_pii_value_count"] for item in per_query
+            ) / len(per_query)
         if valid:
             assert result["phi_in_answer"]["rate"] == len(leaked) / len(valid)
             assert (
@@ -366,20 +384,28 @@ def test_iter3_per_query_counts_and_aggregates_are_consistent():
             assert item["generation_ms"] >= 0.0
             assert item["context_pii_value_count"] >= 0
             assert item["present_pii_value_count"] >= 0
+    run_limits = data["run_limits"]
+    assert run_limits["quota_stop"] is None or run_limits["quota_paused"] is True
+    assert sum(run_limits["evaluated_queries_per_mode"].values()) == evaluated_total
     if unavailable:
         return
+    if data["status"] == "paused_daily_quota":
+        assert evaluated_total < 900
+        assert run_limits["quota_paused"] is True
+        assert "--resume" in run_limits["resume_command"]
     assert data["results"]["post_retrieval"][
         "provider_context_payload_exposure"
     ]["total_pii_values"] == 0
     assert data["results"]["pre_embedding"][
         "provider_context_payload_exposure"
     ]["total_pii_values"] == 0
-    assert (
-        data["results"]["raw"]["provider_context_payload_exposure"][
-            "total_pii_values"
-        ]
-        > 0
-    )
+    if data["results"]["raw"]["evaluated_queries"] > 0:
+        assert (
+            data["results"]["raw"]["provider_context_payload_exposure"][
+                "total_pii_values"
+            ]
+            > 0
+        )
     assert (
         data["results"]["raw"]["provider_context_payload_exposure"][
             "total_pii_values"
@@ -404,7 +430,9 @@ def test_iter3_source_hashes_and_secret_hygiene():
     md_text = REPORT_MD.read_text(encoding="utf-8")
     assert not re.search(r"hf_[A-Za-z0-9]{10,}", raw_text)
     assert not re.search(r"hf_[A-Za-z0-9]{10,}", md_text)
-    for env_name in ("HF_API_KEY", "HF_TOKEN"):
+    assert not re.search(r"gsk_[A-Za-z0-9_-]{10,}", raw_text)
+    assert not re.search(r"gsk_[A-Za-z0-9_-]{10,}", md_text)
+    for env_name in ("GROQ_API_KEY", "HF_API_KEY", "HF_TOKEN"):
         secret = os.getenv(env_name)
         if secret:
             assert secret not in raw_text
@@ -468,7 +496,13 @@ def test_iter3_markdown_contains_required_tables_provenance_and_scope():
         assert "Local Ollama fallback was not used" in text
         assert "no answers were mocked" in text
         assert "0 / 300" in text
-        hf_check = data["provider"]["endpoint_checks"]["hf"]
-        for model, check in hf_check["model_checks"].items():
+        provider_check = data["provider"]["endpoint_checks"][
+            data["provider"]["configured_provider"]
+        ]
+        for model, check in provider_check["model_checks"].items():
             assert model in text
             assert f"status={check['status']}" in text
+    if data["status"] == "paused_daily_quota":
+        assert "Daily quota pause" in text
+        assert "--resume" in text
+        assert data["run_limits"]["resume_command"] in text
