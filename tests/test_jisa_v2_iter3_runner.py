@@ -6,15 +6,19 @@ import pytest
 
 import benchmarks.run_llm_generation_eval as runner
 from benchmarks.run_llm_generation_eval import (
+    DEFAULT_CHECKPOINT,
+    GEMINI_DEFAULT_CHECKPOINT,
     DailyQuotaExhausted,
     OpenAICompatibleClient,
     _append_checkpoint,
+    _default_checkpoint_for_base_url,
     _evaluate_mode,
     _load_checkpoint,
     _sanitize_error,
     build_arg_parser,
     generate_with_retry,
     parse_duration_seconds,
+    reasoning_effort_for,
 )
 
 
@@ -346,15 +350,318 @@ def test_generate_with_retry_propagates_daily_quota_without_retry():
     assert len(calls) == 1
 
 
-def test_sanitize_error_redacts_groq_and_hf_tokens():
+def test_sanitize_error_redacts_groq_hf_and_gemini_tokens():
     groq_fake = "g" + "sk_" + "abcdef1234567890"
     hf_fake = "h" + "f_" + "xyz9876543210"
+    gemini_fake = "AI" + "za" + "SyFake1234567890abcdef"
     text = _sanitize_error(
-        RuntimeError(f"auth failed for {groq_fake} and {hf_fake}")
+        RuntimeError(
+            f"auth failed for {groq_fake} and {hf_fake} and {gemini_fake}"
+        )
     )
     assert groq_fake not in text
     assert hf_fake not in text
+    assert gemini_fake not in text
     assert "[REDACTED]" in text
+
+
+def test_gemini_25_payload_includes_reasoning_effort_none():
+    captured = []
+
+    def fake_urlopen(request, timeout=None):
+        captured.append(json.loads(request.data.decode("utf-8")))
+        return StreamingFakeResponse(
+            "Answer", model="gemini-2.5-flash", headers=_ok_headers()
+        )
+
+    client = _client(
+        [].append,
+        fake_urlopen,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        model="gemini-2.5-flash",
+    )
+    answer = "".join(client.generate_answer("ctx", "q"))
+    assert answer == "Answer"
+    assert captured[0]["model"] == "gemini-2.5-flash"
+    assert captured[0]["reasoning_effort"] == "none"
+    assert reasoning_effort_for(
+        "gemini-2.5-flash",
+        "https://generativelanguage.googleapis.com/v1beta/openai",
+    ) == "none"
+    assert reasoning_effort_for(
+        "gemini-2.0-flash",
+        "https://generativelanguage.googleapis.com/v1beta/openai",
+    ) is None
+    assert reasoning_effort_for(
+        "openai/gpt-oss-20b", "https://api.groq.com/openai/v1"
+    ) is None
+
+
+def test_gemini_20_payload_omits_reasoning_effort():
+    captured = []
+
+    def fake_urlopen(request, timeout=None):
+        captured.append(json.loads(request.data.decode("utf-8")))
+        return StreamingFakeResponse(
+            "Answer", model="gemini-2.0-flash", headers=_ok_headers()
+        )
+
+    client = _client(
+        [].append,
+        fake_urlopen,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        model="gemini-2.0-flash",
+    )
+    assert "".join(client.generate_answer("ctx", "q")) == "Answer"
+    assert "reasoning_effort" not in captured[0]
+
+
+def test_gemini_probe_confirms_non_empty_text_and_model():
+    captured = []
+
+    def fake_urlopen(request, timeout=None):
+        captured.append(json.loads(request.data.decode("utf-8")))
+        return ProbeFakeResponse(
+            {
+                "id": "chatcmpl-probe",
+                "model": "gemini-2.5-flash",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": "OK"},
+                        "finish_reason": "stop",
+                    }
+                ],
+            },
+            headers=_ok_headers(),
+        )
+
+    client = _client(
+        [].append,
+        fake_urlopen,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        model="gemini-2.5-flash",
+    )
+    check = client.probe()
+    assert check["status"] == 200
+    assert check["available"] is True
+    assert check["response_model"] == "gemini-2.5-flash"
+    assert check["response_chars"] == 2
+    assert check["response_preview"] == "OK"
+    assert check["response_sha256"]
+    assert captured[0]["reasoning_effort"] == "none"
+
+
+def test_probe_empty_content_is_unavailable():
+    def fake_urlopen(request, timeout=None):
+        return ProbeFakeResponse(
+            {
+                "model": "gemini-2.5-flash",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": ""},
+                    }
+                ],
+            },
+            headers=_ok_headers(),
+        )
+
+    client = _client(
+        [].append,
+        fake_urlopen,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        model="gemini-2.5-flash",
+    )
+    check = client.probe()
+    assert check["status"] == 200
+    assert check["available"] is False
+    assert check["error"] == "empty response content"
+    assert check["response_chars"] == 0
+
+
+def test_min_interval_paces_successive_requests():
+    now = [0.0]
+    sleeps = []
+    starts = []
+    responses = [
+        StreamingFakeResponse("One", headers=_ok_headers()),
+        StreamingFakeResponse("Two", headers=_ok_headers()),
+    ]
+
+    def clock():
+        return now[0]
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        now[0] += seconds
+
+    def fake_urlopen(request, timeout=None):
+        starts.append(now[0])
+        return responses.pop(0)
+
+    client = _client(
+        sleep, fake_urlopen, clock_fn=clock, min_interval_seconds=4.0
+    )
+    assert "".join(client.generate_answer("ctx", "q1")) == "One"
+    assert "".join(client.generate_answer("ctx", "q2")) == "Two"
+    assert starts == [0.0, 4.0]
+    assert sleeps == [4.0]
+    assert client.min_interval_sleep_seconds == 4.0
+    assert client.rate_limit_summary()["min_interval_seconds"] == 4.0
+
+
+def test_gemini_429_uses_retry_delay_from_body():
+    calls = []
+    sleeps = []
+    now = [0.0]
+    body = {
+        "error": {
+            "code": 429,
+            "message": (
+                "Quota exceeded for quota metric 'Generate Content API "
+                "requests per minute'. Please retry in 37s."
+            ),
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                    "retryDelay": "37s",
+                }
+            ],
+        }
+    }
+    responses = [
+        _http_error(429, body, {}),
+        StreamingFakeResponse(
+            "Recovered", model="gemini-2.5-flash", headers=_ok_headers()
+        ),
+    ]
+
+    def clock():
+        return now[0]
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        now[0] += seconds
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(json.loads(request.data.decode("utf-8")))
+        item = responses.pop(0)
+        if isinstance(item, BaseException):
+            raise item
+        return item
+
+    client = _client(
+        sleep,
+        fake_urlopen,
+        clock_fn=clock,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        model="gemini-2.5-flash",
+        min_interval_seconds=4.0,
+    )
+    answer = "".join(client.generate_answer("ctx", "q"))
+    assert answer == "Recovered"
+    assert len(calls) == 2
+    assert calls[0]["reasoning_effort"] == "none"
+    assert calls[1]["reasoning_effort"] == "none"
+    assert sleeps == [37.0]
+    assert client.rate_limit_retry_count == 1
+
+
+def test_gemini_daily_quota_429_stops_without_retry():
+    calls = []
+    sleeps = []
+    body = {
+        "error": {
+            "code": 429,
+            "message": (
+                "Quota exceeded for quota metric 'Generate Content API requests "
+                "per day' and limit 'GenerateContent request limit per day'."
+            ),
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                    "retryDelay": "86400s",
+                },
+                {
+                    "violations": [
+                        {
+                            "quotaId": (
+                                "GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+                            )
+                        }
+                    ]
+                },
+            ],
+        }
+    }
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(json.loads(request.data.decode("utf-8")))
+        raise _http_error(429, body, {})
+
+    client = _client(
+        sleeps.append,
+        fake_urlopen,
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        model="gemini-2.5-flash",
+    )
+    with pytest.raises(DailyQuotaExhausted) as exc_info:
+        list(client.generate_answer("ctx", "q"))
+    assert len(calls) == 1
+    assert sleeps == []
+    assert exc_info.value.reset_seconds == 86400.0
+    assert client.daily_quota_hits == 1
+
+
+def test_default_checkpoints_are_provider_specific_and_distinct():
+    gemini = _default_checkpoint_for_base_url(
+        "https://generativelanguage.googleapis.com/v1beta/openai/"
+    )
+    groq = _default_checkpoint_for_base_url("https://api.groq.com/openai/v1")
+    assert gemini == GEMINI_DEFAULT_CHECKPOINT
+    assert gemini.name == "iter3_gemini_checkpoint.jsonl"
+    assert groq == DEFAULT_CHECKPOINT
+    assert gemini != groq
+
+
+def test_cli_parses_gemini_flags_checkpoint_path_and_interval():
+    parser = build_arg_parser()
+    args = parser.parse_args(
+        [
+            "--base-url",
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+            "--model",
+            "gemini-2.5-flash",
+            "--api-key-env",
+            "GEMINI_API_KEY",
+            "--checkpoint-path",
+            ".cache/jisa_v2/iter3_gemini_checkpoint.jsonl",
+            "--min-interval-seconds",
+            "5.0",
+            "--smoke-only",
+        ]
+    )
+    assert args.base_url == "https://generativelanguage.googleapis.com/v1beta/openai"
+    assert args.model == "gemini-2.5-flash"
+    assert args.api_key_env == "GEMINI_API_KEY"
+    assert args.checkpoint_path == ".cache/jisa_v2/iter3_gemini_checkpoint.jsonl"
+    assert args.min_interval_seconds == 5.0
+    alias = parser.parse_args(["--checkpoint", ".cache/legacy.jsonl"])
+    assert alias.checkpoint_path == ".cache/legacy.jsonl"
+
+
+def test_gemini_candidates_include_2_0_fallback(monkeypatch):
+    monkeypatch.delenv("LLM_FALLBACK_MODELS", raising=False)
+    monkeypatch.delenv("GROQ_FALLBACK_MODELS", raising=False)
+    candidates = runner._candidate_models(
+        "gemini-2.5-flash",
+        "https://generativelanguage.googleapis.com/v1beta/openai",
+    )
+    assert candidates[0] == "gemini-2.5-flash"
+    assert "gemini-2.0-flash" in candidates
 
 
 def test_cli_parses_groq_provider_flags():

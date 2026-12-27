@@ -284,20 +284,25 @@ def test_iter3_artifacts_exist_and_have_expected_schema():
     assert set(data["results"]) == set(MODES)
     assert set(data["summary"]) == set(MODES)
     provider = data["provider"]
-    assert provider["configured_provider"] in {"groq", "openai_compatible"}
+    assert provider["configured_provider"] == "gemini"
     assert provider["selected_provider"] in {
         None,
         provider["configured_provider"],
     }
-    assert provider["requested_model"]
+    assert provider["requested_model"] == "gemini-2.5-flash"
     assert provider["temperature"] == 0.0
     assert provider["max_tokens"] == 200
     assert provider["deterministic_decoding"] is True
-    assert provider["api_key_env"] == "GROQ_API_KEY"
+    assert provider["api_key_env"] == "GEMINI_API_KEY"
+    assert provider["min_interval_seconds"] >= 4.0
+    if provider["model"] and "gemini-2.5" in provider["model"]:
+        assert provider["reasoning_effort"] == "none"
     assert "ollama" not in provider["endpoint_checks"]
+    assert "gemini" in provider["endpoint_checks"]
     provider_check = provider["endpoint_checks"][provider["configured_provider"]]
     assert provider_check["api_key_present"] is True
     assert provider_check["candidate_models"]
+    assert "gemini-2.0-flash" in provider_check["candidate_models"]
     assert provider_check["configured_model"] == provider["requested_model"]
     if provider["selected_provider"] is None:
         assert data["status"] == "skipped_provider_unavailable"
@@ -308,8 +313,9 @@ def test_iter3_artifacts_exist_and_have_expected_schema():
         assert provider["model"] == provider_check["selected_model"]
         assert provider_check["available"] is True
         assert provider_check["response_model"]
-        assert "x-ratelimit-remaining-requests" in provider_check["rate_limit_headers"]
-        assert "x-ratelimit-limit-requests" in provider_check["rate_limit_headers"]
+        assert provider_check["response_chars"] > 0
+        assert provider_check["response_preview"]
+        assert provider_check["model_checks"][provider["model"]]["response_chars"] > 0
         assert provider["rate_limit"]["total_requests"] >= 1
 
 
@@ -432,7 +438,14 @@ def test_iter3_source_hashes_and_secret_hygiene():
     assert not re.search(r"hf_[A-Za-z0-9]{10,}", md_text)
     assert not re.search(r"gsk_[A-Za-z0-9_-]{10,}", raw_text)
     assert not re.search(r"gsk_[A-Za-z0-9_-]{10,}", md_text)
-    for env_name in ("GROQ_API_KEY", "HF_API_KEY", "HF_TOKEN"):
+    assert not re.search(r"AIza[A-Za-z0-9_-]{10,}", raw_text)
+    assert not re.search(r"AIza[A-Za-z0-9_-]{10,}", md_text)
+    for env_name in (
+        "GROQ_API_KEY",
+        "HF_API_KEY",
+        "HF_TOKEN",
+        "GEMINI_API_KEY",
+    ):
         secret = os.getenv(env_name)
         if secret:
             assert secret not in raw_text
@@ -462,6 +475,16 @@ def test_sha256sums_cover_iter3_and_preserve_frozen_iter1_iter2():
             entries[rel_path]
             == hashlib.sha256(Path(rel_path).read_bytes()).hexdigest()
         )
+
+
+def test_iter3_llm_provider_is_gemini_and_checkpoint_is_isolated():
+    data = _load_json(REPORT_JSON)
+    assert data["provider"]["base_url"] == (
+        "https://generativelanguage.googleapis.com/v1beta/openai"
+    )
+    assert data["run_limits"]["checkpoint_path"] == (
+        ".cache/jisa_v2/iter3_gemini_checkpoint.jsonl"
+    )
 
 
 def test_iter3_markdown_contains_required_tables_provenance_and_scope():

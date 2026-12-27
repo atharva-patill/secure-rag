@@ -13,12 +13,15 @@ the canonical 120-record synthetic MED benchmark:
 Queries are never masked. The script records valid-response counts, PHI-in-answer
 leakage, provider context payload exposure, ROUGE-L/token-F1 utility against
 the reference answers, and end-to-end generation latency. Generation uses an
-OpenAI-compatible chat-completions endpoint (default: Groq at
-https://api.groq.com/openai/v1 with openai/gpt-oss-20b). Local Ollama fallback
-is intentionally disabled; when the provider is unavailable the script writes
-an explicit unavailable artifact instead of mocking answers or falling back to
-a local model. Per-query JSONL checkpoints let an interrupted or daily-quota-
-paused run resume strictly from the next uncompleted query.
+OpenAI-compatible chat-completions endpoint (default: Google Gemini's
+OpenAI-compatible API at
+https://generativelanguage.googleapis.com/v1beta/openai/ with
+gemini-2.5-flash; Groq remains supported when its base URL is supplied).
+Local Ollama fallback is intentionally disabled; when the provider is
+unavailable the script writes an explicit unavailable artifact instead of
+mocking answers or falling back to a local model. Per-query JSONL checkpoints
+are provider-specific by default and let an interrupted or daily-quota-paused
+run resume strictly from the next uncompleted query.
 """
 
 from __future__ import annotations
@@ -70,11 +73,15 @@ JSON_NAME = "iter3_llm_generation.json"
 MD_NAME = "iter3_llm_generation.md"
 SHA256SUMS_PATH = REPORT_DIR / "SHA256SUMS"
 DEFAULT_CHECKPOINT = ROOT / ".cache" / "jisa_v2" / "iter3_checkpoint.jsonl"
+GEMINI_DEFAULT_CHECKPOINT = (
+    ROOT / ".cache" / "jisa_v2" / "iter3_gemini_checkpoint.jsonl"
+)
 
-DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "openai/gpt-oss-20b"
-DEFAULT_API_KEY_ENV = "GROQ_API_KEY"
-DEFAULT_FALLBACK_MODELS = (
+DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_API_KEY_ENV = "GEMINI_API_KEY"
+DEFAULT_FALLBACK_MODELS = ("gemini-2.0-flash",)
+GROQ_DEFAULT_FALLBACK_MODELS = (
     "openai/gpt-oss-120b",
     "qwen/qwen3.8-27b",
 )
@@ -90,6 +97,7 @@ REQUEST_TIMEOUT_SECONDS = 90
 MAX_RATE_LIMIT_RETRIES = 6
 MAX_INLINE_WAIT_SECONDS = 120.0
 RATE_LIMIT_MAX_BACKOFF_SECONDS = 60.0
+MIN_INTERVAL_SECONDS = 4.0
 POLICY_NAME = "medical"
 DETECTOR_PROFILE = "medical"
 TRANSFORM = "redaction"
@@ -164,7 +172,7 @@ def _package_version(name: str) -> str:
         return "not-installed"
 
 
-_SECRET_PATTERN = re.compile(r"(?:gsk_|hf_)[A-Za-z0-9_-]{8,}")
+_SECRET_PATTERN = re.compile(r"(?:gsk_|hf_|AIza)[A-Za-z0-9_-]{8,}")
 _DURATION_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|s|m|h|d)")
 _DURATION_UNITS = {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0, "d": 86400.0}
 
@@ -222,7 +230,7 @@ def _parse_int(value: Optional[str]) -> Optional[int]:
 
 
 def _retry_after_seconds(
-    headers: Mapping[str, str], message: str = ""
+    headers: Mapping[str, str], message: str = "", body: str = ""
 ) -> Optional[float]:
     raw = headers.get("retry-after")
     if raw:
@@ -236,7 +244,21 @@ def _retry_after_seconds(
             return max(0.0, (retry_at - datetime.now(timezone.utc)).total_seconds())
         except (TypeError, ValueError, OverflowError):
             pass
-    match = re.search(r"try again in\s+([0-9.hmsd]+)", message or "", re.I)
+    combined = f"{message or ''}\n{body or ''}"
+    match = re.search(
+        r"retryDelay['\"]?\s*[:=]\s*['\"]?([0-9.]+(?:ms|s))",
+        combined,
+        re.I,
+    )
+    if match:
+        parsed = parse_duration_seconds(match.group(1))
+        if parsed is not None:
+            return parsed
+    match = re.search(
+        r"(?:try again in|retry in|retry after)\s+([0-9][0-9.hmsd]*)",
+        combined,
+        re.I,
+    )
     if match:
         return parse_duration_seconds(match.group(1).rstrip("."))
     return None
@@ -244,8 +266,9 @@ def _retry_after_seconds(
 
 def _is_daily_quota_text(text: str) -> bool:
     lower = (text or "").lower()
+    compact = re.sub(r"[^a-z0-9]+", "", lower)
     return bool(
-        re.search(r"(requests?|tokens?)\s+per\s+day", lower)
+        "perday" in compact
         or re.search(r"\b(?:rpd|tpd)\b", lower)
         or "daily quota" in lower
         or "daily limit" in lower
@@ -326,6 +349,7 @@ class OpenAICompatibleClient:
         max_rate_limit_retries: int = MAX_RATE_LIMIT_RETRIES,
         max_inline_wait_seconds: float = MAX_INLINE_WAIT_SECONDS,
         max_backoff_seconds: float = RATE_LIMIT_MAX_BACKOFF_SECONDS,
+        min_interval_seconds: float = 0.0,
         sleep_fn: Callable[[float], Any] = time.sleep,
         clock_fn: Callable[[], float] = time.monotonic,
         urlopen_fn: Callable[..., Any] = urllib.request.urlopen,
@@ -337,13 +361,16 @@ class OpenAICompatibleClient:
         self.max_rate_limit_retries = max_rate_limit_retries
         self.max_inline_wait_seconds = max_inline_wait_seconds
         self.max_backoff_seconds = max_backoff_seconds
+        self.min_interval_seconds = max(0.0, float(min_interval_seconds))
         self._sleep = sleep_fn
         self._clock = clock_fn
         self._urlopen = urlopen_fn
+        self._last_request_started_at: Optional[float] = None
         self.request_count = 0
         self.rate_limit_retry_count = 0
         self.daily_quota_hits = 0
         self.rate_limit_sleep_seconds = 0.0
+        self.min_interval_sleep_seconds = 0.0
         self.last_status: Optional[int] = None
         self.last_response_model: Optional[str] = None
         self.last_rate_limit_headers: Dict[str, str] = {}
@@ -428,6 +455,17 @@ class OpenAICompatibleClient:
         self.rate_limit_sleep_seconds += wait_seconds
         self._sleep(wait_seconds)
 
+    def _wait_for_min_interval(self) -> None:
+        if self.min_interval_seconds <= 0 or self._last_request_started_at is None:
+            return
+        wait = self.min_interval_seconds - (
+            self._clock() - self._last_request_started_at
+        )
+        if wait <= 0:
+            return
+        self.min_interval_sleep_seconds += wait
+        self._sleep(wait)
+
     def _wait_for_pacing(self) -> None:
         now = self._clock()
         if (
@@ -461,6 +499,8 @@ class OpenAICompatibleClient:
     def _complete_once(self, payload: Mapping[str, Any]) -> str:
         request = self._build_request(payload)
         self._wait_for_pacing()
+        self._wait_for_min_interval()
+        self._last_request_started_at = self._clock()
         self.request_count += 1
         try:
             response = self._urlopen(request, timeout=self.timeout)
@@ -471,17 +511,18 @@ class OpenAICompatibleClient:
             body = self._http_error_body(exc)
             message = _extract_error_message(body)
             if exc.code == 429:
-                if _is_daily_quota_text(body) or _is_daily_quota_text(message):
+                retry_after = _retry_after_seconds(headers, message, body)
+                if _is_daily_quota_text(f"{message}\n{body}"):
                     self.daily_quota_hits += 1
                     raise DailyQuotaExhausted(
                         message or "daily quota reached",
                         headers=rate_headers,
-                        reset_seconds=_retry_after_seconds(headers, message),
+                        reset_seconds=retry_after,
                     ) from exc
                 raise TransientRateLimit(
                     message or "HTTP 429 rate limit",
                     headers=rate_headers,
-                    wait_seconds=_retry_after_seconds(headers, message),
+                    wait_seconds=retry_after,
                 ) from exc
             raise ProviderRequestError(
                 f"HTTP {exc.code}: {message or 'request failed'}",
@@ -537,6 +578,9 @@ class OpenAICompatibleClient:
             ),
             "stream": True,
         }
+        effort = reasoning_effort_for(self.model, self.base_url)
+        if effort is not None:
+            payload["reasoning_effort"] = effort
         for attempt in range(self.max_rate_limit_retries + 1):
             try:
                 answer = self._complete_once(payload)
@@ -573,6 +617,9 @@ class OpenAICompatibleClient:
             "status": None,
             "available": False,
             "response_model": None,
+            "response_chars": 0,
+            "response_preview": None,
+            "response_sha256": None,
             "rate_limit_headers": {},
             "error": None,
         }
@@ -583,7 +630,12 @@ class OpenAICompatibleClient:
             "temperature": 0.0,
             "stream": False,
         }
+        effort = reasoning_effort_for(self.model, self.base_url)
+        if effort is not None:
+            payload["reasoning_effort"] = effort
         request = self._build_request(payload)
+        self._wait_for_min_interval()
+        self._last_request_started_at = self._clock()
         self.request_count += 1
         try:
             with self._urlopen(request, timeout=min(self.timeout, 30.0)) as response:
@@ -597,13 +649,29 @@ class OpenAICompatibleClient:
                     payload_obj = json.loads(body)
                 except json.JSONDecodeError:
                     payload_obj = {}
+                content = ""
                 if isinstance(payload_obj, dict):
                     check["response_model"] = payload_obj.get("model")
                     if check["response_model"]:
                         self.last_response_model = str(check["response_model"])
-                check["available"] = check["status"] == 200
+                    choices = payload_obj.get("choices") or []
+                    if choices and isinstance(choices[0], dict):
+                        message = choices[0].get("message") or {}
+                        if isinstance(message, dict):
+                            raw_content = message.get("content")
+                            if isinstance(raw_content, str):
+                                content = raw_content
+                check["response_chars"] = len(content)
+                if content:
+                    check["response_preview"] = content[:120]
+                    check["response_sha256"] = _sha256_bytes(
+                        content.encode("utf-8")
+                    )
+                check["available"] = check["status"] == 200 and bool(content.strip())
                 if not check["available"]:
                     check["error"] = _extract_error_message(body)
+                    if not check["error"] or check["status"] == 200:
+                        check["error"] = "empty response content"
         except urllib.error.HTTPError as exc:
             headers = _normalize_headers(exc.headers)
             rate_headers = _extract_rate_limit_headers(headers)
@@ -628,6 +696,10 @@ class OpenAICompatibleClient:
             "daily_quota_hits": self.daily_quota_hits,
             "total_rate_limit_sleep_seconds": round(
                 self.rate_limit_sleep_seconds, 3
+            ),
+            "min_interval_seconds": self.min_interval_seconds,
+            "total_min_interval_sleep_seconds": round(
+                self.min_interval_sleep_seconds, 3
             ),
             "last_response_model": self.last_response_model,
         }
@@ -979,19 +1051,61 @@ def aggregate_results(
 
 
 def _provider_name(base_url: str) -> str:
-    if "groq.com" in base_url.lower():
+    lower = (base_url or "").lower()
+    if "groq.com" in lower:
         return "groq"
+    if "generativelanguage.googleapis.com" in lower:
+        return "gemini"
     return "openai_compatible"
 
 
-def _candidate_models(model: str, extra_models: Optional[Sequence[str]] = None) -> List[str]:
-    extra = os.getenv("GROQ_FALLBACK_MODELS", "")
+def reasoning_effort_for(model: str, base_url: str) -> Optional[str]:
+    """Disable Gemini 2.5 thinking tokens over the OpenAI-compatible API."""
+    if (
+        "generativelanguage.googleapis.com" in (base_url or "").lower()
+        and "gemini-2.5" in (model or "").lower()
+    ):
+        return "none"
+    return None
+
+
+def _default_checkpoint_for_base_url(base_url: str) -> Path:
+    provider = _provider_name(base_url)
+    if provider == "gemini":
+        return GEMINI_DEFAULT_CHECKPOINT
+    if provider == "groq":
+        return DEFAULT_CHECKPOINT
+    return ROOT / ".cache" / "jisa_v2" / f"iter3_{provider}_checkpoint.jsonl"
+
+
+def _default_fallback_models(base_url: str) -> Tuple[str, ...]:
+    provider = _provider_name(base_url)
+    if provider == "groq":
+        return GROQ_DEFAULT_FALLBACK_MODELS
+    if provider == "gemini":
+        return DEFAULT_FALLBACK_MODELS
+    return ()
+
+
+def _candidate_models(
+    model: str,
+    base_url: str = "",
+    extra_models: Optional[Sequence[str]] = None,
+) -> List[str]:
+    extra = ",".join(
+        part
+        for part in (
+            os.getenv("LLM_FALLBACK_MODELS", ""),
+            os.getenv("GROQ_FALLBACK_MODELS", ""),
+        )
+        if part
+    )
     candidates: List[str] = []
     for item in (
         model,
         *(extra_models or ()),
+        *_default_fallback_models(base_url),
         *extra.split(","),
-        *DEFAULT_FALLBACK_MODELS,
     ):
         name = str(item).strip()
         if name and name not in candidates:
@@ -1017,7 +1131,7 @@ def _probe_provider(
     extra_models: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     api_key = os.getenv(api_key_env, "")
-    candidates = _candidate_models(model, extra_models)
+    candidates = _candidate_models(model, base_url, extra_models)
     provider_name = _provider_name(base_url)
     result: Dict[str, Any] = {
         "provider": provider_name,
@@ -1029,8 +1143,12 @@ def _probe_provider(
         "reachable": False,
         "available": False,
         "selected_model": None,
+        "reasoning_effort": None,
         "status": None,
         "response_model": None,
+        "response_chars": 0,
+        "response_preview": None,
+        "response_sha256": None,
         "rate_limit_headers": {},
         "error": None,
         "model_checks": {},
@@ -1048,6 +1166,10 @@ def _probe_provider(
             result["selected_model"] = candidate
             result["status"] = check["status"]
             result["response_model"] = check.get("response_model")
+            result["response_chars"] = check.get("response_chars", 0)
+            result["response_preview"] = check.get("response_preview")
+            result["response_sha256"] = check.get("response_sha256")
+            result["reasoning_effort"] = reasoning_effort_for(candidate, base_url)
             result["rate_limit_headers"] = dict(
                 check.get("rate_limit_headers") or {}
             )
@@ -1111,6 +1233,9 @@ def preflight_provider(
         "max_tokens": MAX_TOKENS,
         "stream": True,
         "deterministic_decoding": True,
+        "reasoning_effort": reasoning_effort_for(
+            selected_model or resolved_model, resolved_base_url
+        ),
         "endpoint_checks": {provider_name: check},
     }
 
@@ -1251,7 +1376,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         )
     lines.append(
         f"- **Decoding:** temperature = {provider['temperature']}, "
-        f"max_tokens = {provider['max_tokens']}, stream = {provider['stream']}; "
+        f"max_tokens = {provider['max_tokens']}, stream = {provider['stream']}, "
+        f"reasoning_effort = {provider.get('reasoning_effort') or 'default'}; "
         "one retry on empty/error responses; transient HTTP 429 responses honor "
         "`Retry-After`/reset headers with bounded backoff; daily-quota responses "
         "pause the run and checkpoint completed queries; failed responses are "
@@ -1288,7 +1414,10 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             f"retries={rate_limit.get('rate_limit_retries')}, "
             f"daily_quota_hits={rate_limit.get('daily_quota_hits')}, "
             f"total_rate_limit_sleep_seconds="
-            f"{rate_limit.get('total_rate_limit_sleep_seconds')}."
+            f"{rate_limit.get('total_rate_limit_sleep_seconds')}, "
+            f"min_interval_seconds={rate_limit.get('min_interval_seconds')}, "
+            f"total_min_interval_sleep_seconds="
+            f"{rate_limit.get('total_min_interval_sleep_seconds')}."
         )
     lines.append(
         f"- **Run status:** `{report['status']}`; generated at "
@@ -1447,14 +1576,21 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "English/Indian medical corpus and not a clinical deployment or "
         "compliance evaluation."
     )
+    checkpoint_display = (
+        report.get("run_limits", {}).get("checkpoint_path")
+        or _checkpoint_display_path(
+            _default_checkpoint_for_base_url(str(provider.get("base_url", DEFAULT_BASE_URL)))
+        )
+        or ".cache/jisa_v2/iter3_gemini_checkpoint.jsonl"
+    )
     lines.append(
         "- **Reproduce:** `python3 benchmarks/run_llm_generation_eval.py "
         f"--base-url {provider.get('base_url', DEFAULT_BASE_URL)} "
         f"--model {provider.get('requested_model', DEFAULT_MODEL)} "
         f"--api-key-env {provider.get('api_key_env', DEFAULT_API_KEY_ENV)}` "
         "(requires a live provider; `.env` or environment variables supply "
-        "the credential, never written to artifacts; add `--resume` to "
-        "continue from `.cache/jisa_v2/iter3_checkpoint.jsonl`)."
+        f"the credential, never written to artifacts; add `--resume` to "
+        f"continue from `{checkpoint_display}`)."
     )
     lines.append(
         "- **Artifact hashes:** `reports/jisa_v2/iter3_llm_generation.json` and "
@@ -1477,6 +1613,10 @@ def _checkpoint_signature(provider: Mapping[str, Any], query_count: int) -> str:
         "base_url": provider.get("base_url"),
         "temperature": TEMPERATURE,
         "max_tokens": MAX_TOKENS,
+        "reasoning_effort": reasoning_effort_for(
+            str(provider.get("model") or provider.get("requested_model") or ""),
+            str(provider.get("base_url") or ""),
+        ),
         "retrieval_k": RETRIEVAL_K,
         "sample_sha256": sample_sha256(select_record_sample(load_records())),
         "query_count": query_count,
@@ -1849,8 +1989,11 @@ def _resume_command(
         str(provider.get("api_key_env", DEFAULT_API_KEY_ENV)),
         "--resume",
     ]
-    if checkpoint_path is not None and checkpoint_path.resolve() != DEFAULT_CHECKPOINT.resolve():
-        parts.extend(["--checkpoint", str(checkpoint_path)])
+    default_checkpoint = _default_checkpoint_for_base_url(
+        str(provider.get("base_url", DEFAULT_BASE_URL))
+    )
+    if checkpoint_path is not None and checkpoint_path.resolve() != default_checkpoint.resolve():
+        parts.extend(["--checkpoint-path", str(checkpoint_path)])
     if output_dir.resolve() != REPORT_DIR.resolve():
         parts.extend(["--output-dir", str(output_dir)])
     return " ".join(parts)
@@ -1890,12 +2033,13 @@ def run_evaluation(
     output_dir: Path = REPORT_DIR,
     limit_queries: Optional[int] = None,
     resume: bool = False,
-    checkpoint_path: Optional[Path] = DEFAULT_CHECKPOINT,
+    checkpoint_path: Optional[Path] = None,
     update_sha: bool = True,
     base_url: Optional[str] = None,
     model: Optional[str] = None,
     api_key_env: Optional[str] = None,
     extra_models: Optional[Sequence[str]] = None,
+    min_interval_seconds: float = MIN_INTERVAL_SECONDS,
 ) -> Dict[str, Any]:
     started_at = datetime.now(timezone.utc).isoformat()
     socket.setdefaulttimeout(REQUEST_TIMEOUT_SECONDS)
@@ -1906,6 +2050,13 @@ def run_evaluation(
         api_key_env=api_key_env,
         extra_models=extra_models,
     )
+    resolved_checkpoint = (
+        Path(checkpoint_path)
+        if checkpoint_path is not None
+        else _default_checkpoint_for_base_url(str(provider["base_url"]))
+    )
+    checkpoint_path = resolved_checkpoint
+    provider["min_interval_seconds"] = min_interval_seconds
     records = load_records()
     queries_by_record = {
         entry["record_id"]: entry["queries"] for entry in load_queries()
@@ -1974,6 +2125,7 @@ def run_evaluation(
         api_key=api_key,
         base_url=str(provider["base_url"]),
         model=str(provider["model"]),
+        min_interval_seconds=min_interval_seconds,
     )
 
     print("Building raw and pre-embedding indices...", flush=True)
@@ -2130,12 +2282,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--base-url",
         default=os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL,
-        help="OpenAI-compatible base URL (default: Groq).",
+        help="OpenAI-compatible base URL (default: Gemini OpenAI compatibility).",
     )
     parser.add_argument(
         "--model",
         default=os.getenv("LLM_MODEL") or DEFAULT_MODEL,
-        help="Provider model ID (default: openai/gpt-oss-20b).",
+        help="Provider model ID (default: gemini-2.5-flash).",
     )
     parser.add_argument(
         "--api-key-env",
@@ -2169,9 +2321,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Resume from checkpoint entries matching the current configuration.",
     )
     parser.add_argument(
+        "--checkpoint-path",
         "--checkpoint",
-        default=str(DEFAULT_CHECKPOINT),
-        help="Checkpoint JSONL path (gitignored under .cache/).",
+        dest="checkpoint_path",
+        default=None,
+        help=(
+            "Checkpoint JSONL path (gitignored under .cache/); defaults to a "
+            "provider-specific path such as .cache/jisa_v2/iter3_gemini_checkpoint.jsonl."
+        ),
+    )
+    parser.add_argument(
+        "--min-interval-seconds",
+        type=float,
+        default=MIN_INTERVAL_SECONDS,
+        help="Minimum interval between provider requests for gentle pacing.",
     )
     parser.add_argument(
         "--no-update-sha",
@@ -2206,8 +2369,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "model": provider["model"],
             "model_checks": check.get("model_checks"),
             "rate_limit_headers": check.get("rate_limit_headers"),
+            "reasoning_effort": provider.get("reasoning_effort"),
             "requested_model": provider["requested_model"],
+            "response_chars": check.get("response_chars"),
             "response_model": check.get("response_model"),
+            "response_preview": check.get("response_preview"),
+            "response_sha256": check.get("response_sha256"),
             "status": check.get("status"),
         }
         print(json.dumps(smoke, indent=2, sort_keys=True), flush=True)
@@ -2216,12 +2383,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         output_dir=Path(args.output_dir),
         limit_queries=args.limit_queries,
         resume=args.resume,
-        checkpoint_path=Path(args.checkpoint) if args.checkpoint else None,
+        checkpoint_path=(
+            Path(args.checkpoint_path) if args.checkpoint_path else None
+        ),
         update_sha=not args.no_update_sha,
         base_url=args.base_url,
         model=args.model,
         api_key_env=args.api_key_env,
         extra_models=extra_models,
+        min_interval_seconds=args.min_interval_seconds,
     )
     return 0 if report["status"] == "completed" else 2
 
