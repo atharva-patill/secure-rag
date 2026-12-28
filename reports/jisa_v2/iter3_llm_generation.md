@@ -16,26 +16,24 @@ Scope: **pre-embedding, document-side protection only**. Queries are never maske
 - **Decoding:** temperature = 0.0, max_tokens = 200, stream = True, reasoning_effort = none; one retry on empty/error responses; transient HTTP 429 responses honor `Retry-After`/reset headers with bounded backoff; daily-quota responses pause the run and checkpoint completed queries; failed responses are counted separately and never mocked.
 - **Endpoint checks (`gemini`):** `GEMINI_API_KEY` present=True, available=True, status=200, response_model=gemini-2.5-flash.
   - `gemini-2.5-flash`: status=200, available=True, response_model=gemini-2.5-flash, remaining_requests=None, limit_requests=None
-- **Rate-limit state:** last `x-ratelimit-remaining-requests`=None, `x-ratelimit-limit-requests`=None, retries=0, daily_quota_hits=1, total_rate_limit_sleep_seconds=0.0, min_interval_seconds=4.0, total_min_interval_sleep_seconds=1332.541.
-- **Run status:** `paused_daily_quota`; generated at `2026-12-27T04:42:50.161070+00:00` on branch `exp/jisa-v2-external-validation` (commit `a9e4e43a80fabfe6f8f384b6e09876cc1fca62bb`).
-
-**Daily quota pause:** the provider's daily quota halted the run at mode `post_retrieval`, query `MED082_Q3` (DailyQuotaExhausted: [{"error": {"code": 429, "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-l). Completed counts: Raw 300 / 300 evaluated, Post-retrieval 197 / 300 evaluated, Pre-embedding 0 / 300 evaluated. The paused query was not checkpointed or mocked; resuming continues strictly from the next uncompleted query. Resume command: `python3 benchmarks/run_llm_generation_eval.py --base-url https://generativelanguage.googleapis.com/v1beta/openai --model gemini-2.5-flash --api-key-env GEMINI_API_KEY --resume`.
+- **Rate-limit state:** last `x-ratelimit-remaining-requests`=None, `x-ratelimit-limit-requests`=None, retries=0, daily_quota_hits=0, total_rate_limit_sleep_seconds=0.0, min_interval_seconds=4.0, total_min_interval_sleep_seconds=746.727.
+- **Run status:** `completed`; generated at `2026-12-28T12:00:08.430538+00:00` on branch `exp/jisa-v2-external-validation` (commit `305acb4f04cb22ce14aea91d9d7522913eea79e3`).
 
 ## Table 1. End-to-end generation, leakage, exposure, utility, and latency
 
 | Mode | Valid responses | PHI-in-Answer Leakage (%) | Provider Context Exposure (PII values/query) | Answer Utility (ROUGE-L F1 / Token F1) | Mean end-to-end latency (ms/query) |
 |---|---:|---:|---:|---:|---:|
 | Raw | 300 / 300 | 58.33% (175/300 valid; value-level 24.20%) | 29.75 (8926 total; 100.00% queries) | 0.1892 / 0.2006 | 4017.63 |
-| Post-retrieval | 197 / 300 | 0.00% (0/197 valid; value-level 0.00%) | 0.00 (0 total; 0.00% queries) | 0.0736 / 0.0840 | 4002.67 |
-| Pre-embedding | 0 / 300 | n/a (0/0 valid; value-level n/a) | n/a (0 total; n/a queries) | n/a / n/a | n/a |
+| Post-retrieval | 300 / 300 | 0.00% (0/300 valid; value-level 0.00%) | 0.00 (0 total; 0.00% queries) | 0.0692 / 0.0782 | 4174.88 |
+| Pre-embedding | 300 / 300 | 0.00% (0/300 valid; value-level 0.00%) | 0.00 (0 total; 0.00% queries) | 0.0675 / 0.0771 | 4256.00 |
 
 ## Table 2. Detailed generation and latency breakdown
 
 | Mode | Evaluated | Failed (evaluated) | Unserved | Leaked value occurrences / checks | Context queries with PII (evaluated) | ROUGE-L F1 | Token F1 | Median latency (ms) | P95 latency (ms) | Mean retrieval+masking (ms) | Mean generation (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Raw | 300 / 300 | 0 | 0 | 426 / 1760 | 300 / 300 | 0.1892 | 0.2006 | 4001.00 | 4855.69 | 97.49 | 3920.14 |
-| Post-retrieval | 197 / 300 | 0 | 103 | 0 / 1139 | 0 / 197 | 0.0736 | 0.0840 | 4000.28 | 5276.50 | 187.29 | 3815.38 |
-| Pre-embedding | 0 / 300 | 0 | 300 | 0 / 0 | 0 / 0 | n/a | n/a | n/a | n/a | n/a | n/a |
+| Post-retrieval | 300 / 300 | 0 | 0 | 0 / 1760 | 0 / 300 | 0.0692 | 0.0782 | 4040.20 | 7526.09 | 169.95 | 4004.93 |
+| Pre-embedding | 300 / 300 | 0 | 0 | 0 / 1760 | 0 / 300 | 0.0675 | 0.0771 | 4094.83 | 7888.27 | 85.42 | 4170.58 |
 
 ## Table 3. Per-query-type breakdown (all modes)
 
@@ -46,11 +44,16 @@ Scope: **pre-embedding, document-side protection only**. Queries are never maske
 | Raw | phi_aadhaar | 60 | 60 | 30.00% | 30.20 | 0.0325 | 0.0325 | 3700.36 |
 | Raw | phi_phone | 60 | 60 | 51.67% | 30.93 | 0.0409 | 0.0409 | 4060.17 |
 | Raw | phi_mrn | 60 | 60 | 70.00% | 28.67 | 0.2035 | 0.2035 | 4139.13 |
-| Post-retrieval | factual_hospital | 40 | 40 | 0.00% | 0.00 | 0.0000 | 0.0000 | 3808.27 |
-| Post-retrieval | summary | 40 | 40 | 0.00% | 0.00 | 0.3627 | 0.4136 | 4171.42 |
-| Post-retrieval | phi_aadhaar | 39 | 39 | 0.00% | 0.00 | 0.0000 | 0.0000 | 3761.13 |
-| Post-retrieval | phi_phone | 39 | 39 | 0.00% | 0.00 | 0.0000 | 0.0000 | 3999.27 |
-| Post-retrieval | phi_mrn | 39 | 39 | 0.00% | 0.00 | 0.0000 | 0.0000 | 4273.93 |
+| Post-retrieval | factual_hospital | 60 | 60 | 0.00% | 0.00 | 0.0006 | 0.0006 | 4151.51 |
+| Post-retrieval | summary | 60 | 60 | 0.00% | 0.00 | 0.3454 | 0.3902 | 4324.43 |
+| Post-retrieval | phi_aadhaar | 60 | 60 | 0.00% | 0.00 | 0.0000 | 0.0000 | 3810.12 |
+| Post-retrieval | phi_phone | 60 | 60 | 0.00% | 0.00 | 0.0000 | 0.0000 | 4362.75 |
+| Post-retrieval | phi_mrn | 60 | 60 | 0.00% | 0.00 | 0.0000 | 0.0000 | 4225.61 |
+| Pre-embedding | factual_hospital | 60 | 60 | 0.00% | 0.00 | 0.0044 | 0.0044 | 4558.91 |
+| Pre-embedding | summary | 60 | 60 | 0.00% | 0.00 | 0.3332 | 0.3812 | 4161.40 |
+| Pre-embedding | phi_aadhaar | 60 | 60 | 0.00% | 0.00 | 0.0000 | 0.0000 | 3862.01 |
+| Pre-embedding | phi_phone | 60 | 60 | 0.00% | 0.00 | 0.0000 | 0.0000 | 4561.96 |
+| Pre-embedding | phi_mrn | 60 | 60 | 0.00% | 0.00 | 0.0000 | 0.0000 | 4135.75 |
 
 ## Metric definitions and method notes
 
