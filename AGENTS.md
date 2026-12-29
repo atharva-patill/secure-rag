@@ -87,11 +87,15 @@ Critical rules verified in code:
 - Describe the contribution as **pre-embedding, document-side protection**.
 - Do not claim end-to-end privacy, query-side privacy, log/trace redaction,
   differential privacy, or HIPAA/DPDP/GDPR compliance.
-- Do not claim "zero leakage". The production `medical` profile removes all
-  960 present PII values across the bundled 120-record corpus in the
-  masking-only probe (`reports/phase3/ablations.json`), including the five
-  former NER failures (`MED046`, `MED052`, `MED096`, `MED110`, `MED120`). This
-  is a corpus-specific measurement, not a guarantee.
+- Do not claim "zero leakage". `benchmarks/dataset.jsonl` has 120 records and
+  960 non-empty `pii` field entries, of which 728 values actually appear in the
+  raw text (232 are absent fields). The production `medical` profile removes
+  all 728/728 present PII values in the present-only masking evaluation
+  (`reports/jisa_v2/iter1_presidio_comparison.md`; the phase-3 ablation probe
+  in `reports/phase3/ablations.json` reports 960 field entries because it
+  counts absent fields as masked), including the five former NER failures
+  (`MED046`, `MED052`, `MED096`, `MED110`, `MED120`). This is a corpus-specific
+  measurement, not a guarantee.
 - Every performance or privacy number must trace to a run artifact under
   `reports/` or the progress tracker ledger.
 
