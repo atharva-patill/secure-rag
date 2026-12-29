@@ -372,15 +372,24 @@ def test_iter3_per_query_counts_and_aggregates_are_consistent():
             assert result["phi_in_answer"]["rate"] == len(leaked) / len(valid)
             assert (
                 result["answer_utility"]["rouge_l_f1_mean"]
-                == sum(item["rouge_l_f1"] for item in valid) / len(valid)
+                == pytest.approx(
+                    sum(item["rouge_l_f1"] for item in valid) / len(valid),
+                    rel=1e-12,
+                )
             )
             assert (
                 result["answer_utility"]["token_f1_mean"]
-                == sum(item["token_f1"] for item in valid) / len(valid)
+                == pytest.approx(
+                    sum(item["token_f1"] for item in valid) / len(valid),
+                    rel=1e-12,
+                )
             )
             assert (
                 result["latency"]["mean_end_to_end_ms_per_query"]
-                == sum(item["latency_ms"] for item in valid) / len(valid)
+                == pytest.approx(
+                    sum(item["latency_ms"] for item in valid) / len(valid),
+                    rel=1e-12,
+                )
             )
         for item in per_query:
             assert 0.0 <= item["rouge_l_f1"] <= 1.0
