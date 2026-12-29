@@ -12,13 +12,7 @@ Its research focus is **pre-embedding, document-side protection**: sensitive ent
 
 This is **not** an end-to-end privacy system. Queries are currently processed raw, application logs and traces are not redacted, and no differential-privacy or regulatory-compliance guarantee is claimed. The measured privacy-utility trade-off, including known residual leakage, is documented below and in [`benchmarks/README.md`](benchmarks/README.md).
 
----
-
-## Demo
-
-[Watch the Secure-RAG terminal demo (docs/assets/video.mov)](docs/assets/video.mov)
-
----
+![Secure RAG](docs/assets/video.gif)
 
 ## What is protected — and what is not
 
