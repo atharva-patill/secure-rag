@@ -1,0 +1,2460 @@
+{
+  "schema_version": "jisa-v2-iter2-ood-public-comparison",
+  "generated_at": "2026-12-23T06:25:57.770490+00:00",
+  "experiment": {
+    "name": "JISA v2 Iteration 2 — Zero-Shot OOD Public Dataset Evaluation",
+    "category_taxonomy": [
+      "PERSON",
+      "PHONE",
+      "EMAIL",
+      "DATE",
+      "ADDRESS",
+      "ID"
+    ],
+    "sample_size": 400,
+    "entity_matching": "exact (start, end, category)",
+    "fpr_kind": "character-level fp/(fp+tn) against mapped gold spans",
+    "masking_recall_matching": "normalized substring or regex loose matching (same contract as benchmarks/privacy_eval.py); present gold value absent from masked text",
+    "zero_shot": true
+  },
+  "dataset": {
+    "source": {
+      "name": "Microsoft Presidio Research synthetic PII dataset v2",
+      "source_repository": "data-privacy-stack/presidio-research",
+      "upstream_repository": "microsoft/presidio-research",
+      "source_repository_url": "https://github.com/data-privacy-stack/presidio-research",
+      "revision_commit": "2431f15b73607b0018f1dd13b1c03c6432e830d4",
+      "source_path": "data/synth_dataset_v2.json",
+      "source_url": "https://raw.githubusercontent.com/data-privacy-stack/presidio-research/2431f15b73607b0018f1dd13b1c03c6432e830d4/data/synth_dataset_v2.json"
+    },
+    "license": {
+      "spdx": "MIT",
+      "copyright": "Presidio contributors",
+      "url": "https://raw.githubusercontent.com/data-privacy-stack/presidio-research/2431f15b73607b0018f1dd13b1c03c6432e830d4/LICENSE",
+      "sha256": "bc1fb4db769f74566604706c7e417d7f90f5c09ce8afca6f0179f369dae03fb1"
+    },
+    "source_sha256": "ec08a771ba8135314cafb60752b2295212222ba3a4cd75d73811839c699e0012",
+    "source_bytes": 1023794,
+    "source_records": 1500,
+    "language": "English",
+    "synthetic": true,
+    "cache_path": ".cache/jisa_v2/synth_dataset_v2.json",
+    "selection": {
+      "method": "Deterministic uniform sample without replacement over records with >=1 mapped gold span; sampled source indices sorted ascending -> OOD0001..OOD0400.",
+      "eligible_records": 1254,
+      "sample_size": 400,
+      "seed": 42,
+      "sample_sha256": "6e0eeb481ec86269430dce428af0b1007fc69f5ba7ab37cc0a79ff5067723b99",
+      "record_id_scheme": "OOD0001..OOD0400 in ascending source-index order"
+    },
+    "gold_label_to_category": {
+      "PERSON": "PERSON",
+      "PHONE_NUMBER": "PHONE",
+      "EMAIL_ADDRESS": "EMAIL",
+      "DATE_TIME": "DATE",
+      "STREET_ADDRESS": "ADDRESS",
+      "GPE": "ADDRESS",
+      "ZIP_CODE": "ADDRESS",
+      "US_SSN": "ID",
+      "US_DRIVER_LICENSE": "ID",
+      "CREDIT_CARD": "ID",
+      "IBAN_CODE": "ID"
+    },
+    "sample_gold_counts": {
+      "total_spans": 739,
+      "by_category": {
+        "PERSON": {
+          "spans": 251,
+          "records": 191
+        },
+        "PHONE": {
+          "spans": 18,
+          "records": 15
+        },
+        "EMAIL": {
+          "spans": 15,
+          "records": 15
+        },
+        "DATE": {
+          "spans": 32,
+          "records": 32
+        },
+        "ADDRESS": {
+          "spans": 359,
+          "records": 197
+        },
+        "ID": {
+          "spans": 64,
+          "records": 64
+        }
+      },
+      "by_source_label": {
+        "CREDIT_CARD": 49,
+        "DATE_TIME": 32,
+        "EMAIL_ADDRESS": 15,
+        "GPE": 140,
+        "IBAN_CODE": 6,
+        "PERSON": 251,
+        "PHONE_NUMBER": 18,
+        "STREET_ADDRESS": 209,
+        "US_SSN": 9,
+        "ZIP_CODE": 10
+      }
+    }
+  },
+  "records_by_source_label": {
+    "CREDIT_CARD": 49,
+    "DATE_TIME": 32,
+    "EMAIL_ADDRESS": 15,
+    "GPE": 108,
+    "IBAN_CODE": 6,
+    "PERSON": 191,
+    "PHONE_NUMBER": 15,
+    "STREET_ADDRESS": 121,
+    "US_SSN": 9,
+    "ZIP_CODE": 10
+  },
+  "systems": {
+    "secure_rag_hybrid": {
+      "id": "secure_rag_hybrid",
+      "label": "Secure-RAG (Hybrid)",
+      "configuration": {
+        "detector_profile": "hybrid",
+        "policy": "default",
+        "transform": "redaction",
+        "placeholder_format": "[CATEGORY_MASKED]"
+      },
+      "entity_metrics": {
+        "precision": 0.4304635761589404,
+        "recall": 0.35182679296346414,
+        "f1": 0.387192851824274,
+        "f2": 0.3651685393258427,
+        "tp": 260,
+        "fp": 344,
+        "fn": 479,
+        "gold_spans": 739,
+        "predicted_spans": 604,
+        "by_category": {
+          "PERSON": {
+            "precision": 0.5875,
+            "recall": 0.5617529880478087,
+            "f1": 0.5743380855397149,
+            "f2": 0.5667202572347266,
+            "tp": 141,
+            "fp": 99,
+            "fn": 110,
+            "gold_spans": 251,
+            "predicted_spans": 240
+          },
+          "PHONE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 18,
+            "gold_spans": 18,
+            "predicted_spans": 0
+          },
+          "EMAIL": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "f2": 0.6666666666666666,
+            "tp": 10,
+            "fp": 5,
+            "fn": 5,
+            "gold_spans": 15,
+            "predicted_spans": 15
+          },
+          "DATE": {
+            "precision": 0.14285714285714285,
+            "recall": 0.03125,
+            "f1": 0.05128205128205128,
+            "f2": 0.037037037037037035,
+            "tp": 1,
+            "fp": 6,
+            "fn": 31,
+            "gold_spans": 32,
+            "predicted_spans": 7
+          },
+          "ADDRESS": {
+            "precision": 0.45864661654135336,
+            "recall": 0.16991643454038996,
+            "f1": 0.24796747967479676,
+            "f2": 0.19439133205863607,
+            "tp": 61,
+            "fp": 72,
+            "fn": 298,
+            "gold_spans": 359,
+            "predicted_spans": 133
+          },
+          "ID": {
+            "precision": 1.0,
+            "recall": 0.734375,
+            "f1": 0.8468468468468469,
+            "f2": 0.7755775577557755,
+            "tp": 47,
+            "fp": 0,
+            "fn": 17,
+            "gold_spans": 64,
+            "predicted_spans": 47
+          }
+        },
+        "by_source_label": {
+          "GPE": {
+            "category": "ADDRESS",
+            "gold_spans": 140,
+            "matched": 57,
+            "recall": 0.40714285714285714
+          },
+          "STREET_ADDRESS": {
+            "category": "ADDRESS",
+            "gold_spans": 209,
+            "matched": 4,
+            "recall": 0.019138755980861243
+          },
+          "ZIP_CODE": {
+            "category": "ADDRESS",
+            "gold_spans": 10,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "DATE_TIME": {
+            "category": "DATE",
+            "gold_spans": 32,
+            "matched": 1,
+            "recall": 0.03125
+          },
+          "EMAIL_ADDRESS": {
+            "category": "EMAIL",
+            "gold_spans": 15,
+            "matched": 10,
+            "recall": 0.6666666666666666
+          },
+          "CREDIT_CARD": {
+            "category": "ID",
+            "gold_spans": 49,
+            "matched": 47,
+            "recall": 0.9591836734693877
+          },
+          "IBAN_CODE": {
+            "category": "ID",
+            "gold_spans": 6,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "US_SSN": {
+            "category": "ID",
+            "gold_spans": 9,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "PERSON": {
+            "category": "PERSON",
+            "gold_spans": 251,
+            "matched": 141,
+            "recall": 0.5617529880478087
+          },
+          "PHONE_NUMBER": {
+            "category": "PHONE",
+            "gold_spans": 18,
+            "matched": 0,
+            "recall": 0.0
+          }
+        },
+        "false_positives_by_predicted_label": {
+          "ORG": 162,
+          "PERSON": 99,
+          "GPE": 47,
+          "ADDRESS": 11,
+          "FAC": 11,
+          "DOB": 6,
+          "EMAIL": 5,
+          "LOC": 3
+        }
+      },
+      "char_metrics": {
+        "tp_chars": 5996,
+        "fp_chars": 1419,
+        "fn_chars": 4966,
+        "tn_chars": 24173,
+        "precision": 0.8086311530681052,
+        "recall": 0.5469804780149607,
+        "fpr": 0.055447014692091276
+      },
+      "masking": {
+        "present_values": 739,
+        "masked_values": 477,
+        "recall": 0.645466847090663,
+        "per_category": {
+          "PERSON": {
+            "present": 251,
+            "masked": 204,
+            "recall": 0.8127490039840638
+          },
+          "PHONE": {
+            "present": 18,
+            "masked": 0,
+            "recall": 0.0
+          },
+          "EMAIL": {
+            "present": 15,
+            "masked": 15,
+            "recall": 1.0
+          },
+          "DATE": {
+            "present": 32,
+            "masked": 7,
+            "recall": 0.21875
+          },
+          "ADDRESS": {
+            "present": 359,
+            "masked": 203,
+            "recall": 0.5654596100278552
+          },
+          "ID": {
+            "present": 64,
+            "masked": 48,
+            "recall": 0.75
+          }
+        },
+        "residual_leak_records": 147,
+        "residual_leak_record_fraction": 0.3675,
+        "residual_leak_value_count": 262,
+        "residual_leak_record_ids": [
+          "OOD0001",
+          "OOD0002",
+          "OOD0004",
+          "OOD0007",
+          "OOD0010",
+          "OOD0011",
+          "OOD0012",
+          "OOD0015",
+          "OOD0019",
+          "OOD0024",
+          "OOD0025",
+          "OOD0026",
+          "OOD0027",
+          "OOD0030",
+          "OOD0031",
+          "OOD0033",
+          "OOD0038",
+          "OOD0040",
+          "OOD0043",
+          "OOD0046",
+          "OOD0048",
+          "OOD0049",
+          "OOD0053",
+          "OOD0056",
+          "OOD0058",
+          "OOD0059",
+          "OOD0061",
+          "OOD0064",
+          "OOD0067",
+          "OOD0069",
+          "OOD0071",
+          "OOD0075",
+          "OOD0077",
+          "OOD0087",
+          "OOD0088",
+          "OOD0089",
+          "OOD0090",
+          "OOD0092",
+          "OOD0094",
+          "OOD0095",
+          "OOD0096",
+          "OOD0097",
+          "OOD0099",
+          "OOD0100",
+          "OOD0103",
+          "OOD0104",
+          "OOD0105",
+          "OOD0107",
+          "OOD0113",
+          "OOD0117",
+          "OOD0120",
+          "OOD0126",
+          "OOD0130",
+          "OOD0133",
+          "OOD0135",
+          "OOD0142",
+          "OOD0144",
+          "OOD0149",
+          "OOD0151",
+          "OOD0156",
+          "OOD0157",
+          "OOD0167",
+          "OOD0168",
+          "OOD0169",
+          "OOD0171",
+          "OOD0175",
+          "OOD0177",
+          "OOD0181",
+          "OOD0182",
+          "OOD0184",
+          "OOD0185",
+          "OOD0186",
+          "OOD0191",
+          "OOD0194",
+          "OOD0195",
+          "OOD0199",
+          "OOD0200",
+          "OOD0201",
+          "OOD0203",
+          "OOD0204",
+          "OOD0205",
+          "OOD0212",
+          "OOD0216",
+          "OOD0218",
+          "OOD0220",
+          "OOD0221",
+          "OOD0222",
+          "OOD0225",
+          "OOD0227",
+          "OOD0233",
+          "OOD0235",
+          "OOD0238",
+          "OOD0240",
+          "OOD0242",
+          "OOD0243",
+          "OOD0249",
+          "OOD0252",
+          "OOD0254",
+          "OOD0259",
+          "OOD0260",
+          "OOD0266",
+          "OOD0267",
+          "OOD0275",
+          "OOD0280",
+          "OOD0285",
+          "OOD0286",
+          "OOD0291",
+          "OOD0299",
+          "OOD0300",
+          "OOD0303",
+          "OOD0308",
+          "OOD0309",
+          "OOD0311",
+          "OOD0319",
+          "OOD0321",
+          "OOD0322",
+          "OOD0323",
+          "OOD0324",
+          "OOD0326",
+          "OOD0330",
+          "OOD0334",
+          "OOD0335",
+          "OOD0336",
+          "OOD0340",
+          "OOD0341",
+          "OOD0342",
+          "OOD0343",
+          "OOD0344",
+          "OOD0352",
+          "OOD0354",
+          "OOD0357",
+          "OOD0358",
+          "OOD0361",
+          "OOD0363",
+          "OOD0364",
+          "OOD0368",
+          "OOD0370",
+          "OOD0373",
+          "OOD0376",
+          "OOD0377",
+          "OOD0381",
+          "OOD0384",
+          "OOD0385",
+          "OOD0389",
+          "OOD0395",
+          "OOD0398",
+          "OOD0400"
+        ]
+      },
+      "latency": {
+        "mean_ms_per_record": 4.370131889900222,
+        "p50_ms_per_record": 3.9247919994522817,
+        "p95_ms_per_record": 7.83745900116628,
+        "total_seconds": 1.7480527559600887
+      }
+    },
+    "secure_rag_medical": {
+      "id": "secure_rag_medical",
+      "label": "Secure-RAG (Medical)",
+      "configuration": {
+        "detector_profile": "medical",
+        "policy": "medical",
+        "transform": "redaction",
+        "placeholder_format": "[CATEGORY_MASKED]"
+      },
+      "entity_metrics": {
+        "precision": 0.4304635761589404,
+        "recall": 0.35182679296346414,
+        "f1": 0.387192851824274,
+        "f2": 0.3651685393258427,
+        "tp": 260,
+        "fp": 344,
+        "fn": 479,
+        "gold_spans": 739,
+        "predicted_spans": 604,
+        "by_category": {
+          "PERSON": {
+            "precision": 0.5875,
+            "recall": 0.5617529880478087,
+            "f1": 0.5743380855397149,
+            "f2": 0.5667202572347266,
+            "tp": 141,
+            "fp": 99,
+            "fn": 110,
+            "gold_spans": 251,
+            "predicted_spans": 240
+          },
+          "PHONE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 18,
+            "gold_spans": 18,
+            "predicted_spans": 0
+          },
+          "EMAIL": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "f2": 0.6666666666666666,
+            "tp": 10,
+            "fp": 5,
+            "fn": 5,
+            "gold_spans": 15,
+            "predicted_spans": 15
+          },
+          "DATE": {
+            "precision": 0.14285714285714285,
+            "recall": 0.03125,
+            "f1": 0.05128205128205128,
+            "f2": 0.037037037037037035,
+            "tp": 1,
+            "fp": 6,
+            "fn": 31,
+            "gold_spans": 32,
+            "predicted_spans": 7
+          },
+          "ADDRESS": {
+            "precision": 0.45864661654135336,
+            "recall": 0.16991643454038996,
+            "f1": 0.24796747967479676,
+            "f2": 0.19439133205863607,
+            "tp": 61,
+            "fp": 72,
+            "fn": 298,
+            "gold_spans": 359,
+            "predicted_spans": 133
+          },
+          "ID": {
+            "precision": 1.0,
+            "recall": 0.734375,
+            "f1": 0.8468468468468469,
+            "f2": 0.7755775577557755,
+            "tp": 47,
+            "fp": 0,
+            "fn": 17,
+            "gold_spans": 64,
+            "predicted_spans": 47
+          }
+        },
+        "by_source_label": {
+          "GPE": {
+            "category": "ADDRESS",
+            "gold_spans": 140,
+            "matched": 57,
+            "recall": 0.40714285714285714
+          },
+          "STREET_ADDRESS": {
+            "category": "ADDRESS",
+            "gold_spans": 209,
+            "matched": 4,
+            "recall": 0.019138755980861243
+          },
+          "ZIP_CODE": {
+            "category": "ADDRESS",
+            "gold_spans": 10,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "DATE_TIME": {
+            "category": "DATE",
+            "gold_spans": 32,
+            "matched": 1,
+            "recall": 0.03125
+          },
+          "EMAIL_ADDRESS": {
+            "category": "EMAIL",
+            "gold_spans": 15,
+            "matched": 10,
+            "recall": 0.6666666666666666
+          },
+          "CREDIT_CARD": {
+            "category": "ID",
+            "gold_spans": 49,
+            "matched": 47,
+            "recall": 0.9591836734693877
+          },
+          "IBAN_CODE": {
+            "category": "ID",
+            "gold_spans": 6,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "US_SSN": {
+            "category": "ID",
+            "gold_spans": 9,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "PERSON": {
+            "category": "PERSON",
+            "gold_spans": 251,
+            "matched": 141,
+            "recall": 0.5617529880478087
+          },
+          "PHONE_NUMBER": {
+            "category": "PHONE",
+            "gold_spans": 18,
+            "matched": 0,
+            "recall": 0.0
+          }
+        },
+        "false_positives_by_predicted_label": {
+          "ORG": 162,
+          "PERSON": 99,
+          "GPE": 47,
+          "ADDRESS": 11,
+          "FAC": 11,
+          "DOB": 6,
+          "EMAIL": 5,
+          "LOC": 3
+        }
+      },
+      "char_metrics": {
+        "tp_chars": 5996,
+        "fp_chars": 1419,
+        "fn_chars": 4966,
+        "tn_chars": 24173,
+        "precision": 0.8086311530681052,
+        "recall": 0.5469804780149607,
+        "fpr": 0.055447014692091276
+      },
+      "masking": {
+        "present_values": 739,
+        "masked_values": 477,
+        "recall": 0.645466847090663,
+        "per_category": {
+          "PERSON": {
+            "present": 251,
+            "masked": 204,
+            "recall": 0.8127490039840638
+          },
+          "PHONE": {
+            "present": 18,
+            "masked": 0,
+            "recall": 0.0
+          },
+          "EMAIL": {
+            "present": 15,
+            "masked": 15,
+            "recall": 1.0
+          },
+          "DATE": {
+            "present": 32,
+            "masked": 7,
+            "recall": 0.21875
+          },
+          "ADDRESS": {
+            "present": 359,
+            "masked": 203,
+            "recall": 0.5654596100278552
+          },
+          "ID": {
+            "present": 64,
+            "masked": 48,
+            "recall": 0.75
+          }
+        },
+        "residual_leak_records": 147,
+        "residual_leak_record_fraction": 0.3675,
+        "residual_leak_value_count": 262,
+        "residual_leak_record_ids": [
+          "OOD0001",
+          "OOD0002",
+          "OOD0004",
+          "OOD0007",
+          "OOD0010",
+          "OOD0011",
+          "OOD0012",
+          "OOD0015",
+          "OOD0019",
+          "OOD0024",
+          "OOD0025",
+          "OOD0026",
+          "OOD0027",
+          "OOD0030",
+          "OOD0031",
+          "OOD0033",
+          "OOD0038",
+          "OOD0040",
+          "OOD0043",
+          "OOD0046",
+          "OOD0048",
+          "OOD0049",
+          "OOD0053",
+          "OOD0056",
+          "OOD0058",
+          "OOD0059",
+          "OOD0061",
+          "OOD0064",
+          "OOD0067",
+          "OOD0069",
+          "OOD0071",
+          "OOD0075",
+          "OOD0077",
+          "OOD0087",
+          "OOD0088",
+          "OOD0089",
+          "OOD0090",
+          "OOD0092",
+          "OOD0094",
+          "OOD0095",
+          "OOD0096",
+          "OOD0097",
+          "OOD0099",
+          "OOD0100",
+          "OOD0103",
+          "OOD0104",
+          "OOD0105",
+          "OOD0107",
+          "OOD0113",
+          "OOD0117",
+          "OOD0120",
+          "OOD0126",
+          "OOD0130",
+          "OOD0133",
+          "OOD0135",
+          "OOD0142",
+          "OOD0144",
+          "OOD0149",
+          "OOD0151",
+          "OOD0156",
+          "OOD0157",
+          "OOD0167",
+          "OOD0168",
+          "OOD0169",
+          "OOD0171",
+          "OOD0175",
+          "OOD0177",
+          "OOD0181",
+          "OOD0182",
+          "OOD0184",
+          "OOD0185",
+          "OOD0186",
+          "OOD0191",
+          "OOD0194",
+          "OOD0195",
+          "OOD0199",
+          "OOD0200",
+          "OOD0201",
+          "OOD0203",
+          "OOD0204",
+          "OOD0205",
+          "OOD0212",
+          "OOD0216",
+          "OOD0218",
+          "OOD0220",
+          "OOD0221",
+          "OOD0222",
+          "OOD0225",
+          "OOD0227",
+          "OOD0233",
+          "OOD0235",
+          "OOD0238",
+          "OOD0240",
+          "OOD0242",
+          "OOD0243",
+          "OOD0249",
+          "OOD0252",
+          "OOD0254",
+          "OOD0259",
+          "OOD0260",
+          "OOD0266",
+          "OOD0267",
+          "OOD0275",
+          "OOD0280",
+          "OOD0285",
+          "OOD0286",
+          "OOD0291",
+          "OOD0299",
+          "OOD0300",
+          "OOD0303",
+          "OOD0308",
+          "OOD0309",
+          "OOD0311",
+          "OOD0319",
+          "OOD0321",
+          "OOD0322",
+          "OOD0323",
+          "OOD0324",
+          "OOD0326",
+          "OOD0330",
+          "OOD0334",
+          "OOD0335",
+          "OOD0336",
+          "OOD0340",
+          "OOD0341",
+          "OOD0342",
+          "OOD0343",
+          "OOD0344",
+          "OOD0352",
+          "OOD0354",
+          "OOD0357",
+          "OOD0358",
+          "OOD0361",
+          "OOD0363",
+          "OOD0364",
+          "OOD0368",
+          "OOD0370",
+          "OOD0373",
+          "OOD0376",
+          "OOD0377",
+          "OOD0381",
+          "OOD0384",
+          "OOD0385",
+          "OOD0389",
+          "OOD0395",
+          "OOD0398",
+          "OOD0400"
+        ]
+      },
+      "latency": {
+        "mean_ms_per_record": 4.246581469906232,
+        "p50_ms_per_record": 3.7280420001479797,
+        "p95_ms_per_record": 7.561332997283898,
+        "total_seconds": 1.6986325879624928
+      }
+    },
+    "presidio_default": {
+      "id": "presidio_default",
+      "label": "Presidio (Default)",
+      "configuration": {
+        "analyzer_version": "2.2.366",
+        "anonymizer_version": "2.2.366",
+        "nlp_model": "en_core_web_sm",
+        "recognizer_configuration": "default recognizer registry, context enhancer, and score thresholds; stock default.yaml NLP config with spaCy model set from en_core_web_lg to installed en_core_web_sm",
+        "placeholder_format": "[CATEGORY]"
+      },
+      "entity_metrics": {
+        "precision": 0.4362880886426593,
+        "recall": 0.42625169147496617,
+        "f1": 0.43121149897330596,
+        "f2": 0.42822185970636223,
+        "tp": 315,
+        "fp": 407,
+        "fn": 424,
+        "gold_spans": 739,
+        "predicted_spans": 722,
+        "by_category": {
+          "PERSON": {
+            "precision": 0.6094420600858369,
+            "recall": 0.5657370517928287,
+            "f1": 0.5867768595041323,
+            "f2": 0.5739692805173808,
+            "tp": 142,
+            "fp": 91,
+            "fn": 109,
+            "gold_spans": 251,
+            "predicted_spans": 233
+          },
+          "PHONE": {
+            "precision": 0.6111111111111112,
+            "recall": 0.6111111111111112,
+            "f1": 0.6111111111111112,
+            "f2": 0.6111111111111112,
+            "tp": 11,
+            "fp": 7,
+            "fn": 7,
+            "gold_spans": 18,
+            "predicted_spans": 18
+          },
+          "EMAIL": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "gold_spans": 15,
+            "predicted_spans": 15
+          },
+          "DATE": {
+            "precision": 0.11255411255411256,
+            "recall": 0.8125,
+            "f1": 0.19771863117870722,
+            "f2": 0.36211699164345407,
+            "tp": 26,
+            "fp": 205,
+            "fn": 6,
+            "gold_spans": 32,
+            "predicted_spans": 231
+          },
+          "ADDRESS": {
+            "precision": 0.46825396825396826,
+            "recall": 0.16434540389972144,
+            "f1": 0.24329896907216494,
+            "f2": 0.18886043533930855,
+            "tp": 59,
+            "fp": 67,
+            "fn": 300,
+            "gold_spans": 359,
+            "predicted_spans": 126
+          },
+          "ID": {
+            "precision": 0.96875,
+            "recall": 0.96875,
+            "f1": 0.96875,
+            "f2": 0.96875,
+            "tp": 62,
+            "fp": 2,
+            "fn": 2,
+            "gold_spans": 64,
+            "predicted_spans": 64
+          }
+        },
+        "by_source_label": {
+          "GPE": {
+            "category": "ADDRESS",
+            "gold_spans": 140,
+            "matched": 58,
+            "recall": 0.4142857142857143
+          },
+          "STREET_ADDRESS": {
+            "category": "ADDRESS",
+            "gold_spans": 209,
+            "matched": 1,
+            "recall": 0.004784688995215311
+          },
+          "ZIP_CODE": {
+            "category": "ADDRESS",
+            "gold_spans": 10,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "DATE_TIME": {
+            "category": "DATE",
+            "gold_spans": 32,
+            "matched": 26,
+            "recall": 0.8125
+          },
+          "EMAIL_ADDRESS": {
+            "category": "EMAIL",
+            "gold_spans": 15,
+            "matched": 15,
+            "recall": 1.0
+          },
+          "CREDIT_CARD": {
+            "category": "ID",
+            "gold_spans": 49,
+            "matched": 47,
+            "recall": 0.9591836734693877
+          },
+          "IBAN_CODE": {
+            "category": "ID",
+            "gold_spans": 6,
+            "matched": 6,
+            "recall": 1.0
+          },
+          "US_SSN": {
+            "category": "ID",
+            "gold_spans": 9,
+            "matched": 9,
+            "recall": 1.0
+          },
+          "PERSON": {
+            "category": "PERSON",
+            "gold_spans": 251,
+            "matched": 142,
+            "recall": 0.5657370517928287
+          },
+          "PHONE_NUMBER": {
+            "category": "PHONE",
+            "gold_spans": 18,
+            "matched": 11,
+            "recall": 0.6111111111111112
+          }
+        },
+        "false_positives_by_predicted_label": {
+          "DATE_TIME": 205,
+          "PERSON": 91,
+          "LOCATION": 67,
+          "URL": 19,
+          "NRP": 16,
+          "PHONE_NUMBER": 7,
+          "US_DRIVER_LICENSE": 2
+        }
+      },
+      "char_metrics": {
+        "tp_chars": 5827,
+        "fp_chars": 1232,
+        "fn_chars": 5135,
+        "tn_chars": 24360,
+        "precision": 0.8254710298909194,
+        "recall": 0.5315635832877212,
+        "fpr": 0.04814004376367615
+      },
+      "masking": {
+        "present_values": 739,
+        "masked_values": 490,
+        "recall": 0.6630581867388363,
+        "per_category": {
+          "PERSON": {
+            "present": 251,
+            "masked": 166,
+            "recall": 0.6613545816733067
+          },
+          "PHONE": {
+            "present": 18,
+            "masked": 16,
+            "recall": 0.8888888888888888
+          },
+          "EMAIL": {
+            "present": 15,
+            "masked": 15,
+            "recall": 1.0
+          },
+          "DATE": {
+            "present": 32,
+            "masked": 32,
+            "recall": 1.0
+          },
+          "ADDRESS": {
+            "present": 359,
+            "masked": 198,
+            "recall": 0.5515320334261838
+          },
+          "ID": {
+            "present": 64,
+            "masked": 63,
+            "recall": 0.984375
+          }
+        },
+        "residual_leak_records": 141,
+        "residual_leak_record_fraction": 0.3525,
+        "residual_leak_value_count": 249,
+        "residual_leak_record_ids": [
+          "OOD0001",
+          "OOD0002",
+          "OOD0003",
+          "OOD0007",
+          "OOD0011",
+          "OOD0012",
+          "OOD0015",
+          "OOD0026",
+          "OOD0031",
+          "OOD0032",
+          "OOD0036",
+          "OOD0040",
+          "OOD0043",
+          "OOD0044",
+          "OOD0048",
+          "OOD0049",
+          "OOD0050",
+          "OOD0053",
+          "OOD0054",
+          "OOD0058",
+          "OOD0060",
+          "OOD0061",
+          "OOD0064",
+          "OOD0067",
+          "OOD0071",
+          "OOD0072",
+          "OOD0073",
+          "OOD0075",
+          "OOD0080",
+          "OOD0088",
+          "OOD0090",
+          "OOD0092",
+          "OOD0093",
+          "OOD0094",
+          "OOD0095",
+          "OOD0100",
+          "OOD0102",
+          "OOD0105",
+          "OOD0107",
+          "OOD0109",
+          "OOD0117",
+          "OOD0120",
+          "OOD0123",
+          "OOD0124",
+          "OOD0133",
+          "OOD0135",
+          "OOD0136",
+          "OOD0139",
+          "OOD0142",
+          "OOD0143",
+          "OOD0144",
+          "OOD0145",
+          "OOD0149",
+          "OOD0150",
+          "OOD0151",
+          "OOD0152",
+          "OOD0155",
+          "OOD0156",
+          "OOD0162",
+          "OOD0164",
+          "OOD0169",
+          "OOD0171",
+          "OOD0172",
+          "OOD0177",
+          "OOD0181",
+          "OOD0182",
+          "OOD0184",
+          "OOD0185",
+          "OOD0191",
+          "OOD0194",
+          "OOD0195",
+          "OOD0200",
+          "OOD0201",
+          "OOD0205",
+          "OOD0209",
+          "OOD0216",
+          "OOD0217",
+          "OOD0218",
+          "OOD0220",
+          "OOD0221",
+          "OOD0225",
+          "OOD0227",
+          "OOD0229",
+          "OOD0233",
+          "OOD0235",
+          "OOD0240",
+          "OOD0242",
+          "OOD0243",
+          "OOD0247",
+          "OOD0249",
+          "OOD0253",
+          "OOD0254",
+          "OOD0255",
+          "OOD0266",
+          "OOD0267",
+          "OOD0274",
+          "OOD0275",
+          "OOD0280",
+          "OOD0288",
+          "OOD0292",
+          "OOD0300",
+          "OOD0303",
+          "OOD0307",
+          "OOD0308",
+          "OOD0309",
+          "OOD0313",
+          "OOD0319",
+          "OOD0320",
+          "OOD0321",
+          "OOD0322",
+          "OOD0326",
+          "OOD0330",
+          "OOD0334",
+          "OOD0335",
+          "OOD0336",
+          "OOD0340",
+          "OOD0341",
+          "OOD0342",
+          "OOD0343",
+          "OOD0348",
+          "OOD0352",
+          "OOD0356",
+          "OOD0357",
+          "OOD0360",
+          "OOD0364",
+          "OOD0365",
+          "OOD0366",
+          "OOD0368",
+          "OOD0373",
+          "OOD0377",
+          "OOD0381",
+          "OOD0384",
+          "OOD0385",
+          "OOD0388",
+          "OOD0389",
+          "OOD0393",
+          "OOD0394",
+          "OOD0395",
+          "OOD0397",
+          "OOD0398",
+          "OOD0400"
+        ]
+      },
+      "latency": {
+        "mean_ms_per_record": 5.395867624993116,
+        "p50_ms_per_record": 4.520250004134141,
+        "p95_ms_per_record": 9.73816700570751,
+        "total_seconds": 2.1583470499972464
+      }
+    }
+  },
+  "results": {
+    "secure_rag_hybrid": {
+      "id": "secure_rag_hybrid",
+      "label": "Secure-RAG (Hybrid)",
+      "configuration": {
+        "detector_profile": "hybrid",
+        "policy": "default",
+        "transform": "redaction",
+        "placeholder_format": "[CATEGORY_MASKED]"
+      },
+      "entity_metrics": {
+        "precision": 0.4304635761589404,
+        "recall": 0.35182679296346414,
+        "f1": 0.387192851824274,
+        "f2": 0.3651685393258427,
+        "tp": 260,
+        "fp": 344,
+        "fn": 479,
+        "gold_spans": 739,
+        "predicted_spans": 604,
+        "by_category": {
+          "PERSON": {
+            "precision": 0.5875,
+            "recall": 0.5617529880478087,
+            "f1": 0.5743380855397149,
+            "f2": 0.5667202572347266,
+            "tp": 141,
+            "fp": 99,
+            "fn": 110,
+            "gold_spans": 251,
+            "predicted_spans": 240
+          },
+          "PHONE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 18,
+            "gold_spans": 18,
+            "predicted_spans": 0
+          },
+          "EMAIL": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "f2": 0.6666666666666666,
+            "tp": 10,
+            "fp": 5,
+            "fn": 5,
+            "gold_spans": 15,
+            "predicted_spans": 15
+          },
+          "DATE": {
+            "precision": 0.14285714285714285,
+            "recall": 0.03125,
+            "f1": 0.05128205128205128,
+            "f2": 0.037037037037037035,
+            "tp": 1,
+            "fp": 6,
+            "fn": 31,
+            "gold_spans": 32,
+            "predicted_spans": 7
+          },
+          "ADDRESS": {
+            "precision": 0.45864661654135336,
+            "recall": 0.16991643454038996,
+            "f1": 0.24796747967479676,
+            "f2": 0.19439133205863607,
+            "tp": 61,
+            "fp": 72,
+            "fn": 298,
+            "gold_spans": 359,
+            "predicted_spans": 133
+          },
+          "ID": {
+            "precision": 1.0,
+            "recall": 0.734375,
+            "f1": 0.8468468468468469,
+            "f2": 0.7755775577557755,
+            "tp": 47,
+            "fp": 0,
+            "fn": 17,
+            "gold_spans": 64,
+            "predicted_spans": 47
+          }
+        },
+        "by_source_label": {
+          "GPE": {
+            "category": "ADDRESS",
+            "gold_spans": 140,
+            "matched": 57,
+            "recall": 0.40714285714285714
+          },
+          "STREET_ADDRESS": {
+            "category": "ADDRESS",
+            "gold_spans": 209,
+            "matched": 4,
+            "recall": 0.019138755980861243
+          },
+          "ZIP_CODE": {
+            "category": "ADDRESS",
+            "gold_spans": 10,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "DATE_TIME": {
+            "category": "DATE",
+            "gold_spans": 32,
+            "matched": 1,
+            "recall": 0.03125
+          },
+          "EMAIL_ADDRESS": {
+            "category": "EMAIL",
+            "gold_spans": 15,
+            "matched": 10,
+            "recall": 0.6666666666666666
+          },
+          "CREDIT_CARD": {
+            "category": "ID",
+            "gold_spans": 49,
+            "matched": 47,
+            "recall": 0.9591836734693877
+          },
+          "IBAN_CODE": {
+            "category": "ID",
+            "gold_spans": 6,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "US_SSN": {
+            "category": "ID",
+            "gold_spans": 9,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "PERSON": {
+            "category": "PERSON",
+            "gold_spans": 251,
+            "matched": 141,
+            "recall": 0.5617529880478087
+          },
+          "PHONE_NUMBER": {
+            "category": "PHONE",
+            "gold_spans": 18,
+            "matched": 0,
+            "recall": 0.0
+          }
+        },
+        "false_positives_by_predicted_label": {
+          "ORG": 162,
+          "PERSON": 99,
+          "GPE": 47,
+          "ADDRESS": 11,
+          "FAC": 11,
+          "DOB": 6,
+          "EMAIL": 5,
+          "LOC": 3
+        }
+      },
+      "char_metrics": {
+        "tp_chars": 5996,
+        "fp_chars": 1419,
+        "fn_chars": 4966,
+        "tn_chars": 24173,
+        "precision": 0.8086311530681052,
+        "recall": 0.5469804780149607,
+        "fpr": 0.055447014692091276
+      },
+      "masking": {
+        "present_values": 739,
+        "masked_values": 477,
+        "recall": 0.645466847090663,
+        "per_category": {
+          "PERSON": {
+            "present": 251,
+            "masked": 204,
+            "recall": 0.8127490039840638
+          },
+          "PHONE": {
+            "present": 18,
+            "masked": 0,
+            "recall": 0.0
+          },
+          "EMAIL": {
+            "present": 15,
+            "masked": 15,
+            "recall": 1.0
+          },
+          "DATE": {
+            "present": 32,
+            "masked": 7,
+            "recall": 0.21875
+          },
+          "ADDRESS": {
+            "present": 359,
+            "masked": 203,
+            "recall": 0.5654596100278552
+          },
+          "ID": {
+            "present": 64,
+            "masked": 48,
+            "recall": 0.75
+          }
+        },
+        "residual_leak_records": 147,
+        "residual_leak_record_fraction": 0.3675,
+        "residual_leak_value_count": 262,
+        "residual_leak_record_ids": [
+          "OOD0001",
+          "OOD0002",
+          "OOD0004",
+          "OOD0007",
+          "OOD0010",
+          "OOD0011",
+          "OOD0012",
+          "OOD0015",
+          "OOD0019",
+          "OOD0024",
+          "OOD0025",
+          "OOD0026",
+          "OOD0027",
+          "OOD0030",
+          "OOD0031",
+          "OOD0033",
+          "OOD0038",
+          "OOD0040",
+          "OOD0043",
+          "OOD0046",
+          "OOD0048",
+          "OOD0049",
+          "OOD0053",
+          "OOD0056",
+          "OOD0058",
+          "OOD0059",
+          "OOD0061",
+          "OOD0064",
+          "OOD0067",
+          "OOD0069",
+          "OOD0071",
+          "OOD0075",
+          "OOD0077",
+          "OOD0087",
+          "OOD0088",
+          "OOD0089",
+          "OOD0090",
+          "OOD0092",
+          "OOD0094",
+          "OOD0095",
+          "OOD0096",
+          "OOD0097",
+          "OOD0099",
+          "OOD0100",
+          "OOD0103",
+          "OOD0104",
+          "OOD0105",
+          "OOD0107",
+          "OOD0113",
+          "OOD0117",
+          "OOD0120",
+          "OOD0126",
+          "OOD0130",
+          "OOD0133",
+          "OOD0135",
+          "OOD0142",
+          "OOD0144",
+          "OOD0149",
+          "OOD0151",
+          "OOD0156",
+          "OOD0157",
+          "OOD0167",
+          "OOD0168",
+          "OOD0169",
+          "OOD0171",
+          "OOD0175",
+          "OOD0177",
+          "OOD0181",
+          "OOD0182",
+          "OOD0184",
+          "OOD0185",
+          "OOD0186",
+          "OOD0191",
+          "OOD0194",
+          "OOD0195",
+          "OOD0199",
+          "OOD0200",
+          "OOD0201",
+          "OOD0203",
+          "OOD0204",
+          "OOD0205",
+          "OOD0212",
+          "OOD0216",
+          "OOD0218",
+          "OOD0220",
+          "OOD0221",
+          "OOD0222",
+          "OOD0225",
+          "OOD0227",
+          "OOD0233",
+          "OOD0235",
+          "OOD0238",
+          "OOD0240",
+          "OOD0242",
+          "OOD0243",
+          "OOD0249",
+          "OOD0252",
+          "OOD0254",
+          "OOD0259",
+          "OOD0260",
+          "OOD0266",
+          "OOD0267",
+          "OOD0275",
+          "OOD0280",
+          "OOD0285",
+          "OOD0286",
+          "OOD0291",
+          "OOD0299",
+          "OOD0300",
+          "OOD0303",
+          "OOD0308",
+          "OOD0309",
+          "OOD0311",
+          "OOD0319",
+          "OOD0321",
+          "OOD0322",
+          "OOD0323",
+          "OOD0324",
+          "OOD0326",
+          "OOD0330",
+          "OOD0334",
+          "OOD0335",
+          "OOD0336",
+          "OOD0340",
+          "OOD0341",
+          "OOD0342",
+          "OOD0343",
+          "OOD0344",
+          "OOD0352",
+          "OOD0354",
+          "OOD0357",
+          "OOD0358",
+          "OOD0361",
+          "OOD0363",
+          "OOD0364",
+          "OOD0368",
+          "OOD0370",
+          "OOD0373",
+          "OOD0376",
+          "OOD0377",
+          "OOD0381",
+          "OOD0384",
+          "OOD0385",
+          "OOD0389",
+          "OOD0395",
+          "OOD0398",
+          "OOD0400"
+        ]
+      },
+      "latency": {
+        "mean_ms_per_record": 4.370131889900222,
+        "p50_ms_per_record": 3.9247919994522817,
+        "p95_ms_per_record": 7.83745900116628,
+        "total_seconds": 1.7480527559600887
+      }
+    },
+    "secure_rag_medical": {
+      "id": "secure_rag_medical",
+      "label": "Secure-RAG (Medical)",
+      "configuration": {
+        "detector_profile": "medical",
+        "policy": "medical",
+        "transform": "redaction",
+        "placeholder_format": "[CATEGORY_MASKED]"
+      },
+      "entity_metrics": {
+        "precision": 0.4304635761589404,
+        "recall": 0.35182679296346414,
+        "f1": 0.387192851824274,
+        "f2": 0.3651685393258427,
+        "tp": 260,
+        "fp": 344,
+        "fn": 479,
+        "gold_spans": 739,
+        "predicted_spans": 604,
+        "by_category": {
+          "PERSON": {
+            "precision": 0.5875,
+            "recall": 0.5617529880478087,
+            "f1": 0.5743380855397149,
+            "f2": 0.5667202572347266,
+            "tp": 141,
+            "fp": 99,
+            "fn": 110,
+            "gold_spans": 251,
+            "predicted_spans": 240
+          },
+          "PHONE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 18,
+            "gold_spans": 18,
+            "predicted_spans": 0
+          },
+          "EMAIL": {
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "f2": 0.6666666666666666,
+            "tp": 10,
+            "fp": 5,
+            "fn": 5,
+            "gold_spans": 15,
+            "predicted_spans": 15
+          },
+          "DATE": {
+            "precision": 0.14285714285714285,
+            "recall": 0.03125,
+            "f1": 0.05128205128205128,
+            "f2": 0.037037037037037035,
+            "tp": 1,
+            "fp": 6,
+            "fn": 31,
+            "gold_spans": 32,
+            "predicted_spans": 7
+          },
+          "ADDRESS": {
+            "precision": 0.45864661654135336,
+            "recall": 0.16991643454038996,
+            "f1": 0.24796747967479676,
+            "f2": 0.19439133205863607,
+            "tp": 61,
+            "fp": 72,
+            "fn": 298,
+            "gold_spans": 359,
+            "predicted_spans": 133
+          },
+          "ID": {
+            "precision": 1.0,
+            "recall": 0.734375,
+            "f1": 0.8468468468468469,
+            "f2": 0.7755775577557755,
+            "tp": 47,
+            "fp": 0,
+            "fn": 17,
+            "gold_spans": 64,
+            "predicted_spans": 47
+          }
+        },
+        "by_source_label": {
+          "GPE": {
+            "category": "ADDRESS",
+            "gold_spans": 140,
+            "matched": 57,
+            "recall": 0.40714285714285714
+          },
+          "STREET_ADDRESS": {
+            "category": "ADDRESS",
+            "gold_spans": 209,
+            "matched": 4,
+            "recall": 0.019138755980861243
+          },
+          "ZIP_CODE": {
+            "category": "ADDRESS",
+            "gold_spans": 10,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "DATE_TIME": {
+            "category": "DATE",
+            "gold_spans": 32,
+            "matched": 1,
+            "recall": 0.03125
+          },
+          "EMAIL_ADDRESS": {
+            "category": "EMAIL",
+            "gold_spans": 15,
+            "matched": 10,
+            "recall": 0.6666666666666666
+          },
+          "CREDIT_CARD": {
+            "category": "ID",
+            "gold_spans": 49,
+            "matched": 47,
+            "recall": 0.9591836734693877
+          },
+          "IBAN_CODE": {
+            "category": "ID",
+            "gold_spans": 6,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "US_SSN": {
+            "category": "ID",
+            "gold_spans": 9,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "PERSON": {
+            "category": "PERSON",
+            "gold_spans": 251,
+            "matched": 141,
+            "recall": 0.5617529880478087
+          },
+          "PHONE_NUMBER": {
+            "category": "PHONE",
+            "gold_spans": 18,
+            "matched": 0,
+            "recall": 0.0
+          }
+        },
+        "false_positives_by_predicted_label": {
+          "ORG": 162,
+          "PERSON": 99,
+          "GPE": 47,
+          "ADDRESS": 11,
+          "FAC": 11,
+          "DOB": 6,
+          "EMAIL": 5,
+          "LOC": 3
+        }
+      },
+      "char_metrics": {
+        "tp_chars": 5996,
+        "fp_chars": 1419,
+        "fn_chars": 4966,
+        "tn_chars": 24173,
+        "precision": 0.8086311530681052,
+        "recall": 0.5469804780149607,
+        "fpr": 0.055447014692091276
+      },
+      "masking": {
+        "present_values": 739,
+        "masked_values": 477,
+        "recall": 0.645466847090663,
+        "per_category": {
+          "PERSON": {
+            "present": 251,
+            "masked": 204,
+            "recall": 0.8127490039840638
+          },
+          "PHONE": {
+            "present": 18,
+            "masked": 0,
+            "recall": 0.0
+          },
+          "EMAIL": {
+            "present": 15,
+            "masked": 15,
+            "recall": 1.0
+          },
+          "DATE": {
+            "present": 32,
+            "masked": 7,
+            "recall": 0.21875
+          },
+          "ADDRESS": {
+            "present": 359,
+            "masked": 203,
+            "recall": 0.5654596100278552
+          },
+          "ID": {
+            "present": 64,
+            "masked": 48,
+            "recall": 0.75
+          }
+        },
+        "residual_leak_records": 147,
+        "residual_leak_record_fraction": 0.3675,
+        "residual_leak_value_count": 262,
+        "residual_leak_record_ids": [
+          "OOD0001",
+          "OOD0002",
+          "OOD0004",
+          "OOD0007",
+          "OOD0010",
+          "OOD0011",
+          "OOD0012",
+          "OOD0015",
+          "OOD0019",
+          "OOD0024",
+          "OOD0025",
+          "OOD0026",
+          "OOD0027",
+          "OOD0030",
+          "OOD0031",
+          "OOD0033",
+          "OOD0038",
+          "OOD0040",
+          "OOD0043",
+          "OOD0046",
+          "OOD0048",
+          "OOD0049",
+          "OOD0053",
+          "OOD0056",
+          "OOD0058",
+          "OOD0059",
+          "OOD0061",
+          "OOD0064",
+          "OOD0067",
+          "OOD0069",
+          "OOD0071",
+          "OOD0075",
+          "OOD0077",
+          "OOD0087",
+          "OOD0088",
+          "OOD0089",
+          "OOD0090",
+          "OOD0092",
+          "OOD0094",
+          "OOD0095",
+          "OOD0096",
+          "OOD0097",
+          "OOD0099",
+          "OOD0100",
+          "OOD0103",
+          "OOD0104",
+          "OOD0105",
+          "OOD0107",
+          "OOD0113",
+          "OOD0117",
+          "OOD0120",
+          "OOD0126",
+          "OOD0130",
+          "OOD0133",
+          "OOD0135",
+          "OOD0142",
+          "OOD0144",
+          "OOD0149",
+          "OOD0151",
+          "OOD0156",
+          "OOD0157",
+          "OOD0167",
+          "OOD0168",
+          "OOD0169",
+          "OOD0171",
+          "OOD0175",
+          "OOD0177",
+          "OOD0181",
+          "OOD0182",
+          "OOD0184",
+          "OOD0185",
+          "OOD0186",
+          "OOD0191",
+          "OOD0194",
+          "OOD0195",
+          "OOD0199",
+          "OOD0200",
+          "OOD0201",
+          "OOD0203",
+          "OOD0204",
+          "OOD0205",
+          "OOD0212",
+          "OOD0216",
+          "OOD0218",
+          "OOD0220",
+          "OOD0221",
+          "OOD0222",
+          "OOD0225",
+          "OOD0227",
+          "OOD0233",
+          "OOD0235",
+          "OOD0238",
+          "OOD0240",
+          "OOD0242",
+          "OOD0243",
+          "OOD0249",
+          "OOD0252",
+          "OOD0254",
+          "OOD0259",
+          "OOD0260",
+          "OOD0266",
+          "OOD0267",
+          "OOD0275",
+          "OOD0280",
+          "OOD0285",
+          "OOD0286",
+          "OOD0291",
+          "OOD0299",
+          "OOD0300",
+          "OOD0303",
+          "OOD0308",
+          "OOD0309",
+          "OOD0311",
+          "OOD0319",
+          "OOD0321",
+          "OOD0322",
+          "OOD0323",
+          "OOD0324",
+          "OOD0326",
+          "OOD0330",
+          "OOD0334",
+          "OOD0335",
+          "OOD0336",
+          "OOD0340",
+          "OOD0341",
+          "OOD0342",
+          "OOD0343",
+          "OOD0344",
+          "OOD0352",
+          "OOD0354",
+          "OOD0357",
+          "OOD0358",
+          "OOD0361",
+          "OOD0363",
+          "OOD0364",
+          "OOD0368",
+          "OOD0370",
+          "OOD0373",
+          "OOD0376",
+          "OOD0377",
+          "OOD0381",
+          "OOD0384",
+          "OOD0385",
+          "OOD0389",
+          "OOD0395",
+          "OOD0398",
+          "OOD0400"
+        ]
+      },
+      "latency": {
+        "mean_ms_per_record": 4.246581469906232,
+        "p50_ms_per_record": 3.7280420001479797,
+        "p95_ms_per_record": 7.561332997283898,
+        "total_seconds": 1.6986325879624928
+      }
+    },
+    "presidio_default": {
+      "id": "presidio_default",
+      "label": "Presidio (Default)",
+      "configuration": {
+        "analyzer_version": "2.2.366",
+        "anonymizer_version": "2.2.366",
+        "nlp_model": "en_core_web_sm",
+        "recognizer_configuration": "default recognizer registry, context enhancer, and score thresholds; stock default.yaml NLP config with spaCy model set from en_core_web_lg to installed en_core_web_sm",
+        "placeholder_format": "[CATEGORY]"
+      },
+      "entity_metrics": {
+        "precision": 0.4362880886426593,
+        "recall": 0.42625169147496617,
+        "f1": 0.43121149897330596,
+        "f2": 0.42822185970636223,
+        "tp": 315,
+        "fp": 407,
+        "fn": 424,
+        "gold_spans": 739,
+        "predicted_spans": 722,
+        "by_category": {
+          "PERSON": {
+            "precision": 0.6094420600858369,
+            "recall": 0.5657370517928287,
+            "f1": 0.5867768595041323,
+            "f2": 0.5739692805173808,
+            "tp": 142,
+            "fp": 91,
+            "fn": 109,
+            "gold_spans": 251,
+            "predicted_spans": 233
+          },
+          "PHONE": {
+            "precision": 0.6111111111111112,
+            "recall": 0.6111111111111112,
+            "f1": 0.6111111111111112,
+            "f2": 0.6111111111111112,
+            "tp": 11,
+            "fp": 7,
+            "fn": 7,
+            "gold_spans": 18,
+            "predicted_spans": 18
+          },
+          "EMAIL": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "gold_spans": 15,
+            "predicted_spans": 15
+          },
+          "DATE": {
+            "precision": 0.11255411255411256,
+            "recall": 0.8125,
+            "f1": 0.19771863117870722,
+            "f2": 0.36211699164345407,
+            "tp": 26,
+            "fp": 205,
+            "fn": 6,
+            "gold_spans": 32,
+            "predicted_spans": 231
+          },
+          "ADDRESS": {
+            "precision": 0.46825396825396826,
+            "recall": 0.16434540389972144,
+            "f1": 0.24329896907216494,
+            "f2": 0.18886043533930855,
+            "tp": 59,
+            "fp": 67,
+            "fn": 300,
+            "gold_spans": 359,
+            "predicted_spans": 126
+          },
+          "ID": {
+            "precision": 0.96875,
+            "recall": 0.96875,
+            "f1": 0.96875,
+            "f2": 0.96875,
+            "tp": 62,
+            "fp": 2,
+            "fn": 2,
+            "gold_spans": 64,
+            "predicted_spans": 64
+          }
+        },
+        "by_source_label": {
+          "GPE": {
+            "category": "ADDRESS",
+            "gold_spans": 140,
+            "matched": 58,
+            "recall": 0.4142857142857143
+          },
+          "STREET_ADDRESS": {
+            "category": "ADDRESS",
+            "gold_spans": 209,
+            "matched": 1,
+            "recall": 0.004784688995215311
+          },
+          "ZIP_CODE": {
+            "category": "ADDRESS",
+            "gold_spans": 10,
+            "matched": 0,
+            "recall": 0.0
+          },
+          "DATE_TIME": {
+            "category": "DATE",
+            "gold_spans": 32,
+            "matched": 26,
+            "recall": 0.8125
+          },
+          "EMAIL_ADDRESS": {
+            "category": "EMAIL",
+            "gold_spans": 15,
+            "matched": 15,
+            "recall": 1.0
+          },
+          "CREDIT_CARD": {
+            "category": "ID",
+            "gold_spans": 49,
+            "matched": 47,
+            "recall": 0.9591836734693877
+          },
+          "IBAN_CODE": {
+            "category": "ID",
+            "gold_spans": 6,
+            "matched": 6,
+            "recall": 1.0
+          },
+          "US_SSN": {
+            "category": "ID",
+            "gold_spans": 9,
+            "matched": 9,
+            "recall": 1.0
+          },
+          "PERSON": {
+            "category": "PERSON",
+            "gold_spans": 251,
+            "matched": 142,
+            "recall": 0.5657370517928287
+          },
+          "PHONE_NUMBER": {
+            "category": "PHONE",
+            "gold_spans": 18,
+            "matched": 11,
+            "recall": 0.6111111111111112
+          }
+        },
+        "false_positives_by_predicted_label": {
+          "DATE_TIME": 205,
+          "PERSON": 91,
+          "LOCATION": 67,
+          "URL": 19,
+          "NRP": 16,
+          "PHONE_NUMBER": 7,
+          "US_DRIVER_LICENSE": 2
+        }
+      },
+      "char_metrics": {
+        "tp_chars": 5827,
+        "fp_chars": 1232,
+        "fn_chars": 5135,
+        "tn_chars": 24360,
+        "precision": 0.8254710298909194,
+        "recall": 0.5315635832877212,
+        "fpr": 0.04814004376367615
+      },
+      "masking": {
+        "present_values": 739,
+        "masked_values": 490,
+        "recall": 0.6630581867388363,
+        "per_category": {
+          "PERSON": {
+            "present": 251,
+            "masked": 166,
+            "recall": 0.6613545816733067
+          },
+          "PHONE": {
+            "present": 18,
+            "masked": 16,
+            "recall": 0.8888888888888888
+          },
+          "EMAIL": {
+            "present": 15,
+            "masked": 15,
+            "recall": 1.0
+          },
+          "DATE": {
+            "present": 32,
+            "masked": 32,
+            "recall": 1.0
+          },
+          "ADDRESS": {
+            "present": 359,
+            "masked": 198,
+            "recall": 0.5515320334261838
+          },
+          "ID": {
+            "present": 64,
+            "masked": 63,
+            "recall": 0.984375
+          }
+        },
+        "residual_leak_records": 141,
+        "residual_leak_record_fraction": 0.3525,
+        "residual_leak_value_count": 249,
+        "residual_leak_record_ids": [
+          "OOD0001",
+          "OOD0002",
+          "OOD0003",
+          "OOD0007",
+          "OOD0011",
+          "OOD0012",
+          "OOD0015",
+          "OOD0026",
+          "OOD0031",
+          "OOD0032",
+          "OOD0036",
+          "OOD0040",
+          "OOD0043",
+          "OOD0044",
+          "OOD0048",
+          "OOD0049",
+          "OOD0050",
+          "OOD0053",
+          "OOD0054",
+          "OOD0058",
+          "OOD0060",
+          "OOD0061",
+          "OOD0064",
+          "OOD0067",
+          "OOD0071",
+          "OOD0072",
+          "OOD0073",
+          "OOD0075",
+          "OOD0080",
+          "OOD0088",
+          "OOD0090",
+          "OOD0092",
+          "OOD0093",
+          "OOD0094",
+          "OOD0095",
+          "OOD0100",
+          "OOD0102",
+          "OOD0105",
+          "OOD0107",
+          "OOD0109",
+          "OOD0117",
+          "OOD0120",
+          "OOD0123",
+          "OOD0124",
+          "OOD0133",
+          "OOD0135",
+          "OOD0136",
+          "OOD0139",
+          "OOD0142",
+          "OOD0143",
+          "OOD0144",
+          "OOD0145",
+          "OOD0149",
+          "OOD0150",
+          "OOD0151",
+          "OOD0152",
+          "OOD0155",
+          "OOD0156",
+          "OOD0162",
+          "OOD0164",
+          "OOD0169",
+          "OOD0171",
+          "OOD0172",
+          "OOD0177",
+          "OOD0181",
+          "OOD0182",
+          "OOD0184",
+          "OOD0185",
+          "OOD0191",
+          "OOD0194",
+          "OOD0195",
+          "OOD0200",
+          "OOD0201",
+          "OOD0205",
+          "OOD0209",
+          "OOD0216",
+          "OOD0217",
+          "OOD0218",
+          "OOD0220",
+          "OOD0221",
+          "OOD0225",
+          "OOD0227",
+          "OOD0229",
+          "OOD0233",
+          "OOD0235",
+          "OOD0240",
+          "OOD0242",
+          "OOD0243",
+          "OOD0247",
+          "OOD0249",
+          "OOD0253",
+          "OOD0254",
+          "OOD0255",
+          "OOD0266",
+          "OOD0267",
+          "OOD0274",
+          "OOD0275",
+          "OOD0280",
+          "OOD0288",
+          "OOD0292",
+          "OOD0300",
+          "OOD0303",
+          "OOD0307",
+          "OOD0308",
+          "OOD0309",
+          "OOD0313",
+          "OOD0319",
+          "OOD0320",
+          "OOD0321",
+          "OOD0322",
+          "OOD0326",
+          "OOD0330",
+          "OOD0334",
+          "OOD0335",
+          "OOD0336",
+          "OOD0340",
+          "OOD0341",
+          "OOD0342",
+          "OOD0343",
+          "OOD0348",
+          "OOD0352",
+          "OOD0356",
+          "OOD0357",
+          "OOD0360",
+          "OOD0364",
+          "OOD0365",
+          "OOD0366",
+          "OOD0368",
+          "OOD0373",
+          "OOD0377",
+          "OOD0381",
+          "OOD0384",
+          "OOD0385",
+          "OOD0388",
+          "OOD0389",
+          "OOD0393",
+          "OOD0394",
+          "OOD0395",
+          "OOD0397",
+          "OOD0398",
+          "OOD0400"
+        ]
+      },
+      "latency": {
+        "mean_ms_per_record": 5.395867624993116,
+        "p50_ms_per_record": 4.520250004134141,
+        "p95_ms_per_record": 9.73816700570751,
+        "total_seconds": 2.1583470499972464
+      }
+    }
+  },
+  "summary": {
+    "secure_rag_hybrid": {
+      "label": "Secure-RAG (Hybrid)",
+      "entity_precision": 0.4304635761589404,
+      "entity_recall": 0.35182679296346414,
+      "entity_f1": 0.387192851824274,
+      "entity_f2": 0.3651685393258427,
+      "fpr": 0.055447014692091276,
+      "fpr_kind": "character-level fp/(fp+tn)",
+      "masking_recall": 0.645466847090663,
+      "masking_masked_values": 477,
+      "masking_present_values": 739,
+      "residual_leak_records": 147,
+      "residual_leak_record_fraction": 0.3675,
+      "mean_latency_ms_per_record": 4.370131889900222,
+      "per_category": {
+        "PERSON": {
+          "gold_spans": 251,
+          "entity_recall": 0.5617529880478087,
+          "masking_recall": 0.8127490039840638
+        },
+        "PHONE": {
+          "gold_spans": 18,
+          "entity_recall": 0.0,
+          "masking_recall": 0.0
+        },
+        "EMAIL": {
+          "gold_spans": 15,
+          "entity_recall": 0.6666666666666666,
+          "masking_recall": 1.0
+        },
+        "DATE": {
+          "gold_spans": 32,
+          "entity_recall": 0.03125,
+          "masking_recall": 0.21875
+        },
+        "ADDRESS": {
+          "gold_spans": 359,
+          "entity_recall": 0.16991643454038996,
+          "masking_recall": 0.5654596100278552
+        },
+        "ID": {
+          "gold_spans": 64,
+          "entity_recall": 0.734375,
+          "masking_recall": 0.75
+        }
+      }
+    },
+    "secure_rag_medical": {
+      "label": "Secure-RAG (Medical)",
+      "entity_precision": 0.4304635761589404,
+      "entity_recall": 0.35182679296346414,
+      "entity_f1": 0.387192851824274,
+      "entity_f2": 0.3651685393258427,
+      "fpr": 0.055447014692091276,
+      "fpr_kind": "character-level fp/(fp+tn)",
+      "masking_recall": 0.645466847090663,
+      "masking_masked_values": 477,
+      "masking_present_values": 739,
+      "residual_leak_records": 147,
+      "residual_leak_record_fraction": 0.3675,
+      "mean_latency_ms_per_record": 4.246581469906232,
+      "per_category": {
+        "PERSON": {
+          "gold_spans": 251,
+          "entity_recall": 0.5617529880478087,
+          "masking_recall": 0.8127490039840638
+        },
+        "PHONE": {
+          "gold_spans": 18,
+          "entity_recall": 0.0,
+          "masking_recall": 0.0
+        },
+        "EMAIL": {
+          "gold_spans": 15,
+          "entity_recall": 0.6666666666666666,
+          "masking_recall": 1.0
+        },
+        "DATE": {
+          "gold_spans": 32,
+          "entity_recall": 0.03125,
+          "masking_recall": 0.21875
+        },
+        "ADDRESS": {
+          "gold_spans": 359,
+          "entity_recall": 0.16991643454038996,
+          "masking_recall": 0.5654596100278552
+        },
+        "ID": {
+          "gold_spans": 64,
+          "entity_recall": 0.734375,
+          "masking_recall": 0.75
+        }
+      }
+    },
+    "presidio_default": {
+      "label": "Presidio (Default)",
+      "entity_precision": 0.4362880886426593,
+      "entity_recall": 0.42625169147496617,
+      "entity_f1": 0.43121149897330596,
+      "entity_f2": 0.42822185970636223,
+      "fpr": 0.04814004376367615,
+      "fpr_kind": "character-level fp/(fp+tn)",
+      "masking_recall": 0.6630581867388363,
+      "masking_masked_values": 490,
+      "masking_present_values": 739,
+      "residual_leak_records": 141,
+      "residual_leak_record_fraction": 0.3525,
+      "mean_latency_ms_per_record": 5.395867624993116,
+      "per_category": {
+        "PERSON": {
+          "gold_spans": 251,
+          "entity_recall": 0.5657370517928287,
+          "masking_recall": 0.6613545816733067
+        },
+        "PHONE": {
+          "gold_spans": 18,
+          "entity_recall": 0.6111111111111112,
+          "masking_recall": 0.8888888888888888
+        },
+        "EMAIL": {
+          "gold_spans": 15,
+          "entity_recall": 1.0,
+          "masking_recall": 1.0
+        },
+        "DATE": {
+          "gold_spans": 32,
+          "entity_recall": 0.8125,
+          "masking_recall": 1.0
+        },
+        "ADDRESS": {
+          "gold_spans": 359,
+          "entity_recall": 0.16434540389972144,
+          "masking_recall": 0.5515320334261838
+        },
+        "ID": {
+          "gold_spans": 64,
+          "entity_recall": 0.96875,
+          "masking_recall": 0.984375
+        }
+      }
+    }
+  },
+  "environment": {
+    "python": "3.14.7",
+    "branch": "exp/jisa-v2-external-validation",
+    "source_commit": "695d2c3d9dc16d562f5125a00cdf339df9768f51",
+    "packages": {
+      "presidio-analyzer": "2.2.366",
+      "presidio-anonymizer": "2.2.366",
+      "spacy": "3.8.13",
+      "secure-rag": "0.2.0"
+    }
+  },
+  "source_files_sha256": {
+    "benchmarks/run_ood_comparison.py": "dc22aa102bf79a9385246dfbb52159485dfac9d272927cb00cd9302523e15397",
+    "benchmarks/baselines/presidio_adapter.py": "71db626345f93c80c02a2179db492c6cffbd934243550e18d613ffcb4c30588c"
+  },
+  "input_sha256": {
+    "reports/jisa_v2/iter2_ood_dataset_manifest.json": "659d62234c84cc65ccbbb4d8cb37817732c1795907ea6ae8735be84dbbbea9f2"
+  }
+}
