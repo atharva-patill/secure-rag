@@ -35,4 +35,5 @@ benchmarks/retrieval/**/*.md
 rag_features_checklist.md
 REFACTOR_CHECKLIST.md
 EVALUATION_FRAMEWORK_CHECKLIST.md
-
+SECURE_RAG_PROGRESS_TRACKER.md
+context.md
